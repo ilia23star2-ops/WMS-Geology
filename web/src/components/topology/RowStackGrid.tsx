@@ -1,7 +1,8 @@
 /**
- * Сетка стопки ряда зоны (zones-stack-ui).
+ * Сетка стопки ряда зоны (zones-stack-ui + zones-stack-interact).
  * Стопки (места) — колонки, ярусы — строки снизу вверх.
  * Клетка = одна тара: подпись Н/З · ТИ · номер; «+» на вершине стопки.
+ * Клик «+» → onPlaceAt(placeId, level); клик занятой → onOpenContainer(id).
  */
 import { Box, Stack, Typography } from "@mui/material";
 
@@ -10,7 +11,17 @@ import type { StackRowInput } from "../../utils/zoneScheme";
 
 const CELL_W = 132;
 
-export default function RowStackGrid({ row }: { row: StackRowInput }) {
+export default function RowStackGrid({
+    row,
+    onPlaceAt,
+    onOpenContainer,
+    onAddPlace,
+}: {
+    row: StackRowInput;
+    onPlaceAt?: (placeId: number, level: number, placeCode: number) => void;
+    onOpenContainer?: (containerId: number) => void;
+    onAddPlace?: () => void;
+}) {
     const lines = stackGridRows(row);
     if (lines.length === 0) {
         return <Typography color="text.secondary">В ряду пока нет мест.</Typography>;
@@ -27,36 +38,68 @@ export default function RowStackGrid({ row }: { row: StackRowInput }) {
                     <Box sx={{ width: 64, fontSize: 12, color: "text.secondary" }}>
                         {`Ярус ${line.level} · ${line.count}`}
                     </Box>
-                    {line.cells.map((cell) => (
-                        <Box
-                            key={cell.placeId}
-                            title={
-                                cell.container
-                                    ? `Место ${cell.placeCode}, ярус ${cell.level}`
-                                    : `Место ${cell.placeCode}: пусто`
-                            }
-                            sx={{
-                                width: CELL_W,
-                                height: 34,
-                                borderRadius: 1,
-                                bgcolor: cell.container
-                                    ? "#2EB84C"
-                                    : cell.isNext ? "#E3F2FD" : "#BDBDBD",
-                                color: cell.container ? "#fff" : "text.secondary",
-                                fontSize: 11,
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                px: 0.5,
-                                overflow: "hidden",
-                                whiteSpace: "nowrap",
-                            }}
-                        >
-                            {cell.container
-                                ? `${cell.container.nz || "Без Н/З"} · ${cell.container.research || "Без ТИ"} · ${cell.container.number ?? ""}`
-                                : cell.isNext ? "+" : ""}
-                        </Box>
-                    ))}
+                    {line.cells.map((cell) => {
+                        const clickable =
+                            (cell.container !== null && onOpenContainer !== undefined)
+                            || (cell.isNext && onPlaceAt !== undefined);
+                        return (
+                            <Box
+                                key={cell.placeId}
+                                onClick={
+                                    cell.container !== null && onOpenContainer
+                                        ? () => onOpenContainer(cell.container!.container_id)
+                                        : cell.isNext && onPlaceAt
+                                            ? () => onPlaceAt(cell.placeId, cell.level, cell.placeCode)
+                                            : undefined
+                                }
+                                title={
+                                    cell.container
+                                        ? `Стопка ${cell.placeCode}, ярус ${cell.level}: открыть тару`
+                                        : cell.isNext
+                                            ? `Стопка ${cell.placeCode}, ярус ${cell.level}: поставить тару`
+                                            : `Стопка ${cell.placeCode}: пусто`
+                                }
+                                sx={{
+                                    width: CELL_W,
+                                    height: 34,
+                                    borderRadius: 1,
+                                    bgcolor: cell.container
+                                        ? "#2EB84C"
+                                        : cell.isNext ? "#E3F2FD" : "#BDBDBD",
+                                    color: cell.container ? "#fff" : "text.secondary",
+                                    fontSize: 11,
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    px: 0.5,
+                                    overflow: "hidden",
+                                    whiteSpace: "nowrap",
+                                    cursor: clickable ? "pointer" : "default",
+                                }}
+                            >
+                                {cell.container
+                                    ? `${cell.container.nz || "Без Н/З"} · ${cell.container.research || "Без ТИ"} · ${cell.container.number ?? ""}`
+                                    : cell.isNext ? "+" : ""}
+                            </Box>
+                        );
+                    })}
+                    <Box
+                        onClick={line.level === 1 && onAddPlace ? onAddPlace : undefined}
+                        title="Добавить стопку"
+                        sx={{
+                            width: CELL_W,
+                            height: 34,
+                            borderRadius: 1,
+                            bgcolor: line.level === 1 && onAddPlace ? "#E3F2FD" : "transparent",
+                            color: "text.secondary",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            cursor: line.level === 1 && onAddPlace ? "pointer" : "default",
+                        }}
+                    >
+                        {line.level === 1 && onAddPlace ? "+" : ""}
+                    </Box>
                 </Stack>
             ))}
             <Stack direction="row" spacing={0.75}>
@@ -71,9 +114,12 @@ export default function RowStackGrid({ row }: { row: StackRowInput }) {
                             textAlign: "center",
                         }}
                     >
-                        {`Место ${p.code}`}
+                        {`Стопка ${p.code}`}
                     </Box>
                 ))}
+                <Box sx={{ width: CELL_W, fontSize: 11, color: "text.secondary", textAlign: "center" }}>{
+                    onAddPlace ? "+ стопка" : ""
+                }</Box>
             </Stack>
         </Stack>
     );

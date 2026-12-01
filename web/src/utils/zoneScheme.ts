@@ -1,5 +1,5 @@
 /**
- * Чистая логика схемы зоны (zones-web + zones-stack-ui).
+ * Чистая логика схемы зоны (zones-web + zones-stack-ui + zones-stack-interact).
  */
 import type { RowOrientation, ZoneSchemePlace } from "../api/zones";
 
@@ -56,11 +56,12 @@ export interface StackRowInput {
 }
 
 /**
- * Строки сетки стопки сверху вниз (максимальный ярус … 1).
- * Слева направо — места (стопки); клетка = одна тара.
+ * Строки сетки стопки сверху вниз (max(count)+1 … 1).
+ * Верхняя строка — «+» вершин стопок; клетка = одна тара.
  */
 export function stackGridRows(row: StackRowInput): StackRowLine[] {
-    const maxLevel = row.places.reduce((m, p) => Math.max(m, p.count), 0);
+    if (row.places.length === 0) return [];
+    const maxLevel = row.places.reduce((m, p) => Math.max(m, p.count), 0) + 1;
     const lines: StackRowLine[] = [];
     for (let level = maxLevel; level >= 1; level--) {
         const cells: StackCell[] = row.places.map((p) => {
@@ -80,4 +81,26 @@ export function stackGridRows(row: StackRowInput): StackRowLine[] {
         });
     }
     return lines;
+}
+
+/** Форма создания тары на полу (значения селектов — строки). */
+export interface FloorCreateForm {
+    containerTypeId: string;
+    siteId: string;
+    researchTypeId: string;
+    workOrderCoded: string;
+    placeId: number;
+    level: number;
+}
+
+/** Payload одиночного создания: ключи draft_site/draft_research_type (не _id). */
+export function buildFloorContainerPayload(f: FloorCreateForm) {
+    return {
+        container_type: Number(f.containerTypeId),
+        floor_place: f.placeId,
+        floor_level: f.level,
+        draft_site: f.siteId === "" ? null : Number(f.siteId),
+        draft_research_type: f.researchTypeId === "" ? null : Number(f.researchTypeId),
+        draft_work_order_coded: f.workOrderCoded.trim(),
+    };
 }

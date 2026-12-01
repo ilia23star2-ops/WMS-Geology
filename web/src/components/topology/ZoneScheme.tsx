@@ -1,7 +1,7 @@
 /**
  * Схема зоны напольного хранения (zones-web + zones-web-crud).
  * Ряды — полосами по ориентации; места — квадраты со счётчиком стопки.
- * Кнопки «+ ряд» и «+ место» — создание через ZoneEntityDialog.
+ * Кнопки «+ ряд» и «+ стопка» — создание через ZoneEntityDialog.
  */
 import { Box, Button, Stack, Typography } from "@mui/material";
 
@@ -36,7 +36,7 @@ export default function ZoneScheme({
                         <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                             <Typography variant="subtitle2">{`Ряд ${row.code}`}</Typography>
                             {onCreatePlace && (
-                                <Button size="small" onClick={() => onCreatePlace(row.id)}>+ место</Button>
+                                <Button size="small" onClick={() => onCreatePlace(row.id)}>+ стопка</Button>
                             )}
                         </Stack>
                         <Stack

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+    buildFloorContainerPayload,
     nextPlaceCode,
     placeTone,
     rowIsVertical,
@@ -64,14 +65,38 @@ describe("stackGridRows", () => {
         ],
     };
 
-    it("строки сверху вниз: максимальный ярус первый", () => {
+    it("строки сверху вниз: max(count)+1 первый", () => {
         const lines = stackGridRows(row);
-        expect(lines.map((l) => l.level)).toEqual([2, 1]);
+        expect(lines.map((l) => l.level)).toEqual([3, 2, 1]);
     });
 
-    it("isNext только на вершине своей стопки", () => {
+    it("isNext на вершине каждой стопки", () => {
         const lines = stackGridRows(row);
-        expect(lines[0].cells[0].isNext).toBe(false);
-        expect(lines[1].cells[1].isNext).toBe(true);
+        expect(lines[0].cells[0].isNext).toBe(true);
+        expect(lines[0].cells[1].isNext).toBe(false);
+        expect(lines[2].cells[1].isNext).toBe(true);
+    });
+
+    it("пустой ряд без мест → пустая сетка", () => {
+        expect(stackGridRows({ places: [] })).toEqual([]);
+    });
+});
+
+describe("buildFloorContainerPayload", () => {
+    const form = {
+        containerTypeId: "5", siteId: "3", researchTypeId: "7",
+        workOrderCoded: " NZ1 ", placeId: 11, level: 2,
+    };
+
+    it("участок и ТИ уходят ключами draft_site/draft_research_type", () => {
+        const p = buildFloorContainerPayload(form);
+        expect(p.draft_site).toBe(3);
+        expect(p.draft_research_type).toBe(7);
+    });
+
+    it("пустые селекты → null", () => {
+        const p = buildFloorContainerPayload({ ...form, siteId: "", researchTypeId: "" });
+        expect(p.draft_site).toBeNull();
+        expect(p.draft_research_type).toBeNull();
     });
 });

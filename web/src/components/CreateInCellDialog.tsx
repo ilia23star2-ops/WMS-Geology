@@ -1,10 +1,9 @@
 /**
- * Диалог создания тары-заготовки в ячейке (2f-12b).
- * Только создаёт пустую тару. Заполнение пробами делегируется
- * в FillContainerDialog.
- *
- * 2f-15: кнопка «Предпросмотр» — макет этикетки до создания
- * (LocalPreviewDialog с previewData, QR — плейсхолдер).
+ * Диалог создания тары-заготовки в ячейке (2f-12b) или на месте+ярусе пола
+ * (zones-stack-interact, floor-режим). Только создаёт пустую тару;
+ * заполнение пробами делегируется в FillContainerDialog.
+ * 2f-15: «Предпросмотр» — макет этикетки (LocalPreviewDialog, QR-плейсхолдер).
+ * zones-stack-interact заход 4: подсказки Н/З + корректные draft-ключи пола.
  */
 import { useState } from "react";
 import {
@@ -19,7 +18,6 @@ import {
     MenuItem,
     Select,
     Stack,
-    TextField,
     Typography,
 } from "@mui/material";
 
@@ -31,11 +29,18 @@ import {
     type Cell,
     type Container,
 } from "../api";
+import { useSuggestions } from "../api/suggestions";
+import { useCreateFloorContainer } from "../api/zones";
+import { buildFloorContainerPayload } from "../utils/zoneScheme";
 import LocalPreviewDialog from "./LocalPreviewDialog";
+import SmartAutocomplete from "./SmartAutocomplete";
 
 interface CreateInCellDialogProps {
     open: boolean;
-    cell: Cell;
+    cell: Cell | null;
+    floorPlaceId?: number | null;
+    floorLevel?: number | null;
+    placeLabel?: string;
     onClose: () => void;
     onSuccess: (container: Container) => void;
 }
@@ -43,6 +48,9 @@ interface CreateInCellDialogProps {
 export default function CreateInCellDialog({
     open,
     cell,
+    floorPlaceId = null,
+    floorLevel = null,
+    placeLabel,
     onClose,
     onSuccess,
 }: CreateInCellDialogProps) {
@@ -58,22 +66,59 @@ export default function CreateInCellDialog({
     const sites = useSites();
     const researchTypes = useResearchTypes();
     const createMutation = useBulkCreateContainers();
+    const createFloor = useCreateFloorContainer();
+
+    const selectedRtCode = researchTypes.data?.find(
+        (rt) => String(rt.id) === researchTypeId,
+    )?.code;
+    const suggestions = useSuggestions(
+        {
+            site: siteId !== "" ? Number(siteId) : undefined,
+            research_type: selectedRtCode,
+        },
+        siteId !== "",
+    );
+
+    const isFloor = floorPlaceId !== null && floorLevel !== null;
+    const busy = createMutation.isPending || createFloor.isPending;
 
     function handleClose() {
-        if (createMutation.isPending) return;
+        if (busy) return;
         setError(null);
         onClose();
     }
 
+    function reset() {
+        setContainerTypeId("");
+        setSiteId("");
+        setWorkOrderCoded("");
+        setWorkOrderIncoming("");
+        setResearchTypeId("");
+    }
+
     async function handleSubmit() {
         setError(null);
-
         if (!containerTypeId) {
             setError("Выберите тип тары.");
             return;
         }
-
         try {
+            if (isFloor) {
+                const created = await createFloor.mutateAsync(
+                    buildFloorContainerPayload({
+                        containerTypeId,
+                        siteId,
+                        researchTypeId,
+                        workOrderCoded,
+                        placeId: floorPlaceId as number,
+                        level: floorLevel as number,
+                    }),
+                );
+                onSuccess(created as Container);
+                onClose();
+                reset();
+                return;
+            }
             const result = await createMutation.mutateAsync({
                 containers: [{ container_type_id: Number(containerTypeId) }],
                 draft_site_id: siteId === "" ? null : Number(siteId),
@@ -81,31 +126,23 @@ export default function CreateInCellDialog({
                 draft_work_order_coded: workOrderCoded.trim(),
                 draft_work_order_incoming: workOrderIncoming.trim(),
             });
-
-            const newContainer = result.created_containers[0];
-            onSuccess(newContainer);
+            onSuccess(result.created_containers[0]);
             onClose();
-
-            // Очистка
-            setContainerTypeId("");
-            setSiteId("");
-            setWorkOrderCoded("");
-            setWorkOrderIncoming("");
-            setResearchTypeId("");
+            reset();
         } catch (err) {
             const anyErr = err as { response?: { data?: { error?: string; detail?: string } } };
-            const msg = anyErr?.response?.data?.error ?? anyErr?.response?.data?.detail ?? "Не удалось создать тару.";
-            setError(msg);
+            setError(anyErr?.response?.data?.error ?? anyErr?.response?.data?.detail ?? "Не удалось создать тару.");
         }
     }
 
     if (!open) return null;
 
-    // 2f-15: mock-данные для предпросмотра из полей формы.
-    const previewSiteName =
-        sites.data?.find((s) => String(s.id) === siteId)?.name ?? null;
+    const previewSiteName = sites.data?.find((s) => String(s.id) === siteId)?.name ?? null;
     const previewResearchTypeName =
         researchTypes.data?.find((rt) => String(rt.id) === researchTypeId)?.name ?? null;
+    const addressLabel = isFloor
+        ? `Место ${placeLabel ?? floorPlaceId}, ярус ${floorLevel}`
+        : cell?.full_address ?? "";
 
     return (
         <>
@@ -113,11 +150,9 @@ export default function CreateInCellDialog({
                 <DialogTitle>Создать тару (шаг 1 из 2)</DialogTitle>
                 <DialogContent>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                        Ячейка: <b>{cell.full_address}</b>
+                        {isFloor ? "Пол: " : "Ячейка: "} <b>{addressLabel}</b>
                     </Typography>
-
                     {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-
                     <Stack spacing={2}>
                         <FormControl fullWidth size="small" required>
                             <InputLabel>Тип тары</InputLabel>
@@ -133,7 +168,6 @@ export default function CreateInCellDialog({
                                 ))}
                             </Select>
                         </FormControl>
-
                         <Stack direction="row" spacing={2}>
                             <FormControl fullWidth size="small">
                                 <InputLabel>Участок</InputLabel>
@@ -148,7 +182,6 @@ export default function CreateInCellDialog({
                                     ))}
                                 </Select>
                             </FormControl>
-
                             <FormControl fullWidth size="small">
                                 <InputLabel>Тип исследования</InputLabel>
                                 <Select
@@ -165,39 +198,34 @@ export default function CreateInCellDialog({
                                 </Select>
                             </FormControl>
                         </Stack>
-
-                        <TextField
+                        <SmartAutocomplete
                             label="Н/З (текущий)"
-                            size="small"
-                            fullWidth
                             value={workOrderCoded}
-                            onChange={(e) => setWorkOrderCoded(e.target.value)}
-                            placeholder="Sev00544"
+                            onChange={setWorkOrderCoded}
+                            options={suggestions.data?.work_orders ?? []}
+                            loading={suggestions.isLoading}
+                            helperText="Например: Sev00544"
                         />
-                        <TextField
+                        <SmartAutocomplete
                             label="Н/З (входящий)"
-                            size="small"
-                            fullWidth
                             value={workOrderIncoming}
-                            onChange={(e) => setWorkOrderIncoming(e.target.value)}
-                            placeholder="02-Тест001"
+                            onChange={setWorkOrderIncoming}
+                            options={suggestions.data?.work_orders ?? []}
+                            loading={suggestions.isLoading}
+                            helperText="Например: 02-Тест001"
                         />
                     </Stack>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleClose} disabled={createMutation.isPending}>Отмена</Button>
-                    <Button
-                        onClick={() => setPreviewOpen(true)}
-                        disabled={createMutation.isPending}
-                    >
+                    <Button onClick={handleClose} disabled={busy}>Отмена</Button>
+                    <Button onClick={() => setPreviewOpen(true)} disabled={busy}>
                         Предпросмотр
                     </Button>
-                    <Button onClick={() => void handleSubmit()} variant="contained" disabled={createMutation.isPending}>
-                        {createMutation.isPending ? "Создаём..." : "Далее (к пробам)"}
+                    <Button onClick={() => void handleSubmit()} variant="contained" disabled={busy}>
+                        {busy ? "Создаём..." : "Далее (к пробам)"}
                     </Button>
                 </DialogActions>
             </Dialog>
-
             <LocalPreviewDialog
                 open={previewOpen}
                 previewData={{
