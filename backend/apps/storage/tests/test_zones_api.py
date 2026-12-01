@@ -128,3 +128,20 @@ def test_create_container_floor_level(place):
         "container_type": ctype.id, "floor_place": place.id, "floor_level": 3,
     }, format="json")
     assert resp.json()["floor_level"] == 3
+
+
+def test_fill_floor_active_samples_in_storage(place):
+    from apps.samples.models import ResearchType, Sample
+    from apps.storage.services.fill_samples import fill_container_with_samples
+    ctype = ContainerType.objects.create(name="T")
+    rt = ResearchType.objects.create(code="X", name="X")
+    c = Container.objects.create(
+        container_type=ctype, floor_place=place, floor_level=1,
+        status=Container.STATUS_ACTIVE,
+    )
+    fill_container_with_samples(
+        c, None, "NZ", "", rt.id, None,
+        [{"prefix": "P", "middle": "001", "sequence_from": 1,
+          "sequence_to": 2, "sequence_digits": 3}],
+    )
+    assert c.samples.first().status == Sample.STATUS_IN_STORAGE
