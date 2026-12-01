@@ -25,6 +25,16 @@ def api(db):
 
 
 @pytest.fixture
+def admin_api(db):
+    user = get_user_model().objects.create_superuser(
+        "za", "za@x", "z",
+    )
+    client = APIClient()
+    client.force_authenticate(user)
+    return client
+
+
+@pytest.fixture
 def zone(db):
     room = Room.objects.create(name="Z")
     return Zone.objects.create(room=room, code="Z1")
@@ -95,3 +105,26 @@ def test_zone_scheme_level_number(api, place):
     )
     resp = api.get(reverse("zone-scheme", args=[place.row.zone.id]))
     assert resp.json()["rows"][0]["places"][0]["levels"][0]["number"] == "7"
+
+
+def test_create_container_floor_place(place):
+    user = get_user_model().objects.create_superuser("za1", "za1@x", "z")
+    client = APIClient()
+    client.force_authenticate(user)
+    ctype = ContainerType.objects.create(name="T")
+    resp = client.post(reverse("container-list"), {
+        "container_type": ctype.id, "floor_place": place.id, "floor_level": 1,
+    }, format="json")
+    assert resp.status_code == 201
+    assert resp.json()["floor_place_id"] == place.id
+
+
+def test_create_container_floor_level(place):
+    user = get_user_model().objects.create_superuser("za2", "za2@x", "z")
+    client = APIClient()
+    client.force_authenticate(user)
+    ctype = ContainerType.objects.create(name="T")
+    resp = client.post(reverse("container-list"), {
+        "container_type": ctype.id, "floor_place": place.id, "floor_level": 3,
+    }, format="json")
+    assert resp.json()["floor_level"] == 3

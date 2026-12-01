@@ -203,7 +203,7 @@ class ContainerSerializer(serializers.ModelSerializer):
     floor_place_id = serializers.IntegerField(
         source="floor_place.id", read_only=True, default=None,
     )
-    floor_level = serializers.IntegerField(read_only=True, default=None)
+    floor_level = serializers.IntegerField(required=False, allow_null=True, default=None)
     cell_id = serializers.IntegerField(
         source="pallet.cell_id", read_only=True, default=None,
     )
@@ -236,6 +236,7 @@ class ContainerSerializer(serializers.ModelSerializer):
             "floor_room",
             "floor_room_name",
 
+            "floor_place",
             "floor_place_id",
 
             "floor_level",
