@@ -54,10 +54,10 @@ export default function RowStackGrid({
                                 }
                                 title={
                                     cell.container
-                                        ? `Место ${cell.placeCode}, ярус ${cell.level}: открыть тару`
+                                        ? `Стопка ${cell.placeCode}, ярус ${cell.level}: открыть тару`
                                         : cell.isNext
-                                            ? `Место ${cell.placeCode}, ярус ${cell.level}: поставить тару`
-                                            : `Место ${cell.placeCode}: пусто`
+                                            ? `Стопка ${cell.placeCode}, ярус ${cell.level}: поставить тару`
+                                            : `Стопка ${cell.placeCode}: пусто`
                                 }
                                 sx={{
                                     width: CELL_W,

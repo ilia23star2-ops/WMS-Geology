@@ -41,7 +41,7 @@ export interface ZoneDialogState {
 const TITLES: Record<ZoneEntityKind, string> = {
     zone: "Зона",
     "zone-row": "Ряд зоны",
-    "floor-place": "Место ряда",
+    "floor-place": "Стопка",
 };
 
 interface FormState {

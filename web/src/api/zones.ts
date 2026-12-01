@@ -143,6 +143,7 @@ function useInvalidateZones() {
         void qc.invalidateQueries({ queryKey: ["zones"] });
         void qc.invalidateQueries({ queryKey: ["zone-rows"] });
         void qc.invalidateQueries({ queryKey: ["zone-scheme"] });
+        void qc.refetchQueries({ queryKey: ["zone-scheme"] });
     };
 }
 
@@ -197,6 +198,7 @@ export function useCreateFloorContainer() {
             (await apiClient.post("/storage/containers/", p)).data,
         onSuccess: () => {
             void qc.invalidateQueries({ queryKey: ["zone-scheme"] });
+            void qc.refetchQueries({ queryKey: ["zone-scheme"] });
             void qc.invalidateQueries({ queryKey: ["containers"] });
         },
     });
