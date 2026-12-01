@@ -126,7 +126,7 @@ export default function ZoneEntityDialog({
             <DialogContent>
                 <Stack spacing={2} sx={{ mt: 1 }}>
                     <TextField
-                        label="Код"
+                        label={state.kind === "floor-place" ? "Номер стопки" : "Код"}
                         value={form.code}
                         onChange={(e) => setForm({ ...form, code: e.target.value })}
                         fullWidth
