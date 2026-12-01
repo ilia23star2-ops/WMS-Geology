@@ -64,14 +64,19 @@ describe("stackGridRows", () => {
         ],
     };
 
-    it("строки сверху вниз: максимальный ярус первый", () => {
+    it("строки сверху вниз: max(count)+1 первый", () => {
         const lines = stackGridRows(row);
-        expect(lines.map((l) => l.level)).toEqual([2, 1]);
+        expect(lines.map((l) => l.level)).toEqual([3, 2, 1]);
     });
 
-    it("isNext только на вершине своей стопки", () => {
+    it("isNext на вершине каждой стопки", () => {
         const lines = stackGridRows(row);
-        expect(lines[0].cells[0].isNext).toBe(false);
-        expect(lines[1].cells[1].isNext).toBe(true);
+        expect(lines[0].cells[0].isNext).toBe(true);
+        expect(lines[0].cells[1].isNext).toBe(false);
+        expect(lines[2].cells[1].isNext).toBe(true);
+    });
+
+    it("пустой ряд без мест → пустая сетка", () => {
+        expect(stackGridRows({ places: [] })).toEqual([]);
     });
 });
