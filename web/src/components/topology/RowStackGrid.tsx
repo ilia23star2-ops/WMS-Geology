@@ -17,7 +17,7 @@ export default function RowStackGrid({
     onOpenContainer,
 }: {
     row: StackRowInput;
-    onPlaceAt?: (placeId: number, level: number) => void;
+    onPlaceAt?: (placeId: number, level: number, placeCode: number) => void;
     onOpenContainer?: (containerId: number) => void;
 }) {
     const lines = stackGridRows(row);
@@ -47,7 +47,7 @@ export default function RowStackGrid({
                                     cell.container !== null && onOpenContainer
                                         ? () => onOpenContainer(cell.container!.container_id)
                                         : cell.isNext && onPlaceAt
-                                            ? () => onPlaceAt(cell.placeId, cell.level)
+                                            ? () => onPlaceAt(cell.placeId, cell.level, cell.placeCode)
                                             : undefined
                                 }
                                 title={
