@@ -1,5 +1,5 @@
 /**
- * API напольных зон (zones-web + zones-web-crud + zones-stack-ui).
+ * API напольных зон (zones-web + zones-web-crud + zones-stack-ui + zones-stack-interact).
  * Контракт: docs/API.md «Зоны (напольное хранение)».
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -85,6 +85,15 @@ export interface FloorPlacePayload {
     row: number;
     code: number;
     description?: string;
+}
+
+/** Создание одной тары сразу на месте+ярусе (одиночный POST containers). */
+export interface FloorContainerPayload {
+    container_type: number;
+    floor_place: number;
+    floor_level: number;
+    draft_work_order_coded?: string;
+    draft_research_type_id?: number | null;
 }
 
 /** Все зоны (фильтр по комнате — на клиенте). */
@@ -176,5 +185,18 @@ export function useCreateFloorPlace() {
     return useMutation({
         mutationFn: async (p: FloorPlacePayload) => (await apiClient.post<FloorPlace>("/storage/floor-places/", p)).data,
         onSuccess: inv,
+    });
+}
+
+/** Поставить одну тару на место+ярус (одиночное создание, проверенный путь). */
+export function useCreateFloorContainer() {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: async (p: FloorContainerPayload) =>
+            (await apiClient.post("/storage/containers/", p)).data,
+        onSuccess: () => {
+            void qc.invalidateQueries({ queryKey: ["zone-scheme"] });
+            void qc.invalidateQueries({ queryKey: ["containers"] });
+        },
     });
 }
