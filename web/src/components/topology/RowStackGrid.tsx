@@ -15,10 +15,12 @@ export default function RowStackGrid({
     row,
     onPlaceAt,
     onOpenContainer,
+    onAddPlace,
 }: {
     row: StackRowInput;
     onPlaceAt?: (placeId: number, level: number, placeCode: number) => void;
     onOpenContainer?: (containerId: number) => void;
+    onAddPlace?: () => void;
 }) {
     const lines = stackGridRows(row);
     if (lines.length === 0) {
@@ -81,6 +83,23 @@ export default function RowStackGrid({
                             </Box>
                         );
                     })}
+                    <Box
+                        onClick={line.level === 1 && onAddPlace ? onAddPlace : undefined}
+                        title="Добавить стопку"
+                        sx={{
+                            width: CELL_W,
+                            height: 34,
+                            borderRadius: 1,
+                            bgcolor: line.level === 1 && onAddPlace ? "#E3F2FD" : "transparent",
+                            color: "text.secondary",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            cursor: line.level === 1 && onAddPlace ? "pointer" : "default",
+                        }}
+                    >
+                        {line.level === 1 && onAddPlace ? "+" : ""}
+                    </Box>
                 </Stack>
             ))}
             <Stack direction="row" spacing={0.75}>
@@ -95,9 +114,12 @@ export default function RowStackGrid({
                             textAlign: "center",
                         }}
                     >
-                        {`Место ${p.code}`}
+                        {`Стопка ${p.code}`}
                     </Box>
                 ))}
+                <Box sx={{ width: CELL_W, fontSize: 11, color: "text.secondary", textAlign: "center" }}>{
+                    onAddPlace ? "+ стопка" : ""
+                }</Box>
             </Stack>
         </Stack>
     );
