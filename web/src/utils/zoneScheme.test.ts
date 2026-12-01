@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+    buildFloorContainerPayload,
     nextPlaceCode,
     placeTone,
     rowIsVertical,
@@ -78,5 +79,24 @@ describe("stackGridRows", () => {
 
     it("пустой ряд без мест → пустая сетка", () => {
         expect(stackGridRows({ places: [] })).toEqual([]);
+    });
+});
+
+describe("buildFloorContainerPayload", () => {
+    const form = {
+        containerTypeId: "5", siteId: "3", researchTypeId: "7",
+        workOrderCoded: " NZ1 ", placeId: 11, level: 2,
+    };
+
+    it("участок и ТИ уходят ключами draft_site/draft_research_type", () => {
+        const p = buildFloorContainerPayload(form);
+        expect(p.draft_site).toBe(3);
+        expect(p.draft_research_type).toBe(7);
+    });
+
+    it("пустые селекты → null", () => {
+        const p = buildFloorContainerPayload({ ...form, siteId: "", researchTypeId: "" });
+        expect(p.draft_site).toBeNull();
+        expect(p.draft_research_type).toBeNull();
     });
 });

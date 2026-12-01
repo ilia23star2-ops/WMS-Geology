@@ -3,6 +3,7 @@
  * (zones-stack-interact, floor-режим). Только создаёт пустую тару;
  * заполнение пробами делегируется в FillContainerDialog.
  * 2f-15: «Предпросмотр» — макет этикетки (LocalPreviewDialog, QR-плейсхолдер).
+ * zones-stack-interact заход 4: подсказки Н/З + корректные draft-ключи пола.
  */
 import { useState } from "react";
 import {
@@ -17,7 +18,6 @@ import {
     MenuItem,
     Select,
     Stack,
-    TextField,
     Typography,
 } from "@mui/material";
 
@@ -29,8 +29,11 @@ import {
     type Cell,
     type Container,
 } from "../api";
+import { useSuggestions } from "../api/suggestions";
 import { useCreateFloorContainer } from "../api/zones";
+import { buildFloorContainerPayload } from "../utils/zoneScheme";
 import LocalPreviewDialog from "./LocalPreviewDialog";
+import SmartAutocomplete from "./SmartAutocomplete";
 
 interface CreateInCellDialogProps {
     open: boolean;
@@ -65,6 +68,17 @@ export default function CreateInCellDialog({
     const createMutation = useBulkCreateContainers();
     const createFloor = useCreateFloorContainer();
 
+    const selectedRtCode = researchTypes.data?.find(
+        (rt) => String(rt.id) === researchTypeId,
+    )?.code;
+    const suggestions = useSuggestions(
+        {
+            site: siteId !== "" ? Number(siteId) : undefined,
+            research_type: selectedRtCode,
+        },
+        siteId !== "",
+    );
+
     const isFloor = floorPlaceId !== null && floorLevel !== null;
     const busy = createMutation.isPending || createFloor.isPending;
 
@@ -90,14 +104,16 @@ export default function CreateInCellDialog({
         }
         try {
             if (isFloor) {
-                const created = await createFloor.mutateAsync({
-                    container_type: Number(containerTypeId),
-                    floor_place: floorPlaceId as number,
-                    floor_level: floorLevel as number,
-                    draft_site_id: siteId === "" ? null : Number(siteId),
-                    draft_research_type_id: researchTypeId === "" ? null : Number(researchTypeId),
-                    draft_work_order_coded: workOrderCoded.trim(),
-                });
+                const created = await createFloor.mutateAsync(
+                    buildFloorContainerPayload({
+                        containerTypeId,
+                        siteId,
+                        researchTypeId,
+                        workOrderCoded,
+                        placeId: floorPlaceId as number,
+                        level: floorLevel as number,
+                    }),
+                );
                 onSuccess(created as Container);
                 onClose();
                 reset();
@@ -182,21 +198,21 @@ export default function CreateInCellDialog({
                                 </Select>
                             </FormControl>
                         </Stack>
-                        <TextField
+                        <SmartAutocomplete
                             label="Н/З (текущий)"
-                            size="small"
-                            fullWidth
                             value={workOrderCoded}
-                            onChange={(e) => setWorkOrderCoded(e.target.value)}
-                            placeholder="Sev00544"
+                            onChange={setWorkOrderCoded}
+                            options={suggestions.data?.work_orders ?? []}
+                            loading={suggestions.isLoading}
+                            helperText="Например: Sev00544"
                         />
-                        <TextField
+                        <SmartAutocomplete
                             label="Н/З (входящий)"
-                            size="small"
-                            fullWidth
                             value={workOrderIncoming}
-                            onChange={(e) => setWorkOrderIncoming(e.target.value)}
-                            placeholder="02-Тест001"
+                            onChange={setWorkOrderIncoming}
+                            options={suggestions.data?.work_orders ?? []}
+                            loading={suggestions.isLoading}
+                            helperText="Например: 02-Тест001"
                         />
                     </Stack>
                 </DialogContent>

@@ -92,8 +92,9 @@ export interface FloorContainerPayload {
     container_type: number;
     floor_place: number;
     floor_level: number;
+    draft_site?: number | null;
     draft_work_order_coded?: string;
-    draft_research_type_id?: number | null;
+    draft_research_type?: number | null;
 }
 
 /** Все зоны (фильтр по комнате — на клиенте). */

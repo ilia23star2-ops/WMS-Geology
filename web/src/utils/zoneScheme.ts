@@ -82,3 +82,25 @@ export function stackGridRows(row: StackRowInput): StackRowLine[] {
     }
     return lines;
 }
+
+/** Форма создания тары на полу (значения селектов — строки). */
+export interface FloorCreateForm {
+    containerTypeId: string;
+    siteId: string;
+    researchTypeId: string;
+    workOrderCoded: string;
+    placeId: number;
+    level: number;
+}
+
+/** Payload одиночного создания: ключи draft_site/draft_research_type (не _id). */
+export function buildFloorContainerPayload(f: FloorCreateForm) {
+    return {
+        container_type: Number(f.containerTypeId),
+        floor_place: f.placeId,
+        floor_level: f.level,
+        draft_site: f.siteId === "" ? null : Number(f.siteId),
+        draft_research_type: f.researchTypeId === "" ? null : Number(f.researchTypeId),
+        draft_work_order_coded: f.workOrderCoded.trim(),
+    };
+}
