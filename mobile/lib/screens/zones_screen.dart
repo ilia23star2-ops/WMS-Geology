@@ -1,10 +1,13 @@
-/// Экран напольных зон (zones-mobile заход 3): визуальные схемы рядов/стопок.
+/// Экран напольных зон (zones-mobile): просмотр схем через ZoneSchemeView.
+library;
+
 import "package:flutter/material.dart";
 import "package:provider/provider.dart";
 
 import "../models/zone.dart";
 import "../providers/auth_provider.dart";
 import "../services/zone_service.dart";
+import "../widgets/zone_scheme_view.dart";
 
 class ZonesScreen extends StatefulWidget {
   const ZonesScreen({super.key, this.initialZoneId, this.initialRowId});
@@ -71,62 +74,20 @@ class _ZonesScreenState extends State<ZonesScreen> {
     );
   }
 
-  Widget _placeSquare(ZoneSchemeRow row, ZoneSchemePlace p) {
-    return GestureDetector(
-      onTap: () => setState(() => _row = row),
-      child: Container(
-        width: 26, height: 26,
-        margin: const EdgeInsets.only(right: 6, bottom: 6),
-        decoration: BoxDecoration(color: p.count > 0 ? const Color(0xFF2EB84C) : const Color(0xFFBDBDBD), borderRadius: BorderRadius.circular(4)),
-        alignment: Alignment.center,
-        child: Text(p.count > 0 ? p.count.toString() : "", style: const TextStyle(color: Colors.white, fontSize: 12)),
-      ),
-    );
-  }
-
-  Widget _grid(ZoneSchemeRow row) {
-    var maxLevel = 0;
-    for (final p in row.places) { for (final l in p.levels) { if (l.level > maxLevel) maxLevel = l.level; } }
-    final lines = <Widget>[];
-    for (var level = maxLevel; level >= 1; level--) {
-      final cells = <Widget>[];
-      var count = 0;
-      for (final p in row.places) {
-        ZoneSchemeLevel? l;
-        for (final x in p.levels) { if (x.level == level) l = x; }
-        if (l != null) count++;
-        final isNext = l == null && level == p.count + 1;
-        final lv = l;
-        cells.add(GestureDetector(
-          onTap: () {
-            if (lv != null) {
-              _info("Стопка " + p.code.toString() + " · ярус " + level.toString(), ["Тара #" + lv.containerId.toString(), "Номер: " + (lv.number ?? "—"), "Н/З: " + (lv.nz ?? "—"), "ТИ: " + (lv.research ?? "—")]);
-            } else if (isNext) {
-              _info("Стопка " + p.code.toString() + " · ярус " + level.toString(), ["Постановка тары — следующий заход zones-mobile."]);
-            }
-          },
-          child: Container(
-            width: 132, height: 34,
-            margin: const EdgeInsets.only(right: 6),
-            decoration: BoxDecoration(color: l != null ? const Color(0xFF2EB84C) : (isNext ? const Color(0xFFE3F2FD) : const Color(0xFFBDBDBD)), borderRadius: BorderRadius.circular(4)),
-            alignment: Alignment.center,
-            child: Text(l != null ? ((l.nz ?? "Без Н/З") + " · " + (l.research ?? "Без ТИ") + " · " + (l.number ?? "")) : (isNext ? "+" : ""), style: TextStyle(fontSize: 11, color: l != null ? Colors.white : Colors.black54), overflow: TextOverflow.ellipsis),
-          ),
-        ));
-      }
-      lines.add(Padding(padding: const EdgeInsets.only(bottom: 6), child: Row(children: [SizedBox(width: 64, child: Text("Ярус " + level.toString() + " · " + count.toString(), style: const TextStyle(fontSize: 12, color: Colors.black54))), ...cells])));
+  void _levelTap(ZoneSchemePlace p, ZoneSchemeLevel? l) {
+    if (l != null) {
+      _info("Стопка ${p.code} · ярус ${l.level}", ["Тара #${l.containerId}", "Номер: ${l.number ?? "—"}", "Н/З: ${l.nz ?? "—"}", "ТИ: ${l.research ?? "—"}"]);
+    } else {
+      _info("Стопка ${p.code}", ["Постановка тары — следующий заход zones-mobile."]);
     }
-    lines.add(Row(children: [const SizedBox(width: 64), ...row.places.map((p) => SizedBox(width: 138, child: Text("Стопка " + p.code.toString(), textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: Colors.black54))))]));
-    return SingleChildScrollView(scrollDirection: Axis.horizontal, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: lines));
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final total = (_scheme?.rows ?? []).fold<int>(0, (s, r) => s + r.places.fold<int>(0, (ss, p) => ss + p.count));
     return Scaffold(
       appBar: AppBar(
-        title: Text(_row != null ? ("Ряд " + _row!.code) : (_zone == null ? "Зоны пола" : "Зона " + _zone!.code)),
+        title: Text(_row != null ? "Ряд ${_row!.code}" : (_zone == null ? "Зоны пола" : "Зона ${_zone!.code}")),
         actions: [
           IconButton(onPressed: _zone == null ? _loadZones : () => _openZone(_zone!), icon: const Icon(Icons.refresh)),
           if (_row != null)
@@ -140,21 +101,8 @@ class _ZonesScreenState extends State<ZonesScreen> {
           : _error != null
               ? Center(child: Text(_error!, style: TextStyle(color: theme.colorScheme.error)))
               : _zone == null
-                  ? ListView(children: _zones.map((z) => ListTile(leading: const Icon(Icons.grid_on_outlined), title: Text(z.code + (z.name.isNotEmpty ? " · " + z.name : "")), onTap: () => _openZone(z))).toList())
-                  : _row != null
-                      ? Padding(padding: const EdgeInsets.all(12), child: _grid(_row!))
-                      : ListView(padding: const EdgeInsets.all(12), children: [
-                          Text("Тары в зоне: " + total.toString(), style: theme.textTheme.bodySmall),
-                          const SizedBox(height: 8),
-                          ...(_scheme?.rows ?? []).map((r) => Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text("Ряд " + r.code, style: theme.textTheme.titleSmall),
-                              const SizedBox(height: 4),
-                              Wrap(children: r.places.map((p) => _placeSquare(r, p)).toList()),
-                            ]),
-                          )),
-                        ]),
+                  ? ListView(children: _zones.map((z) => ListTile(leading: const Icon(Icons.grid_on_outlined), title: Text("${z.code}${z.name.isNotEmpty ? " · ${z.name}" : ""}"), onTap: () => _openZone(z))).toList())
+                  : Padding(padding: const EdgeInsets.all(12), child: ZoneSchemeView(scheme: _scheme!, row: _row, onPickRow: (r) => setState(() => _row = r), onLevelTap: _levelTap)),
     );
   }
 }
