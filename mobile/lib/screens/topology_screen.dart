@@ -25,6 +25,7 @@ import '../utils/cell_label.dart';
 import '../utils/scheme_rows.dart';
 import '../widgets/topology_scheme.dart';
 import '../widgets/qr_payload_scanner.dart';
+import 'container_detail_screen.dart';
 
 class TopologyScreen extends StatefulWidget {
   const TopologyScreen({super.key});
@@ -271,12 +272,22 @@ class _TopologyScreenState extends State<TopologyScreen> {
               if (_cellContainers.isEmpty)
                 Text('Ячейка пуста.', style: t.textTheme.bodySmall)
               else
-                ..._cellContainers.map(containerRow),
+                ..._cellContainers.map(
+                  (c) => InkWell(onTap: () => _openContainer(c), child: containerRow(c)),
+                ),
             ],
           );
         },
       ),
     );
+  }
+
+  /// mobile-cell-container-view: тап по таре из ячейки → карточка с содержимым.
+  Future<void> _openContainer(model.Container c) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => ContainerDetailScreen(container: c)),
+    );
+    if (_cellId != null) await _loadCellContainers(_cellId!);
   }
 
   /// Заголовок узла: текст + «+» (шеврон раскрытия остаётся стандартным).
