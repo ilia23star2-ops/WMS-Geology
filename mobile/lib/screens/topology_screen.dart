@@ -309,11 +309,12 @@ class _TopologyScreenState extends State<TopologyScreen> {
   Iterable<Widget> _zoneNodes(int roomId) {
     return _zones.where((z) => z.room == roomId).map((z) => ExpansionTile(
       title: Text(['Зона', z.code].join(' · ')),
-      children: _zoneRows.where((r) => r.zone == z.id).map((r) => ListTile(
+      children: [ListTile(dense: true, leading: const Icon(Icons.grid_on_outlined), title: const Text('Схема зоны'), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ZonesScreen(initialZoneId: z.id)))),
+        ..._zoneRows.where((r) => r.zone == z.id).map((r) => ListTile(
         dense: true,
         title: Text(['Ряд', r.code].join(' · ')),
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ZonesScreen(initialZoneId: z.id, initialRowId: r.id))),
-      )).toList(),
+      )).toList()],
     ));
   }
 
@@ -646,6 +647,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                                 setState(() {
                                   _schemeRack = rack;
                                   _schemeSection = null;
+                                  _tierId = null;
                                 });
                                 _loadSchemeRack(rack.id);
                               }
@@ -662,6 +664,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                                         setState(() {
                                           _schemeSection = section;
                                           _schemeRack = null;
+                                          _tierId = null;
                                         });
                                         _loadSchemeSection(section.id);
                                       }
