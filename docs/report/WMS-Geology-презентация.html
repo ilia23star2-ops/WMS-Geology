@@ -18,6 +18,17 @@
             color: #1c2b36
         }
 
+        #progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: #FF6F00;
+            width: 0;
+            z-index: 60;
+            transition: width .2s
+        }
+
         #deck {
             max-width: 1180px;
             margin: 0 auto;
@@ -234,6 +245,48 @@
             font-size: 15px
         }
 
+        details.more {
+            margin-top: 16px;
+            border: 1px solid #dde6ee;
+            border-radius: 8px;
+            background: #f6f9fc;
+            padding: 10px 14px
+        }
+
+        details.more summary {
+            cursor: pointer;
+            font-size: 15px;
+            color: #1E3A5F;
+            font-weight: 600
+        }
+
+        details.more p {
+            font-size: 14px;
+            color: #41586c;
+            margin-top: 8px;
+            line-height: 1.55
+        }
+
+        .demolinks {
+            margin-top: 16px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap
+        }
+
+        .demolinks a {
+            background: #2e6da4;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 6px;
+            padding: 9px 14px;
+            font-size: 14px
+        }
+
+        .demolinks a:hover {
+            background: #3a80bd
+        }
+
         .bar {
             position: fixed;
             left: 0;
@@ -245,7 +298,8 @@
             align-items: center;
             justify-content: space-between;
             padding: 11px 22px;
-            font-size: 14px
+            font-size: 14px;
+            z-index: 40
         }
 
         .bar a {
@@ -258,7 +312,7 @@
             color: #fff;
             border: 0;
             border-radius: 6px;
-            padding: 9px 18px;
+            padding: 9px 16px;
             font-size: 14px;
             cursor: pointer;
             margin-left: 8px
@@ -266,6 +320,53 @@
 
         .bar button:hover {
             background: #3a80bd
+        }
+
+        #overview {
+            position: fixed;
+            inset: 0;
+            background: rgba(23, 42, 58, .94);
+            overflow: auto;
+            padding: 24px;
+            display: none;
+            z-index: 50
+        }
+
+        #overview.open {
+            display: block
+        }
+
+        #ovgrid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            max-width: 1180px;
+            margin: 0 auto
+        }
+
+        .thumbwrap {
+            width: 310px;
+            height: 172px;
+            overflow: hidden;
+            border: 2px solid #cfd9e2;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #fff
+        }
+
+        .thumbwrap:hover {
+            border-color: #FF6F00
+        }
+
+        .thumbwrap .slide {
+            display: block;
+            transform: scale(.262);
+            transform-origin: top left;
+            width: 1180px;
+            min-height: 620px;
+            box-shadow: none;
+            margin: 0;
+            border-radius: 0
         }
 
         .title-slide {
@@ -309,8 +410,10 @@
                 padding: 22px 26px
             }
 
-            .bar {
-                display: none
+            .bar,
+            #progress,
+            #overview {
+                display: none !important
             }
 
             @page {
@@ -322,20 +425,23 @@
 </head>
 
 <body>
+    <div id="progress"></div>
     <div id="deck">
 
         <section class="slide active title-slide">
-            <div class="kicker">Отчёт для руководства · 2 декабря 2026</div>
+            <div class="kicker">Отчёт для руководства · 2 декабря 2026 · данные проверены аудитом</div>
             <h1>WMS Geology</h1>
             <h2>Система учёта и хранения геологических материалов</h2>
             <p class="lead">Единая база вместо разрозненных таблиц. Веб-приложение для офиса и планшет для склада.
                 Каждый образец имеет адрес и QR-код — его можно найти за секунды.</p>
             <div class="metrics">
                 <div class="metric"><b>8 недель</b><small>7 октября — 2 декабря 2026</small></div>
-                <div class="metric"><b>988</b><small>зафиксированных изменений</small></div>
-                <div class="metric"><b>~1750</b><small>автоматических проверок</small></div>
+                <div class="metric"><b>992</b><small>зафиксированных изменения</small></div>
+                <div class="metric"><b>~1765</b><small>автоматических проверок</small></div>
                 <div class="metric"><b>2 в 1</b><small>веб + планшет</small></div>
             </div>
+            <div class="demolinks"><a href="http://localhost:5173/topology" target="_blank">Открыть схему склада</a><a
+                    href="http://localhost:5173/receiving" target="_blank">Открыть приёмку</a></div>
         </section>
 
         <section class="slide">
@@ -344,7 +450,7 @@
             <div class="grid g2">
                 <div class="card">
                     <h3>Нет единой базы</h3>
-                    <p>Данные о пробах живут в разных файлах и журналах. сводка занимает часы и всегда устаревает.</p>
+                    <p>Данные о пробах живут в разных файлах и журналах. Сводка занимает часы и всегда устаревает.</p>
                 </div>
                 <div class="card">
                     <h3>Долгий поиск</h3>
@@ -376,7 +482,7 @@
             <div class="grid g3">
                 <div class="card">
                     <h3>Единая база данных</h3>
-                    <p>42 таблицы: пробы, тара, места хранения, наряд-задания, партии печати, журнал действий. Сервер и
+                    <p>56 таблиц: пробы, тара, места хранения, наряд-задания, партии печати, журнал действий. Сервер и
                         API.</p>
                 </div>
                 <div class="card">
@@ -411,6 +517,8 @@
                 <li>Поиск показывает не только «есть/нет», но и точное место, куда идти.</li>
                 <li>Новая стопка или ячейка добавляется прямо на схеме, без программиста.</li>
             </ul>
+            <div class="demolinks"><a href="http://localhost:5173/topology" target="_blank">Показать схему склада</a>
+            </div>
         </section>
 
         <section class="slide">
@@ -434,7 +542,8 @@
                     <p>Существующие наклейки сохраняются, прежние номера остаются в системе как справка.</p>
                 </div>
             </div>
-            <div class="note">Экономия: ручная подпись и сверка номеров заменяются печатью и сканированием.</div>
+            <div class="demolinks"><a href="http://localhost:5173/print" target="_blank">Показать партии печати</a>
+            </div>
         </section>
 
         <section class="slide">
@@ -451,24 +560,26 @@
                 <li>Ручной ввод тоже доступен: тару и пробы можно создать без файла, прямо в интерфейсе.</li>
                 <li>Одна тара — один тип исследования: правило проверяется системой, а не человеком.</li>
             </ul>
+            <div class="demolinks"><a href="http://localhost:5173/receiving" target="_blank">Показать приёмку</a></div>
         </section>
 
         <section class="slide">
             <div class="kicker">Функции · блок 4</div>
             <h2>Наряд-задания и связь с лабораторией</h2>
             <ul class="list">
-                <li>Наряд-задание — это документ, по которому партия материалов приходит и уходит.</li>
+                <li>Наряд-задание — документ, по которому партия материалов приходит и уходит.</li>
                 <li>Входящий (лабораторный) и шифрованный (наш) номера связываются между собой — путаницы «чьи это
                     номера» больше нет.</li>
                 <li>По любому номеру видно все связанные пробы и тару, где они лежат.</li>
                 <li>Подсказки при вводе: система предлагает номера, которые уже использовались на этом участке.</li>
             </ul>
-            <div class="note">Результат: сверка с лабораторией занимает минуты вместо переписки и ручных таблиц.</div>
+            <div class="demolinks"><a href="http://localhost:5173/work-orders" target="_blank">Показать
+                    наряд-задания</a></div>
         </section>
 
         <section class="slide">
             <div class="kicker">Функции · блок 5</div>
-            <h2>Выдача, перемещения, инвентаризация</h2>
+            <h2>Выдача, перемещения, учёт и история</h2>
             <div class="grid g2">
                 <div class="card">
                     <h3>Выборка проб</h3>
@@ -487,21 +598,25 @@
                     <p>Каждое создание, изменение и удаление записывается — можно восстановить картину любого дня.</p>
                 </div>
             </div>
-            <div class="note">Статусы связаны: если тара стоит на месте, её пробы автоматически считаются «на хранении»
-                — расхождений между тарой и содержимым нет.</div>
+            <div class="note">Статусы связаны: если тара стоит на месте, её пробы автоматически считаются «на хранении».
+                Инвентаризация: серверная часть готова, веб-интерфейс — в плане.</div>
+            <div class="demolinks"><a href="http://localhost:5173/shipments" target="_blank">Показать выдачи</a><a
+                    href="http://localhost:5173/samples" target="_blank">Показать реестр проб</a></div>
         </section>
 
         <section class="slide">
             <div class="kicker">Функции · блок 6</div>
-            <h2>Планшет на складе</h2>
+            <h2>Планшет на складе и работа без сети</h2>
             <ul class="list">
                 <li>12 экранов: вход, сканер QR, карточка тары, работа с пробами, история сканирований.</li>
                 <li>Рабочий сценарий: навёл камеру на наклейку — увидел содержимое и адрес — выполнил действие на месте.
                 </li>
-                <li>Не нужно возвращаться к компьютеру, чтобы записать перемещение или выдачу.</li>
-                <li>Работа без сети (офлайн-режим с последующей синхронизацией) — в разработке, следующий этап.</li>
+                <li>Работа без сети реализована: действия копятся в очереди на планшете и синхронизируются при появлении
+                    связи.</li>
+                <li>Офлайн-импорт и сверка расхождений — отдельные экраны в веб-приложении.</li>
             </ul>
-            <div class="note">Планшет и веб показывают одни и те же данные: изменение на складе сразу видно в офисе.
+            <div class="demolinks"><a href="http://localhost:5173/offline-import" target="_blank">Показать
+                    офлайн-импорт</a><a href="http://localhost:5173/actualization" target="_blank">Показать сверку</a>
             </div>
         </section>
 
@@ -518,40 +633,29 @@
                 <li>Готово: загрузка партий фото, распознавание, экраны проверки и подтверждения.</li>
                 <li>В работе: запуск распознавания прямо из схемы склада — «сфотографировал и поставил на место».</li>
             </ul>
+            <div class="demolinks"><a href="http://localhost:5173/ocr/batches" target="_blank">Показать партии
+                    распознавания</a></div>
         </section>
 
         <section class="slide">
             <div class="kicker">Масштаб работы</div>
             <h2>Что сделано в цифрах</h2>
             <div class="metrics">
-                <div class="metric"><b>988</b><small>изменений в проекте</small></div>
-                <div class="metric"><b>42</b><small>таблицы в базе данных</small></div>
-                <div class="metric"><b>51</b><small>обновлений структуры БД</small></div>
+                <div class="metric"><b>992</b><small>изменения в проекте</small></div>
+                <div class="metric"><b>56</b><small>таблиц в базе данных</small></div>
+                <div class="metric"><b>51</b><small>обновление структуры БД</small></div>
                 <div class="metric"><b>21</b><small>страница веб-приложения</small></div>
                 <div class="metric"><b>52</b><small>готовых элемента интерфейса</small></div>
                 <div class="metric"><b>12</b><small>экранов планшета</small></div>
-                <div class="metric"><b>~1750</b><small>автоматических проверок</small></div>
+                <div class="metric"><b>~1765</b><small>автоматических проверок</small></div>
                 <div class="metric"><b>8 недель</b><small>срок разработки</small></div>
             </div>
-            <table>
-                <tr>
-                    <th>Направление</th>
-                    <th>Результат</th>
-                </tr>
-                <tr>
-                    <td>База и сервер</td>
-                    <td>Хранение, поиск, документы, печать, журнал действий, интерфейс для приложений</td>
-                </tr>
-                <tr>
-                    <td>Веб-приложение</td>
-                    <td>Приёмка, реестры, схема склада (стеллажи и зоны), печать, справочники, распознавание этикеток
-                    </td>
-                </tr>
-                <tr>
-                    <td>Планшет</td>
-                    <td>Сканирование QR, карточка тары, работа с материалом на месте</td>
-                </tr>
-            </table>
+            <details class="more">
+                <summary>Подробности: из чего складываются проверки</summary>
+                <p>Сервер: 1081 проверка (полный прогон 02.12.2026, 4 мин 41 с). Веб: 264 проверки (прогон 02.12.2026).
+                    Планшет: около 420 проверок. Итого ~1765. Число таблиц 56 включает системные таблицы; предметных
+                    моделей 42.</p>
+            </details>
         </section>
 
         <section class="slide">
@@ -570,8 +674,8 @@
             </div>
             <div class="card acc">
                 <h3>Старый материал</h3>
-                <p>Фото этикетки → распознавание → подтверждение → материал в базе → размещение → participates в поиске
-                    и отчётности наравне с новым.</p>
+                <p>Фото этикетки → распознавание → подтверждение → материал в базе → размещение → участвует в поиске и
+                    отчётности наравне с новым.</p>
             </div>
         </section>
 
@@ -581,7 +685,7 @@
             <div class="grid g3">
                 <div class="card">
                     <h3>Автоматические проверки</h3>
-                    <p>Около 1750 проверок: сервер ~1069, веб 270, планшет ~419. Прогоняются при каждом изменении.</p>
+                    <p>Сервер 1081, веб 264, планшет ~420. Прогоняются при каждом изменении.</p>
                 </div>
                 <div class="card">
                     <h3>Проверка руками</h3>
@@ -589,12 +693,12 @@
                 </div>
                 <div class="card">
                     <h3>История изменений</h3>
-                    <p>988 зафиксированных изменений с описанием: видно, что, когда и зачем сделано.</p>
+                    <p>992 зафиксированных изменения с описанием: видно, что, когда и зачем сделано.</p>
                 </div>
             </div>
             <ul class="list">
                 <li>Правило проекта: новая функция не принимается без проверок и без ручной демонстрации.</li>
-                <li>Документация обновляется вместе с кодом: схема базы, описание интерфейсов, сценарии работы.</li>
+                <li>Документация обновляется вместе с кодом; расхождения выявляются аудитом (отчёт рядом).</li>
                 <li>Изменения структуры базы выполняются управляемо (51 обновление), данные не теряются.</li>
             </ul>
         </section>
@@ -642,14 +746,14 @@
                     <td>Запланировано</td>
                 </tr>
                 <tr>
-                    <td>Работа планшета без сети</td>
-                    <td>Склад работает при перебоях связи, данные синхронизируются позже</td>
-                    <td>В работе</td>
+                    <td>Инвентаризация: веб-интерфейс</td>
+                    <td>Сверка фактического наличия с базой на экране</td>
+                    <td>Сервер готов, UI в плане</td>
                 </tr>
                 <tr>
-                    <td>Роли и права, портал лабораторий</td>
-                    <td>Разграничение доступа и прямой обмен с лабораториями</td>
-                    <td>Запланировано</td>
+                    <td>Портал лабораторий</td>
+                    <td>Прямой обмен с лабораториями</td>
+                    <td>Частично: токены доступа готовы</td>
                 </tr>
                 <tr>
                     <td>Установка одним пакетом</td>
@@ -674,38 +778,74 @@
 
     </div>
 
+    <div id="overview">
+        <div id="ovgrid"></div>
+    </div>
+
     <div class="bar">
-        <span>WMS Geology · отчёт о проделанной работе · 02.12.2026 · <a
-                href="https://github.com/ilia23star2-ops/WMS-Geology">репозиторий проекта</a></span>
-        <span><span id="counter">1 / 16</span><button onclick="move(-1)">← Назад</button><button
-                onclick="move(1)">Вперёд →</button></span>
+        <span>WMS Geology · отчёт 02.12.2026 · <a
+                href="https://github.com/ilia23star2-ops/WMS-Geology">репозиторий</a></span>
+        <span><span id="counter">1 / 16</span><button onclick="toggleOverview()">Оглавление</button><button
+                onclick="window.print()">PDF</button><button onclick="toggleFull()">Экран</button><button
+                onclick="move(-1)">←</button><button onclick="move(1)">→</button></span>
     </div>
 
     <script>
-        var slides = document.querySelectorAll('.slide');
+        var slides = document.querySelectorAll('#deck .slide');
         var index = 0;
+        var ov = document.getElementById('overview');
+        var ovgrid = document.getElementById('ovgrid');
+        for (var i = 0; i < slides.length; i++) {
+            (function (n) {
+                var w = document.createElement('div');
+                w.className = 'thumbwrap';
+                var c = slides[n].cloneNode(true);
+                c.classList.remove('active');
+                w.appendChild(c);
+                w.onclick = function () { index = n; render(); closeOverview(); };
+                ovgrid.appendChild(w);
+            })(i);
+        }
         function render() {
             for (var i = 0; i < slides.length; i++) {
-                if (i === index) { slides[i].classList.add('active'); }
-                else { slides[i].classList.remove('active'); }
+                if (i === index) { slides[i].classList.add('active'); } else { slides[i].classList.remove('active'); }
             }
             document.getElementById('counter').textContent = (index + 1) + ' / ' + slides.length;
+            document.getElementById('progress').style.width = ((index + 1) / slides.length * 100) + '%';
         }
         function move(step) {
             var next = index + step;
             if (next < 0) { next = 0; }
             if (next > slides.length - 1) { next = slides.length - 1; }
-            index = next;
-            render();
+            index = next; render();
+        }
+        function toggleOverview() { ov.classList.toggle('open'); }
+        function closeOverview() { ov.classList.remove('open'); }
+        function toggleFull() {
+            if (document.fullscreenElement) { document.exitFullscreen(); }
+            else { document.documentElement.requestFullscreen(); }
         }
         document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') { closeOverview(); return; }
+            if (ov.classList.contains('open')) { return; }
             if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { move(1); }
             if (e.key === 'ArrowLeft' || e.key === 'PageUp') { move(-1); }
             if (e.key === 'Home') { index = 0; render(); }
             if (e.key === 'End') { index = slides.length - 1; render(); }
+            if (e.key === 'o' || e.key === 'O') { toggleOverview(); }
+        });
+        var touchX = null;
+        document.addEventListener('touchstart', function (e) { touchX = e.changedTouches[0].clientX; });
+        document.addEventListener('touchend', function (e) {
+            if (touchX === null) { return; }
+            var dx = e.changedTouches[0].clientX - touchX;
+            if (dx < -50) { move(1); }
+            if (dx > 50) { move(-1); }
+            touchX = null;
         });
         render();
     </script>
+<script src="demo-links.js"></script>
 </body>
 
 </html>
