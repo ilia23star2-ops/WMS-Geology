@@ -152,5 +152,5 @@
 
 ## Состояние после topology-ocr-create (2026-12-02)
 - OCR из ячейки стеллажа работает; напольная цель — открытый пункт topology-ocr-floor.
-- Очередь: mobile-cell-container-view, topology-locate, zones-mobile, topology-ocr-floor.
+- Очередь: topology-locate, zones-mobile, topology-ocr-floor.
 - Презентация для показа: docs/report (16 слайдов, интерактив, LAN-ссылки).
