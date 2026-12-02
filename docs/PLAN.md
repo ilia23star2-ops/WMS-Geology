@@ -422,7 +422,9 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 ## topology-zones — напольные зоны (дизайн 2026-11-27)
 - [x] zones-backend: модели Zone/ZoneRow/FloorPlace + Container.floor_place/floor_level, миграция, API, тесты.
 - [x] zones-web: схема зоны в топологии (ряды по ориентации, стопки), CRUD.
-- [ ] zones-mobile: зоны в топологии + скан WMSG:ZONE/ROW.
+- [x] zones-mobile: зоны деревом внутри комнаты (как веб), визуальные схемы рядов/стопок, просмотр ярусов; mobile 422 теста.
+- [ ] zones-create-mobile: создание зоны/ряда/места на планшете (паритет с веб). Источник: zones-mobile, 2026-12-02.
+- [ ] web-zone-create: кнопка «+ зона» для пустой комнаты в веб-топологии. Источник: zones-mobile, 2026-12-02.
 Дизайн: docs/ZONES-DESIGN.md.
 
 
