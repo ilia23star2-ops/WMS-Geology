@@ -3,7 +3,6 @@
 """
 
 from apps.samples.models import Sample, Well
-from apps.samples.services import sync_sample_status_for_container
 from apps.work_orders.models import WorkOrder
 
 
@@ -71,5 +70,4 @@ def fill_container_with_samples(
             )
             created_samples.append(sample)
 
-    sync_sample_status_for_container(container)
     return created_samples

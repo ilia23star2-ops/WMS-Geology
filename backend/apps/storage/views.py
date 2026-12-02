@@ -634,6 +634,11 @@ class ContainerViewSet(viewsets.ModelViewSet):
             "draft_work_order_coded", "draft_work_order_incoming",
         ])
 
+        if container.status == Container.STATUS_ACTIVE and (
+            container.pallet_id is not None or container.floor_place_id is not None
+        ):
+            sync_sample_status_for_container(container)
+
         log_audit(
             user=request.user,
             action="FILL_SAMPLES",
