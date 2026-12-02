@@ -92,3 +92,5 @@
 Причина: Отсутствовал запрос к API для получения `full_address` ячейки.
 Решение: В `OcrNewScreen._scanCell()` добавлен запрос `GET /storage/cells/{id}/` и обновление стейта реальным `full_address`.
 Файлы: `mobile/lib/screens/ocr_new_screen.dart`.
+
+| ТД-99 | 6 ошибок tsc на baseline (вне файлов захода): необъявленные поля/типы | низкий | техдолг типов, отдельной пачкой |
