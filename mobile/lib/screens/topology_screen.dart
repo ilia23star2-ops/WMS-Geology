@@ -24,7 +24,7 @@ import '../services/qr_parser.dart';
 import '../utils/cell_label.dart';
 import '../utils/scheme_rows.dart';
 import '../widgets/topology_scheme.dart';
-import 'zones_screen.dart';
+import '../widgets/zone_scheme_view.dart';
 import '../models/zone.dart';
 import '../providers/auth_provider.dart';
 import '../services/zone_service.dart';
@@ -190,7 +190,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
     if (cellId != null) {
       final cell = await _catalog.fetchCell(cellId);
       if (!mounted) return;
-      setState(() => _tierId = cell.tier);
+      setState(() { _tierId = cell.tier; _selKind = 'tier'; _selId = cell.tier; });
       await _loadCells(cell.tier);
       await _openCell(cell);
     } else {
@@ -308,14 +308,50 @@ class _TopologyScreenState extends State<TopologyScreen> {
 
   Iterable<Widget> _zoneNodes(int roomId) {
     return _zones.where((z) => z.room == roomId).map((z) => ExpansionTile(
+      backgroundColor: _selKind == 'zone' && _selId == z.id ? Theme.of(context).colorScheme.inversePrimary : null,
       title: Text(['Зона', z.code].join(' · ')),
-      children: [ListTile(dense: true, leading: const Icon(Icons.grid_on_outlined), title: const Text('Схема зоны'), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ZonesScreen(initialZoneId: z.id)))),
-        ..._zoneRows.where((r) => r.zone == z.id).map((r) => ListTile(
+      onExpansionChanged: (open) {
+        if (open) {
+          setState(() { _selKind = 'zone'; _selId = z.id; _zoneRow = null; });
+          _loadZoneScheme(z.id);
+        }
+      },
+      children: _zoneRows.where((r) => r.zone == z.id).map((r) => ListTile(
         dense: true,
+        selected: _selKind == 'row' && _selId == r.id,
         title: Text(['Ряд', r.code].join(' · ')),
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ZonesScreen(initialZoneId: z.id, initialRowId: r.id))),
-      ))],
+        onTap: () {
+          final m = (_zoneScheme?.rows ?? const <ZoneSchemeRow>[]).where((x) => x.id == r.id);
+          setState(() { _selKind = 'row'; _selId = r.id; _zoneRow = m.isNotEmpty ? m.first : null; });
+        },
+      )).toList(),
     ));
+  }
+
+  Future<void> _loadZoneScheme(int zoneId) async {
+    try {
+      final svc = ZoneService(api: context.read<AuthProvider>().service.apiClient);
+      final sc = await svc.fetchZoneScheme(zoneId);
+      if (mounted) setState(() => _zoneScheme = sc);
+    } catch (_) {}
+  }
+
+  void _pickZoneRow(ZoneSchemeRow r) {
+    setState(() { _zoneRow = r; _selKind = 'row'; _selId = r.id; });
+  }
+
+  void _zoneLevelInfo(ZoneSchemePlace p, ZoneSchemeLevel? l) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l != null ? 'Стопка ${p.code} · ярус ${l.level}' : 'Стопка ${p.code}'),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (l != null) ...[Text('Тара #${l.containerId}'), Text('Номер: ${l.number ?? '—'}'), Text('Н/З: ${l.nz ?? '—'}'), Text('ТИ: ${l.research ?? '—'}')]
+          else const Text('Постановка тары — следующий заход zones-mobile.'),
+        ]),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Закрыть'))],
+      ),
+    );
   }
 
   /// Заголовок узла: текст + «+» (шеврон раскрытия остаётся стандартным).
@@ -392,6 +428,10 @@ class _TopologyScreenState extends State<TopologyScreen> {
   final Map<int, Map<int, List<CellInfo>>> _schemeCells = {};
   NamedCatalog? _schemeRack;
   NamedCatalog? _schemeSection;
+  String? _selKind;
+  int? _selId;
+  ZoneScheme? _zoneScheme;
+  ZoneSchemeRow? _zoneRow;
 
   Future<void> _loadSchemeSection(int sectionId) async {
     if (_schemeCells.containsKey(sectionId)) return;
@@ -419,7 +459,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
         groups: [SchemeGroup(label: '', rows: buildSchemeRows(_tiers[section.id] ?? const [], byTier))],
         currentCellId: _cellId,
         onPickCell: (c) {
-          setState(() => _tierId = c.tier);
+          setState(() { _tierId = c.tier; _selKind = 'tier'; _selId = c.tier; });
           _loadCells(c.tier);
           _openCell(c);
         },
@@ -438,7 +478,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: TopologyScheme(groups: groups, currentCellId: _cellId, onPickCell: (c) {
-        setState(() => _tierId = c.tier);
+        setState(() { _tierId = c.tier; _selKind = 'tier'; _selId = c.tier; });
         _loadCells(c.tier);
         _openCell(c);
       }),
@@ -638,6 +678,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                     children: [...(_racks[room.id] ?? const [])
                         .map(
                           (rack) => ExpansionTile(
+                            backgroundColor: _selKind == 'rack' && _selId == rack.id ? theme.colorScheme.inversePrimary : null,
                             title: _nodeTitle(
                               ['Стеллаж', rack.label].join(' · '),
                               () => _create('section', [rack]),
@@ -648,6 +689,8 @@ class _TopologyScreenState extends State<TopologyScreen> {
                                   _schemeRack = rack;
                                   _schemeSection = null;
                                   _tierId = null;
+                                  _selKind = 'rack';
+                                  _selId = rack.id;
                                 });
                                 _loadSchemeRack(rack.id);
                               }
@@ -655,6 +698,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                             children: (_sections[rack.id] ?? const [])
                                 .map(
                                   (section) => ExpansionTile(
+                                    backgroundColor: _selKind == 'section' && _selId == section.id ? theme.colorScheme.inversePrimary : null,
                                     title: _nodeTitle(
                                       ['Секция', section.label].join(' · '),
                                       () => _create('tier', [section]),
@@ -665,6 +709,8 @@ class _TopologyScreenState extends State<TopologyScreen> {
                                           _schemeSection = section;
                                           _schemeRack = null;
                                           _tierId = null;
+                                          _selKind = 'section';
+                                          _selId = section.id;
                                         });
                                         _loadSchemeSection(section.id);
                                       }
@@ -675,7 +721,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                                             title: Text(
                                               ['Ярус', tier.label].join(' · '),
                                             ),
-                                            selected: _tierId == tier.id,
+                                            selected: _selKind == 'tier' && _selId == tier.id,
                                             trailing: IconButton(
                                               tooltip: 'Создать ячейку',
                                               icon: const Icon(
@@ -685,7 +731,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                                                   _create('cell', [tier]),
                                             ),
                                             onTap: () {
-                                              setState(() => _tierId = tier.id);
+                                              setState(() { _tierId = tier.id; _selKind = 'tier'; _selId = tier.id; });
                                               _loadCells(tier.id);
                                             },
                                           ),
@@ -721,47 +767,27 @@ class _TopologyScreenState extends State<TopologyScreen> {
                     ],
                   )
                 else
-                  Text('Ячейки яруса', style: theme.textTheme.titleMedium),
-                if (_tierId == null && (_schemeRack != null || _schemeSection != null))
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8, bottom: 8),
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: _schemeSection != null
-                          ? _sectionScheme(_schemeSection!)
-                          : _rackScheme(_schemeRack!),
-                    ),
+                  Text(
+                    _selKind == 'tier' ? 'Ячейки яруса' : 'Схема выбранного уровня',
+                    style: theme.textTheme.titleMedium,
                   ),
-                if (_tierId == null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                      'Раскройте дерево и выберите ярус, чтобы увидеть ячейки.',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  )
-                else if (_cellsLoading)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 12),
-                    child: LinearProgressIndicator(),
-                  )
-                else if (_cells.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                      'В этом ярусе пока нет ячеек. Создайте кнопкой «+» у яруса.',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  )
+                if (_selKind == 'row' && _zoneScheme != null && _zoneRow != null)
+                  Padding(padding: const EdgeInsets.only(top: 8), child: ZoneSchemeView(scheme: _zoneScheme!, row: _zoneRow, onPickRow: _pickZoneRow, onLevelTap: _zoneLevelInfo))
+                else if (_selKind == 'zone' && _zoneScheme != null)
+                  Padding(padding: const EdgeInsets.only(top: 8), child: ZoneSchemeView(scheme: _zoneScheme!, onPickRow: _pickZoneRow, onLevelTap: _zoneLevelInfo))
+                else if (_selKind == 'section' && _schemeSection != null)
+                  Padding(padding: const EdgeInsets.only(top: 8, bottom: 8), child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: _sectionScheme(_schemeSection!)))
+                else if (_selKind == 'rack' && _schemeRack != null)
+                  Padding(padding: const EdgeInsets.only(top: 8, bottom: 8), child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: _rackScheme(_schemeRack!)))
+                else if (_selKind == 'tier')
+                  if (_cellsLoading)
+                    const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator())
+                  else if (_cells.isEmpty)
+                    Padding(padding: const EdgeInsets.only(top: 8), child: Text('В этом ярусе пока нет ячеек. Создайте кнопкой «+» у яруса.', style: theme.textTheme.bodySmall))
+                  else
+                    Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: _cells.map((c) => _cellTile(c, theme)).toList()))
                 else
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: _cells.map((c) => _cellTile(c, theme)).toList(),
-                    ),
-                  ),
+                  Padding(padding: const EdgeInsets.only(top: 8), child: Text('Выберите уровень дерева: стеллаж, секция, ярус, зона или ряд.', style: theme.textTheme.bodySmall)),
               ],
             ),
     );
