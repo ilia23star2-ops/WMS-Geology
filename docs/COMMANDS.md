@@ -1773,3 +1773,25 @@ cd /d/Dev/projects/WMS-Geology && \
 # §17. Итог-блоки.
 
 Используем wms_clear и wms_report. Никаких долларов и heredoc в чате.
+
+
+## LAN: веб и backend для другого ПК (2026-12-02)
+
+Цель: открыть веб с другого компьютера локальной сети.
+
+1) IP хоста: ipconfig (строка IPv4, например 192.168.1.50); в MSYS2: ipconfig | iconv -f CP866 -t UTF-8 | grep -a IPv4.
+
+2) Backend слушает сеть:
+cd backend
+poetry run python manage.py runserver 0.0.0.0:8000
+Добавь IP хоста в ALLOWED_HOSTS и в CORS-allowlist origin (где именно: grep -rn ALLOWED_HOSTS backend --include=*.py | head -n 5).
+Пример: ALLOWED_HOSTS += ["192.168.1.50"]; origins += "http://192.168.1.50:5173".
+
+3) Web слушает сеть и ходит в API по IP (переменная базы API: DEV):
+Git Bash: cd web && export DEV=http://192.168.1.50:8000 && npm run dev -- --host 0.0.0.0
+PowerShell: Set-Item -Path Env:DEV -Value "http://192.168.1.50:8000"; npm run dev -- --host 0.0.0.0
+Vite покажет Network: http://192.168.1.50:5173/.
+
+4) С другого ПК открыть http://192.168.1.50:5173 (логин тот же). Windows спросит сетевой доступ для node/python — разрешить для частной сети.
+
+5) Диагностика: веб открыт, но данных нет — API-база осталась 127.0.0.1 (переменная не применена: перезапусти dev-сервер) или CORS не пустил origin с IP (пункт 2). Планшет по WiFi вместо USB: тот же IP в --dart-define=API_HOST.
