@@ -101,6 +101,8 @@ export interface OcrRawData {
     text: string;
     words: OcrWord[];
     extracted?: ExtractedFields;
+    /** 6e-4-resolve: сырые вердикты резолвера зон. */
+    zone_verdicts?: unknown;
 }
 
 export interface OcrTask {
