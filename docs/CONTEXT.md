@@ -154,3 +154,10 @@
 - OCR из ячейки стеллажа работает; напольная цель — открытый пункт topology-ocr-floor.
 - Очередь: mobile-create-ux, zones-create-mobile, web-zone-create, topology-ocr-floor, topology-locate-levels.
 - Презентация для показа: docs/report (16 слайдов, интерактив, LAN-ссылки).
+
+
+## 2026-12-02 — конец дня (статус на завтра)
+- Серия feature/3.x-migration, дерево чистое. Закрыто сегодня: mobile-sheet-label, topology-locate, zones-mobile, mobile-lint-zones (7 заходов: lint, схемы уровнем выше, выделение уровня, тап=выделение/шеврон=раскрытие), docs: ui-parity, lan-run (§0.15/§3.6).
+- ОТКРЫТА пачка fix/3.x-mobile-create-ux: заход 1 (единый диалог создания — родитель авто из выбранного узла, понятные подписи вместо «код», счётчики секций/ярусов/ячеек с авто-созданием детей) ВЫДАН, юнит-тесты и device-check НЕ пройдены — завтра начать с выполнения блока захода 1.
+- Очередь после неё: zones-create-mobile, web-zone-create, topology-ocr-floor, topology-locate-levels.
+- Памятка: перед backend поднять БД (§0.1/§0.15 COMMANDS.md); веб для других ПК — §0.15/§3.6; правило гейта mobile по диагностикам файлов — в PROJECT.md.
