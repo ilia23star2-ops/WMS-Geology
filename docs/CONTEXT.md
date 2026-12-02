@@ -143,3 +143,8 @@
 3. `CONTEXT.md` (этот файл)
 4. `PLAN.md`
 5. `AGENTS.md` — если работа автономным агентом
+
+## Текущее состояние (2026-12-02)
+- Серия feature/3.x-migration; зонные пачки закрыты (zones-stack-ui, zones-stack-interact, floor-sample-status).
+- Следующая: topology-ocr-create, затем mobile-cell-container-view, topology-locate, zones-mobile.
+- Счётчики: web vitest 264; backend storage+samples 330.
