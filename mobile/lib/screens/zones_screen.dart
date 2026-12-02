@@ -7,7 +7,9 @@ import "../providers/auth_provider.dart";
 import "../services/zone_service.dart";
 
 class ZonesScreen extends StatefulWidget {
-  const ZonesScreen({super.key});
+  const ZonesScreen({super.key, this.initialZoneId, this.initialRowId});
+  final int? initialZoneId;
+  final int? initialRowId;
   @override
   State<ZonesScreen> createState() => _ZonesScreenState();
 }
@@ -20,6 +22,7 @@ class _ZonesScreenState extends State<ZonesScreen> {
   ZoneSchemeRow? _row;
   bool _loading = true;
   String? _error;
+  bool _autoDone = false;
 
   @override
   void initState() {
@@ -33,16 +36,25 @@ class _ZonesScreenState extends State<ZonesScreen> {
     try {
       final z = await _svc.fetchZones();
       if (mounted) setState(() { _zones = z; _loading = false; });
+      if (!_autoDone && widget.initialZoneId != null) {
+        _autoDone = true;
+        final m = _zones.where((x) => x.id == widget.initialZoneId);
+        if (m.isNotEmpty) await _openZone(m.first, initialRowId: widget.initialRowId);
+      }
     } catch (e) {
       if (mounted) setState(() { _error = e.toString(); _loading = false; });
     }
   }
 
-  Future<void> _openZone(Zone z) async {
+  Future<void> _openZone(Zone z, {int? initialRowId}) async {
     setState(() { _zone = z; _scheme = null; _row = null; _loading = true; _error = null; });
     try {
       final s = await _svc.fetchZoneScheme(z.id);
       if (mounted) setState(() { _scheme = s; _loading = false; });
+      if (initialRowId != null) {
+        final m = s.rows.where((r) => r.id == initialRowId);
+        if (m.isNotEmpty && mounted) setState(() => _row = m.first);
+      }
     } catch (e) {
       if (mounted) setState(() { _error = e.toString(); _loading = false; });
     }

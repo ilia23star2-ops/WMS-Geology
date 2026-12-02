@@ -25,6 +25,9 @@ import '../utils/cell_label.dart';
 import '../utils/scheme_rows.dart';
 import '../widgets/topology_scheme.dart';
 import 'zones_screen.dart';
+import '../models/zone.dart';
+import '../providers/auth_provider.dart';
+import '../services/zone_service.dart';
 import '../widgets/qr_payload_scanner.dart';
 import 'container_detail_screen.dart';
 
@@ -41,6 +44,8 @@ class _TopologyScreenState extends State<TopologyScreen> {
   final Map<int, List<NamedCatalog>> _sections = {};
   final Map<int, List<NamedCatalog>> _tiers = {};
   List<CellInfo> _cells = const [];
+  List<Zone> _zones = const [];
+  List<ZoneRow> _zoneRows = const [];
   List<model.Container> _cellContainers = const [];
 
   bool _selecting = false;
@@ -289,6 +294,27 @@ class _TopologyScreenState extends State<TopologyScreen> {
       MaterialPageRoute(builder: (_) => ContainerDetailScreen(container: c)),
     );
     if (_cellId != null) await _loadCellContainers(_cellId!);
+  }
+
+  /// zones-mobile заход 4: зоны комнаты деревом (как веб).
+  Future<void> _loadZonesData() async {
+    try {
+      final svc = ZoneService(api: context.read<AuthProvider>().service.apiClient);
+      final z = await svc.fetchZones();
+      final r = await svc.fetchZoneRows();
+      if (mounted) setState(() { _zones = z; _zoneRows = r; });
+    } catch (_) {}
+  }
+
+  List<Widget> _zoneNodes(int roomId) {
+    return _zones.where((z) => z.room == roomId).map((z) => ExpansionTile(
+      title: Text(['Зона', z.code].join(' · ')),
+      children: _zoneRows.where((r) => r.zone == z.id).map((r) => ListTile(
+        dense: true,
+        title: Text(['Ряд', r.code].join(' · ')),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ZonesScreen(initialZoneId: z.id, initialRowId: r.id))),
+      )).toList(),
+    )).toList();
   }
 
   /// Заголовок узла: текст + «+» (шеврон раскрытия остаётся стандартным).
@@ -603,11 +629,12 @@ class _TopologyScreenState extends State<TopologyScreen> {
                 const SizedBox(height: 8),
                 ..._rooms.map(
                   (room) => ExpansionTile(
+                    onExpansionChanged: (open) { if (open) _loadZonesData(); },
                     title: _nodeTitle(
                       ['Комната', room.label].join(' · '),
                       () => _create('rack', [room]),
                     ),
-                    children: (_racks[room.id] ?? const [])
+                    children: [...(_racks[room.id] ?? const [])
                         .map(
                           (rack) => ExpansionTile(
                             title: _nodeTitle(
@@ -666,14 +693,8 @@ class _TopologyScreenState extends State<TopologyScreen> {
                                 .toList(),
                           ),
                         )
-                        .toList(),
+                        .toList(), ..._zoneNodes(room.id)],
                   ),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.grid_on_outlined),
-                  title: const Text('Зоны пола'),
-                  subtitle: const Text('Ряды и стопки напольного хранения'),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ZonesScreen())),
                 ),
                 const SizedBox(height: 16),
                 const Divider(),
