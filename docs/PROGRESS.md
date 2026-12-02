@@ -517,3 +517,7 @@
 
 ## 2026-12-02 — topology-locate
 - topology-locate: сворачиваемая мини-схема яруса, чёрная обводка 3px + белое кольцо, Tooltip, адрес; vitest 264. Уровни — открытый пункт topology-locate-levels.
+
+
+## 2026-12-02 — zones-mobile
+- zones-mobile, 4 захода: модели/сервис зон (+2 теста), экран схем, визуальные схемы, зоны деревом в комнате; mobile 422 теста. Создание — zones-create-mobile, веб-кнопка — web-zone-create.
