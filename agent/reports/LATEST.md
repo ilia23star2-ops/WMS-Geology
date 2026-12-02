@@ -1,7 +1,7 @@
 # Отчёт CI
 
-- run: 46821305884
-- ветка: fix/3.x-topology-ocr-create
+- run: 46825975337
+- ветка: fix/3.x-mobile-cell-container-view
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
