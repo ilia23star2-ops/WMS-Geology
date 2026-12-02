@@ -273,6 +273,7 @@ flutter run --dart-define=API_HOST=127.0.0.1 --android-skip-build-dependency-val
 
 **Терминал 1 — backend (как обычно, localhost):**
 ```
+/d/Dev/pgsql/pgsql/bin/pg_ctl.exe -D "D:/Dev/pgsql/pgdata" status || /d/Dev/pgsql/pgsql/bin/pg_ctl.exe -D "D:/Dev/pgsql/pgdata" -l "D:/Dev/pgsql/pgdata/logfile.log" start
 cd /d/Dev/projects/WMS-Geology/backend
 poetry run python manage.py runserver 127.0.0.1:8000
 ```
