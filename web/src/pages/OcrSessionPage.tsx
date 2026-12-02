@@ -6,7 +6,7 @@
  * добавить несколько фото → задать имя пакета (или оставить пустым для
  * автоимени) → «Отправить в OCR» → очередь со статусами → SENT.
  */
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
     Accordion,
@@ -64,7 +64,7 @@ export default function OcrSessionPage() {
     const batchName = useOcrSessionStore((s) => s.batchName);
     const setBatchName = useOcrSessionStore((s) => s.setBatchName);
 
-    const [pickerOpen, setPickerOpen] = useState(Boolean(searchParams.get("cellId")));
+    const [pickerOpen, setPickerOpen] = useState(false);
     const [noCell, setNoCell] = useState(false);
     const [pick, setPick] = useState<CellPick>(() => {
         const cid = searchParams.get("cellId");
@@ -75,6 +75,17 @@ export default function OcrSessionPage() {
     const [expanded, setExpanded] = useState<string | false>(false);
 
     const onPick = useCallback((p: CellPick) => setPick(p), []);
+
+    const autoAdded = useRef(false);
+    useEffect(() => {
+        if (autoAdded.current) return;
+        const cid = searchParams.get("cellId");
+        if (!cid) return;
+        autoAdded.current = true;
+        const label = searchParams.get("cellLabel") || ("Ячейка " + cid);
+        const id = addRecord(Number(cid), label);
+        setExpanded(id);
+    }, [searchParams, addRecord]);
 
     const confirmAdd = () => {
         const id = noCell ? addRecord(null, "Без ячейки") : addRecord(pick.cellId, pick.cellLabel);
