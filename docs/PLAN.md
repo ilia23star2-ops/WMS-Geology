@@ -440,5 +440,6 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - [x] floor-sample-status: пробы размещённой напольной тары → IN_STORAGE (0e2d958).
 
 ## Очередь зон/OCR
-- [ ] topology-ocr-create: OCR-создание тары из топологии (ячейка + стопка пола), размещение после подтверждения. Источник: zones-stack-interact, 2026-12-02.
+- [x] topology-ocr-create: OCR из ячейки стеллажа (80e8abb) — кнопка OCR, автосоздание записи сессии, draft-поля и участок при approve.
+- [ ] topology-ocr-floor: OCR-создание тары из стопки пола (напольная цель в сессии и approve). Источник: topology-ocr-create, 2026-12-02.
 - [ ] mobile-cell-container-view: мобилка — просмотр содержимого тары из ячейки. Источник: zones-stack-interact, 2026-12-02.

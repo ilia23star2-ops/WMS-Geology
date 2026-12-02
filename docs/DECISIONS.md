@@ -937,3 +937,11 @@
 - После создания места/тары схема обновляется принудительно (invalidate + refetchQueries zone-scheme).
 - Напольное создание тары — одиночный POST /storage/containers/ с floor_place/floor_level и draft_site/draft_research_type (без _id).
 - fill-samples: sync проб только если тара размещена (pallet или floor_place) и ACTIVE → IN_STORAGE; иначе контракт 2f-5c-1 (PENDING_PLACEMENT).
+
+
+## OCR из топологии, 2026-12-02
+- Кнопка «OCR: создать по фото» в диалоге создания тары (только ячейка стеллажа); переход /ocr/session?cellId&cellLabel.
+- Сессия создаёт запись ячейки автоматически (useEffect + ref-guard), окно выбора не открывается повторно.
+- approve проставляет таре draft_site/draft_research_type/draft_work_order_coded/incoming — шапка карточки читает именно их.
+- Участок сопоставляется и по формату автокомплита «КОД — Имя» (срез до « — »), как у ТИ.
+- OcrRawData.zone_verdicts объявлен optional unknown (сырые вердикты резолвера).

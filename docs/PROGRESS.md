@@ -503,3 +503,8 @@
 ## 2026-12-02 — зоны: интерактив и статусы проб
 - zones-stack-interact (e5e4a2d): floor-режим CreateInCellDialog, просмотр тары из сетки, Стопка N, правая +, refetch; vitest 264.
 - floor-sample-status (0e2d958): условный sync в fill-samples; pytest storage+samples 330.
+
+
+## 2026-12-02 — OCR из топологии
+- topology-ocr-create (80e8abb), 4 захода: OCR-кнопка из ячейки; автосоздание записи сессии; draft-поля тары при approve; участок «КОД — Имя» + zone_verdicts в типе.
+- Проверки: vitest 264; pytest ocr+storage 351. Device-check: шапка Н/З/ТИ/участок заполнены, пробы На хранении.

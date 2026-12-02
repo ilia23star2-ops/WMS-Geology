@@ -148,3 +148,9 @@
 - Серия feature/3.x-migration; зонные пачки закрыты (zones-stack-ui, zones-stack-interact, floor-sample-status).
 - Следующая: topology-ocr-create, затем mobile-cell-container-view, topology-locate, zones-mobile.
 - Счётчики: web vitest 264; backend storage+samples 330.
+
+
+## Состояние после topology-ocr-create (2026-12-02)
+- OCR из ячейки стеллажа работает; напольная цель — открытый пункт topology-ocr-floor.
+- Очередь: mobile-cell-container-view, topology-locate, zones-mobile, topology-ocr-floor.
+- Презентация для показа: docs/report (16 слайдов, интерактив, LAN-ссылки).
