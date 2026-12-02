@@ -120,7 +120,7 @@ export default function CellCard({
                                     borderRadius: 1,
                                     cursor: "pointer",
                                     bgcolor: OCCUPANCY_COLORS[occupancyColor(c.containers_count, c.capacity_limit)],
-                                    border: c.id === cell.id ? "3px solid #FF6F00" : "2px solid transparent",
+                                    border: c.id === cell.id ? "3px solid #000000" : "2px solid transparent",
                                     boxShadow: c.id === cell.id ? "0 0 0 2px #FFFFFF" : undefined,
                                     "&:hover": { opacity: 0.85 },
                                 }}
