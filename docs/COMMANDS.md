@@ -268,6 +268,26 @@ flutter run --dart-define=API_HOST=127.0.0.1 --android-skip-build-dependency-val
 ```
 [↑](#navig)
 
+<a id="s015"></a>
+## 0.15. 🏢 Стек для других ПК сети (LAN)
+
+**Терминал 1 — backend (как обычно, localhost):**
+```
+cd /d/Dev/projects/WMS-Geology/backend
+poetry run python manage.py runserver 127.0.0.1:8000
+```
+
+**Терминал 2 — веб в сеть:**
+```
+cd /d/Dev/projects/WMS-Geology/web
+npm run dev -- --host 0.0.0.0
+```
+
+*Что делает:* Vite слушает все интерфейсы; другие ПК сети открывают http://<IP-ПК>:5173/ (пример http://172.30.8.117:5173/) и работают в вебе. /api/* проксирует сам Vite на этой машине в 127.0.0.1:8000 — CORS и переменные адреса не нужны.
+*Ожидание:* Local: http://localhost:5173/ и Network: http://<IP-ПК>:5173/. Терминалы заняты.
+*Если не работает:* нет строки Network: — запустили без --host; сайт не открывается — firewall Windows (разрешить node для частной сети); 400 DisallowedHost — добавить IP в ALLOWED_HOSTS (grep -rn ALLOWED_HOSTS backend --include=*.py).
+
+[↑](#navig)
 ---
 
 <a id="s1"></a>
@@ -602,6 +622,20 @@ npm run format
 
 [↑](#navig)
 
+<a id="s36"></a>
+## 3.6. 🏢 Dev-сервер в сеть (другие ПК по LAN)
+
+
+```
+cd /d/Dev/projects/WMS-Geology/web
+npm run dev -- --host 0.0.0.0
+```
+
+*Что делает:* то же, что §3.2, но веб доступен другим ПК: http://<IP-ПК>:5173/. Backend можно оставлять на 127.0.0.1:8000 (§2.5) — прокси /api идёт на этой машине; 0.0.0.0 (§2.4/§7.1) нужен только планшету по WiFi.
+*Ожидание:* Local: http://localhost:5173/ + Network: http://<IP-ПК>:5173/.
+*Если не работает:* §0.15 «Если не работает».
+
+[↑](#navig)
 ---
 
 <a id="s4"></a>
@@ -1766,6 +1800,8 @@ cd /d/Dev/projects/WMS-Geology && \
 | Установить алиасы | §13.1 |
 | Список алиасов | §13.2 / §13.3 |
 | Убить процесс | §14.2 |
+| Стек для других ПК (LAN) | §0.15 |
+| Веб для других ПК (LAN) | §3.6 |
 
 [↑](#navig)
 
@@ -1773,44 +1809,3 @@ cd /d/Dev/projects/WMS-Geology && \
 # §17. Итог-блоки.
 
 Используем wms_clear и wms_report. Никаких долларов и heredoc в чате.
-
-
-## LAN: веб и backend для другого ПК (2026-12-02)
-
-Цель: открыть веб с другого компьютера локальной сети.
-
-1) IP хоста: ipconfig (строка IPv4, например 192.168.1.50); в MSYS2: ipconfig | iconv -f CP866 -t UTF-8 | grep -a IPv4.
-
-2) Backend слушает сеть:
-cd backend
-poetry run python manage.py runserver 0.0.0.0:8000
-Добавь IP хоста в ALLOWED_HOSTS и в CORS-allowlist origin (где именно: grep -rn ALLOWED_HOSTS backend --include=*.py | head -n 5).
-Пример: ALLOWED_HOSTS += ["192.168.1.50"]; origins += "http://192.168.1.50:5173".
-
-3) Web слушает сеть и ходит в API по IP (переменная базы API: DEV):
-Git Bash: cd web && export DEV=http://192.168.1.50:8000 && npm run dev -- --host 0.0.0.0
-PowerShell: Set-Item -Path Env:DEV -Value "http://192.168.1.50:8000"; npm run dev -- --host 0.0.0.0
-Vite покажет Network: http://192.168.1.50:5173/.
-
-4) С другого ПК открыть http://192.168.1.50:5173 (логин тот же). Windows спросит сетевой доступ для node/python — разрешить для частной сети.
-
-5) Диагностика: веб открыт, но данных нет — API-база осталась 127.0.0.1 (переменная не применена: перезапусти dev-сервер) или CORS не пустил origin с IP (пункт 2). Планшет по WiFi вместо USB: тот же IP в --dart-define=API_HOST.
-
-
-## LAN: веб для других ПК (рабочий ПК, 2026-12-02)
-
-Цель: другие ПК сети открывают http://<IP рабочего ПК>:5173/ (пример http://172.30.8.117:5173/) и работают в вебе.
-
-Как работает: Vite dev-сервер проксирует /api на 127.0.0.1:8000 той же машины, поэтому браузерам других ПК не нужны адрес API и CORS-правки. Backend 0.0.0.0:8000 нужен только планшету по WiFi.
-
-1) IP рабочего ПК: ipconfig | iconv -f CP866 -t UTF-8 | grep -a IPv4 (или строка Network: у Vite).
-
-2) Backend как обычно: cd backend && poetry run python manage.py runserver
-
-3) Веб в сеть: cd web && npm run dev -- --host 0.0.0.0 → Vite покажет Network: http://172.30.8.117:5173/.
-
-4) На другом ПК открыть http://172.30.8.117:5173/ и войти как обычно.
-
-5) Firewall Windows спросит доступ для node — разрешить для частной сети.
-
-Диагностика: сайт не открывается — нет строки Network: у Vite (запусти с --host) или firewall закрыл 5173; API отдаёт 400 DisallowedHost — добавь IP в ALLOWED_HOSTS (grep -rn ALLOWED_HOSTS backend --include=*.py | head -n 5).
