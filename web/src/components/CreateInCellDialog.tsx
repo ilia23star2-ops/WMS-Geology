@@ -6,6 +6,7 @@
  * zones-stack-interact заход 4: подсказки Н/З + корректные draft-ключи пола.
  */
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
     Alert,
     Button,
@@ -54,6 +55,7 @@ export default function CreateInCellDialog({
     onClose,
     onSuccess,
 }: CreateInCellDialogProps) {
+    const navigate = useNavigate();
     const [containerTypeId, setContainerTypeId] = useState<string>("");
     const [siteId, setSiteId] = useState<string>("");
     const [workOrderCoded, setWorkOrderCoded] = useState("");
@@ -152,6 +154,11 @@ export default function CreateInCellDialog({
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                         {isFloor ? "Пол: " : "Ячейка: "} <b>{addressLabel}</b>
                     </Typography>
+                    {!isFloor && cell && (
+                        <Button variant="outlined" size="small" sx={{ mb: 2 }} onClick={() => navigate("/ocr/session?cellId=" + cell.id + "&cellLabel=" + encodeURIComponent(cell.full_address ?? ("Ячейка " + cell.id)))}>
+                            OCR: создать по фото
+                        </Button>
+                    )}
                     {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
                     <Stack spacing={2}>
                         <FormControl fullWidth size="small" required>

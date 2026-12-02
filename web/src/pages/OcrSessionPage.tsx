@@ -7,7 +7,7 @@
  * автоимени) → «Отправить в OCR» → очередь со статусами → SENT.
  */
 import { useCallback, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
     Accordion,
     AccordionDetails,
@@ -54,6 +54,7 @@ const STATUS_COLOR: Record<string, "default" | "info" | "success" | "warning" | 
 
 export default function OcrSessionPage() {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const session = useOcrSessionLocal();
     const addRecord = useOcrSessionStore((s) => s.addRecord);
     const removeRecord = useOcrSessionStore((s) => s.removeRecord);
@@ -63,9 +64,14 @@ export default function OcrSessionPage() {
     const batchName = useOcrSessionStore((s) => s.batchName);
     const setBatchName = useOcrSessionStore((s) => s.setBatchName);
 
-    const [pickerOpen, setPickerOpen] = useState(false);
+    const [pickerOpen, setPickerOpen] = useState(Boolean(searchParams.get("cellId")));
     const [noCell, setNoCell] = useState(false);
-    const [pick, setPick] = useState<CellPick>({ cellId: null, cellLabel: "Ячейка не выбрана" });
+    const [pick, setPick] = useState<CellPick>(() => {
+        const cid = searchParams.get("cellId");
+        return cid
+            ? { cellId: Number(cid), cellLabel: searchParams.get("cellLabel") || ("Ячейка " + cid) }
+            : { cellId: null, cellLabel: "Ячейка не выбрана" };
+    });
     const [expanded, setExpanded] = useState<string | false>(false);
 
     const onPick = useCallback((p: CellPick) => setPick(p), []);
