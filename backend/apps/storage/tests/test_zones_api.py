@@ -128,3 +128,23 @@ def test_create_container_floor_level(place):
         "container_type": ctype.id, "floor_place": place.id, "floor_level": 3,
     }, format="json")
     assert resp.json()["floor_level"] == 3
+
+
+def test_fill_samples_floor_placed_active_syncs_in_storage(place):
+    from apps.samples.models import ResearchType, Sample
+    user = get_user_model().objects.create_superuser("zc", "zc@x", "z")
+    client = APIClient()
+    client.force_authenticate(user)
+    ctype = ContainerType.objects.create(name="T")
+    rt = ResearchType.objects.create(code="X", name="X")
+    c = Container.objects.create(
+        container_type=ctype, floor_place=place, floor_level=1,
+        status=Container.STATUS_ACTIVE,
+    )
+    resp = client.post(reverse("container-fill-samples", args=[c.id]), {
+        "work_order_coded": "NZ", "research_type_id": rt.id,
+        "sample_groups": [{"prefix": "P", "middle": "001",
+                      "sequence_from": 1, "sequence_to": 2, "sequence_digits": 3}],
+    }, format="json")
+    assert resp.status_code == 201
+    assert c.samples.first().status == Sample.STATUS_IN_STORAGE
