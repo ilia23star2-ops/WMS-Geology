@@ -53,6 +53,7 @@ export default function CellCard({
     onDelete: (cell: Cell) => void;
 }) {
     const [copied, setCopied] = useState(false);
+    const [schemeOpen, setSchemeOpen] = useState(true);
     const palletId = cell.pallet_id;
     const palletStatus = cell.pallet_status;
     const ordered = orderCellsByCode(tierCells);
@@ -104,6 +105,10 @@ export default function CellCard({
                     Секция {sectionLabel} · Ярус {tierLabel}
                 </Typography>
 
+                <Button size="small" variant="text" sx={{ mt: 0.5, textTransform: "none" }} onClick={() => setSchemeOpen((v) => !v)}>
+                    {schemeOpen ? "Скрыть схему яруса" : "Показать схему яруса"}
+                </Button>
+                {schemeOpen && (
                 <Stack direction="row" spacing={0.75} sx={{ mt: 0.5, flexWrap: "wrap", rowGap: 0.5 }}>
                     {ordered.map((c) => (
                         <Tooltip key={c.id} title={`Ячейка ${c.code}: ${c.containers_count}${c.capacity_limit !== null ? `/${c.capacity_limit}` : ""} тар (клик — выделить)`}>
@@ -115,17 +120,20 @@ export default function CellCard({
                                     borderRadius: 1,
                                     cursor: "pointer",
                                     bgcolor: OCCUPANCY_COLORS[occupancyColor(c.containers_count, c.capacity_limit)],
-                                    border: c.id === cell.id ? "2px solid" : "2px solid transparent",
-                                    borderColor: c.id === cell.id ? "primary.main" : "transparent",
+                                    border: c.id === cell.id ? "3px solid #000000" : "2px solid transparent",
+                                    boxShadow: c.id === cell.id ? "0 0 0 2px #FFFFFF" : undefined,
                                     "&:hover": { opacity: 0.85 },
                                 }}
                             />
                         </Tooltip>
                     ))}
                 </Stack>
+                )}
+                {schemeOpen && (
                 <Typography variant="caption" color="text.secondary">
                     Позиции яруса слева→направо; клик по квадрату — выделить ячейку.
                 </Typography>
+                )}
 
                 <Stack direction="row" spacing={0.5} sx={{ mt: 1, alignItems: "center" }}>
                     <Typography variant="body2" color="text.secondary" sx={{ flex: 1, wordBreak: "break-word" }}>
