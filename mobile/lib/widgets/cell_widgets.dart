@@ -81,14 +81,14 @@ Widget containerRow(model.Container c) {
       ? Colors.blue.shade700
       : Colors.grey.shade700;
   final parts = <String>[
-    if (c.draftWorkOrderCoded.isNotEmpty) 'Н/З: ' + c.draftWorkOrderCoded,
-    if ((c.draftResearchTypeName ?? '').isNotEmpty) 'ТИ: ' + (c.draftResearchTypeName ?? ''),
+    if (c.draftWorkOrderCoded.isNotEmpty) c.draftWorkOrderCoded,
+    if ((c.draftResearchTypeName ?? '').isNotEmpty) (c.draftResearchTypeName ?? ''),
     c.displayName,
   ];
   return Card(
     child: ListTile(
       leading: const Icon(Icons.inventory_2_outlined),
-      title: Text(parts.join(' · ')),
+      title: Text(parts.join(' ')),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 4),
         child: Align(
