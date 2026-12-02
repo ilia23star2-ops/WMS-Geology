@@ -22,6 +22,7 @@ import 'ocr_session_screen.dart';
 import 'scanner_screen.dart';
 import 'sync_screen.dart';
 import 'topology_screen.dart';
+import 'zones_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -303,6 +304,14 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: () {
               Navigator.of(context).pop();
               _openTopology();
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.grid_on_outlined),
+            title: const Text('Зоны пола'),
+            onTap: () {
+              Navigator.of(context).pop();
+              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ZonesScreen()));
             },
           ),
           _drawerStub(context, Icons.menu_book_outlined, 'Справочники'),
