@@ -498,3 +498,8 @@
 - Заходов: 1.
 - ✅ **c-8-catalog-create-offline** (2026-11-06) — офлайн-создание справочников через sync_queue. SyncPusher маппит ID (local -> server) после POST, обновляет payload и endpoint зависимых операций. Исправлен баг ContainerDao.saveAll, затиравший локальные изменения при Pull.
 
+
+
+## 2026-12-02 — зоны: интерактив и статусы проб
+- zones-stack-interact (e5e4a2d): floor-режим CreateInCellDialog, просмотр тары из сетки, Стопка N, правая +, refetch; vitest 264.
+- floor-sample-status (0e2d958): условный sync в fill-samples; pytest storage+samples 330.
