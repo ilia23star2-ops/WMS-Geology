@@ -24,6 +24,7 @@ import '../services/qr_parser.dart';
 import '../utils/cell_label.dart';
 import '../utils/scheme_rows.dart';
 import '../widgets/topology_scheme.dart';
+import 'zones_screen.dart';
 import '../widgets/qr_payload_scanner.dart';
 import 'container_detail_screen.dart';
 
@@ -667,6 +668,12 @@ class _TopologyScreenState extends State<TopologyScreen> {
                         )
                         .toList(),
                   ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.grid_on_outlined),
+                  title: const Text('Зоны пола'),
+                  subtitle: const Text('Ряды и стопки напольного хранения'),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ZonesScreen())),
                 ),
                 const SizedBox(height: 16),
                 const Divider(),
