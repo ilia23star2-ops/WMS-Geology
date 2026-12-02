@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 46843519027
-- ветка: fix/3.x-zones-mobile
+- run: 46851118964
+- ветка: fix/3.x-mobile-lint-zones
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Backend (Django) | success | — |
+| Mobile (Flutter) | success | — |
 | Web (React) | success | — |
-| Mobile (Flutter) | failure | Analyze |
+| Backend (Django) | success | — |
 | Report (agent) | in_progress | — |
