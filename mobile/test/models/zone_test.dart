@@ -1,5 +1,5 @@
 import "package:flutter_test/flutter_test.dart";
-import "../../lib/models/zone.dart";
+import "package:wms_geology_mobile/models/zone.dart";
 
 void main() {
   test("zoneListPayload: массив и results", () {

@@ -1,4 +1,6 @@
 /// Экран напольных зон (zones-mobile заход 3): визуальные схемы рядов/стопок.
+library;
+
 import "package:flutter/material.dart";
 import "package:provider/provider.dart";
 
@@ -100,9 +102,9 @@ class _ZonesScreenState extends State<ZonesScreen> {
         cells.add(GestureDetector(
           onTap: () {
             if (lv != null) {
-              _info("Стопка " + p.code.toString() + " · ярус " + level.toString(), ["Тара #" + lv.containerId.toString(), "Номер: " + (lv.number ?? "—"), "Н/З: " + (lv.nz ?? "—"), "ТИ: " + (lv.research ?? "—")]);
+              _info("Стопка ${p.code} · ярус ${level}", ["Тара #${lv.containerId}", "Номер: ${lv.number ?? "—"}", "Н/З: ${lv.nz ?? "—"}", "ТИ: ${lv.research ?? "—"}"]);
             } else if (isNext) {
-              _info("Стопка " + p.code.toString() + " · ярус " + level.toString(), ["Постановка тары — следующий заход zones-mobile."]);
+              _info("Стопка ${p.code} · ярус ${level}", ["Постановка тары — следующий заход zones-mobile."]);
             }
           },
           child: Container(
@@ -110,13 +112,13 @@ class _ZonesScreenState extends State<ZonesScreen> {
             margin: const EdgeInsets.only(right: 6),
             decoration: BoxDecoration(color: l != null ? const Color(0xFF2EB84C) : (isNext ? const Color(0xFFE3F2FD) : const Color(0xFFBDBDBD)), borderRadius: BorderRadius.circular(4)),
             alignment: Alignment.center,
-            child: Text(l != null ? ((l.nz ?? "Без Н/З") + " · " + (l.research ?? "Без ТИ") + " · " + (l.number ?? "")) : (isNext ? "+" : ""), style: TextStyle(fontSize: 11, color: l != null ? Colors.white : Colors.black54), overflow: TextOverflow.ellipsis),
+            child: Text(l != null ? "${l.nz ?? "Без Н/З"} · ${l.research ?? "Без ТИ"} · ${l.number ?? ""}" : (isNext ? "+" : ""), style: TextStyle(fontSize: 11, color: l != null ? Colors.white : Colors.black54), overflow: TextOverflow.ellipsis),
           ),
         ));
       }
-      lines.add(Padding(padding: const EdgeInsets.only(bottom: 6), child: Row(children: [SizedBox(width: 64, child: Text("Ярус " + level.toString() + " · " + count.toString(), style: const TextStyle(fontSize: 12, color: Colors.black54))), ...cells])));
+      lines.add(Padding(padding: const EdgeInsets.only(bottom: 6), child: Row(children: [SizedBox(width: 64, child: Text("Ярус ${level} · ${count}", style: const TextStyle(fontSize: 12, color: Colors.black54))), ...cells])));
     }
-    lines.add(Row(children: [const SizedBox(width: 64), ...row.places.map((p) => SizedBox(width: 138, child: Text("Стопка " + p.code.toString(), textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: Colors.black54))))]));
+    lines.add(Row(children: [const SizedBox(width: 64), ...row.places.map((p) => SizedBox(width: 138, child: Text("Стопка ${p.code}", textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: Colors.black54))))]));
     return SingleChildScrollView(scrollDirection: Axis.horizontal, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: lines));
   }
 
@@ -126,7 +128,7 @@ class _ZonesScreenState extends State<ZonesScreen> {
     final total = (_scheme?.rows ?? []).fold<int>(0, (s, r) => s + r.places.fold<int>(0, (ss, p) => ss + p.count));
     return Scaffold(
       appBar: AppBar(
-        title: Text(_row != null ? ("Ряд " + _row!.code) : (_zone == null ? "Зоны пола" : "Зона " + _zone!.code)),
+        title: Text(_row != null ? "Ряд ${_row!.code}" : (_zone == null ? "Зоны пола" : "Зона ${_zone!.code}")),
         actions: [
           IconButton(onPressed: _zone == null ? _loadZones : () => _openZone(_zone!), icon: const Icon(Icons.refresh)),
           if (_row != null)
@@ -140,16 +142,16 @@ class _ZonesScreenState extends State<ZonesScreen> {
           : _error != null
               ? Center(child: Text(_error!, style: TextStyle(color: theme.colorScheme.error)))
               : _zone == null
-                  ? ListView(children: _zones.map((z) => ListTile(leading: const Icon(Icons.grid_on_outlined), title: Text(z.code + (z.name.isNotEmpty ? " · " + z.name : "")), onTap: () => _openZone(z))).toList())
+                  ? ListView(children: _zones.map((z) => ListTile(leading: const Icon(Icons.grid_on_outlined), title: Text("${z.code}${z.name.isNotEmpty ? " · ${z.name}" : ""}"), onTap: () => _openZone(z))).toList())
                   : _row != null
                       ? Padding(padding: const EdgeInsets.all(12), child: _grid(_row!))
                       : ListView(padding: const EdgeInsets.all(12), children: [
-                          Text("Тары в зоне: " + total.toString(), style: theme.textTheme.bodySmall),
+                          Text("Тары в зоне: ${total}", style: theme.textTheme.bodySmall),
                           const SizedBox(height: 8),
                           ...(_scheme?.rows ?? []).map((r) => Padding(
                             padding: const EdgeInsets.only(bottom: 12),
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text("Ряд " + r.code, style: theme.textTheme.titleSmall),
+                              Text("Ряд ${r.code}", style: theme.textTheme.titleSmall),
                               const SizedBox(height: 4),
                               Wrap(children: r.places.map((p) => _placeSquare(r, p)).toList()),
                             ]),

@@ -306,7 +306,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
     } catch (_) {}
   }
 
-  List<Widget> _zoneNodes(int roomId) {
+  Iterable<Widget> _zoneNodes(int roomId) {
     return _zones.where((z) => z.room == roomId).map((z) => ExpansionTile(
       title: Text(['Зона', z.code].join(' · ')),
       children: _zoneRows.where((r) => r.zone == z.id).map((r) => ListTile(
@@ -314,7 +314,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
         title: Text(['Ряд', r.code].join(' · ')),
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ZonesScreen(initialZoneId: z.id, initialRowId: r.id))),
       )).toList(),
-    )).toList();
+    ));
   }
 
   /// Заголовок узла: текст + «+» (шеврон раскрытия остаётся стандартным).
@@ -692,8 +692,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                                 )
                                 .toList(),
                           ),
-                        )
-                        .toList(), ..._zoneNodes(room.id)],
+                        ), ..._zoneNodes(room.id)],
                   ),
                 ),
                 const SizedBox(height: 16),
