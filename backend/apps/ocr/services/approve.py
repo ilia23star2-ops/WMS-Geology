@@ -62,6 +62,16 @@ def approve_task(task, payload, user):
             sample_groups=payload['sample_groups'],
         )
 
+        # topology-ocr-create заход 3: шапка карточки читает draft-поля тары.
+        container.draft_site_id = payload.get('site_id')
+        container.draft_research_type_id = payload['research_type_id']
+        container.draft_work_order_coded = payload['work_order_coded']
+        container.draft_work_order_incoming = payload.get('work_order_incoming', '')
+        container.save(update_fields=[
+            'draft_site', 'draft_research_type',
+            'draft_work_order_coded', 'draft_work_order_incoming',
+        ])
+
         if cell_id:
             result, error = bulk_place_containers(
                 container_ids=[container.pk],

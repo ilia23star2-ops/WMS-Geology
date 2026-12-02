@@ -193,7 +193,10 @@ export default function OcrReviewPage() {
 
     const siteId = useMemo(() => {
         if (!siteName) return null;
-        const s = sites.data?.find((x) => x.name === siteName || x.code === siteName);
+        const clean = siteName.split(" — ")[0].trim();
+        const s = sites.data?.find(
+            (x) => x.name === siteName || x.code === siteName || x.name === clean || x.code === clean,
+        );
         return s?.id ?? null;
     }, [sites.data, siteName]);
 
