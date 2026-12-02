@@ -314,7 +314,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
         dense: true,
         title: Text(['Ряд', r.code].join(' · ')),
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ZonesScreen(initialZoneId: z.id, initialRowId: r.id))),
-      )).toList()],
+      ))],
     ));
   }
 
