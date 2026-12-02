@@ -80,10 +80,15 @@ Widget containerRow(model.Container c) {
       : n == 'issued'
       ? Colors.blue.shade700
       : Colors.grey.shade700;
+  final parts = <String>[
+    if (c.draftWorkOrderCoded.isNotEmpty) c.draftWorkOrderCoded,
+    if ((c.draftResearchTypeName ?? '').isNotEmpty) (c.draftResearchTypeName ?? ''),
+    c.displayName,
+  ];
   return Card(
     child: ListTile(
       leading: const Icon(Icons.inventory_2_outlined),
-      title: Text(c.displayName),
+      title: Text(parts.join(' ')),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 4),
         child: Align(
