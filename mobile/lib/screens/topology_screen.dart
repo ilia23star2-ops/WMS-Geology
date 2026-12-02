@@ -50,6 +50,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
 
   bool _selecting = false;
   final Set<int> _selected = {};
+  final Set<String> _expanded = {};
 
   int? _tierId;
   int? _cellId;
@@ -307,17 +308,18 @@ class _TopologyScreenState extends State<TopologyScreen> {
   }
 
   Iterable<Widget> _zoneNodes(int roomId) {
-    return _zones.where((z) => z.room == roomId).map((z) => ExpansionTile(
-      backgroundColor: _selKind == 'zone' && _selId == z.id ? Theme.of(context).colorScheme.inversePrimary : null,
-      title: Text(['Зона', z.code].join(' · ')),
-      onExpansionChanged: (open) {
-        if (open) {
-          setState(() { _selKind = 'zone'; _selId = z.id; _zoneRow = null; });
-          _loadZoneScheme(z.id);
-        }
+    return _zones.where((z) => z.room == roomId).map((z) => _node(
+      nodeKey: 'zone-${z.id}',
+      label: ['Зона', z.code].join(' · '),
+      depth: 1,
+      selected: _selKind == 'zone' && _selId == z.id,
+      onSelect: () {
+        setState(() { _selKind = 'zone'; _selId = z.id; _zoneRow = null; });
+        _loadZoneScheme(z.id);
       },
       children: _zoneRows.where((r) => r.zone == z.id).map((r) => ListTile(
         dense: true,
+        contentPadding: const EdgeInsets.only(left: 40, right: 4),
         selected: _selKind == 'row' && _selId == r.id,
         title: Text(['Ряд', r.code].join(' · ')),
         onTap: () {
@@ -328,11 +330,31 @@ class _TopologyScreenState extends State<TopologyScreen> {
     ));
   }
 
+  /// Узел дерева: тап = выделение уровня, шеврон справа = раскрытие.
+  Widget _node({required String nodeKey, required String label, required int depth, required bool selected, required VoidCallback onSelect, VoidCallback? onAdd, List<Widget> children = const []}) {
+    final open = _expanded.contains(nodeKey);
+    return Column(children: [
+      ListTile(
+        dense: true,
+        contentPadding: EdgeInsets.only(left: 8.0 + depth * 16, right: 4),
+        selected: selected,
+        selectedTileColor: Theme.of(context).colorScheme.inversePrimary,
+        title: Text(label, overflow: TextOverflow.ellipsis),
+        onTap: onSelect,
+        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (onAdd != null) IconButton(tooltip: 'Создать', visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline), onPressed: onAdd),
+          if (children.isNotEmpty) IconButton(tooltip: open ? 'Свернуть' : 'Раскрыть', visualDensity: VisualDensity.compact, icon: Icon(open ? Icons.expand_less : Icons.expand_more), onPressed: () => setState(() { if (open) { _expanded.remove(nodeKey); } else { _expanded.add(nodeKey); } })),
+        ]),
+      ),
+      if (open) ...children,
+    ]);
+  }
+
   Future<void> _loadZoneScheme(int zoneId) async {
     try {
       final svc = ZoneService(api: context.read<AuthProvider>().service.apiClient);
       final sc = await svc.fetchZoneScheme(zoneId);
-      if (mounted) setState(() => _zoneScheme = sc);
+      if (mounted) setState(() { _zoneScheme = sc; if (_selKind == 'row' && _selId != null) { final m = sc.rows.where((x) => x.id == _selId); _zoneRow = m.isNotEmpty ? m.first : null; } });
     } catch (_) {}
   }
 
@@ -351,21 +373,6 @@ class _TopologyScreenState extends State<TopologyScreen> {
         ]),
         actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Закрыть'))],
       ),
-    );
-  }
-
-  /// Заголовок узла: текст + «+» (шеврон раскрытия остаётся стандартным).
-  Widget _nodeTitle(String label, VoidCallback onAdd) {
-    return Row(
-      children: [
-        Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
-        IconButton(
-          tooltip: 'Создать',
-          visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.add_circle_outline),
-          onPressed: onAdd,
-        ),
-      ],
     );
   }
 
@@ -669,79 +676,62 @@ class _TopologyScreenState extends State<TopologyScreen> {
                 ],
                 const SizedBox(height: 8),
                 ..._rooms.map(
-                  (room) => ExpansionTile(
-                    onExpansionChanged: (open) { if (open) _loadZonesData(); },
-                    title: _nodeTitle(
-                      ['Комната', room.label].join(' · '),
-                      () => _create('rack', [room]),
-                    ),
-                    children: [...(_racks[room.id] ?? const [])
-                        .map(
-                          (rack) => ExpansionTile(
-                            backgroundColor: _selKind == 'rack' && _selId == rack.id ? theme.colorScheme.inversePrimary : null,
-                            title: _nodeTitle(
-                              ['Стеллаж', rack.label].join(' · '),
-                              () => _create('section', [rack]),
-                            ),
-                            onExpansionChanged: (open) {
-                              if (open) {
-                                setState(() {
-                                  _schemeRack = rack;
-                                  _schemeSection = null;
-                                  _tierId = null;
-                                  _selKind = 'rack';
-                                  _selId = rack.id;
-                                });
-                                _loadSchemeRack(rack.id);
-                              }
-                            },
-                            children: (_sections[rack.id] ?? const [])
-                                .map(
-                                  (section) => ExpansionTile(
-                                    backgroundColor: _selKind == 'section' && _selId == section.id ? theme.colorScheme.inversePrimary : null,
-                                    title: _nodeTitle(
-                                      ['Секция', section.label].join(' · '),
-                                      () => _create('tier', [section]),
+                  (room) => _node(
+                    nodeKey: 'room-${room.id}',
+                    label: ['Комната', room.label].join(' · '),
+                    depth: 0,
+                    selected: _selKind == 'room' && _selId == room.id,
+                    onSelect: () {
+                      setState(() { _selKind = 'room'; _selId = room.id; });
+                      _loadZonesData();
+                    },
+                    onAdd: () => _create('rack', [room]),
+                    children: [
+                      ...(_racks[room.id] ?? const []).map(
+                        (rack) => _node(
+                          nodeKey: 'rack-${rack.id}',
+                          label: ['Стеллаж', rack.label].join(' · '),
+                          depth: 1,
+                          selected: _selKind == 'rack' && _selId == rack.id,
+                          onSelect: () {
+                            setState(() { _selKind = 'rack'; _selId = rack.id; _schemeRack = rack; _schemeSection = null; _tierId = null; });
+                            _loadSchemeRack(rack.id);
+                          },
+                          onAdd: () => _create('section', [rack]),
+                          children: [
+                            ...(_sections[rack.id] ?? const []).map(
+                              (section) => _node(
+                                nodeKey: 'section-${section.id}',
+                                label: ['Секция', section.label].join(' · '),
+                                depth: 2,
+                                selected: _selKind == 'section' && _selId == section.id,
+                                onSelect: () {
+                                  setState(() { _selKind = 'section'; _selId = section.id; _schemeSection = section; _schemeRack = null; _tierId = null; });
+                                  _loadSchemeSection(section.id);
+                                },
+                                onAdd: () => _create('tier', [section]),
+                                children: [
+                                  ...(_tiers[section.id] ?? const []).map(
+                                    (tier) => ListTile(
+                                      dense: true,
+                                      contentPadding: const EdgeInsets.only(left: 56, right: 4),
+                                      selected: _selKind == 'tier' && _selId == tier.id,
+                                      title: Text(['Ярус', tier.label].join(' · ')),
+                                      trailing: IconButton(tooltip: 'Создать ячейку', visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline), onPressed: () => _create('cell', [tier])),
+                                      onTap: () {
+                                        setState(() { _tierId = tier.id; _selKind = 'tier'; _selId = tier.id; });
+                                        _loadCells(tier.id);
+                                      },
                                     ),
-                                    onExpansionChanged: (open) {
-                                      if (open) {
-                                        setState(() {
-                                          _schemeSection = section;
-                                          _schemeRack = null;
-                                          _tierId = null;
-                                          _selKind = 'section';
-                                          _selId = section.id;
-                                        });
-                                        _loadSchemeSection(section.id);
-                                      }
-                                    },
-                                    children: (_tiers[section.id] ?? const [])
-                                        .map(
-                                          (tier) => ListTile(
-                                            title: Text(
-                                              ['Ярус', tier.label].join(' · '),
-                                            ),
-                                            selected: _selKind == 'tier' && _selId == tier.id,
-                                            trailing: IconButton(
-                                              tooltip: 'Создать ячейку',
-                                              icon: const Icon(
-                                                Icons.add_circle_outline,
-                                              ),
-                                              onPressed: () =>
-                                                  _create('cell', [tier]),
-                                            ),
-                                            onTap: () {
-                                              setState(() { _tierId = tier.id; _selKind = 'tier'; _selId = tier.id; });
-                                              _loadCells(tier.id);
-                                            },
-                                          ),
-                                        )
-                                        .toList(),
                                   ),
-                                )
-                                .toList(),
-                          ),
-                        ), ..._zoneNodes(room.id)],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      ..._zoneNodes(room.id),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 16),
