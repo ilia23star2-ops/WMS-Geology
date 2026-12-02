@@ -102,9 +102,9 @@ class _ZonesScreenState extends State<ZonesScreen> {
         cells.add(GestureDetector(
           onTap: () {
             if (lv != null) {
-              _info("Стопка ${p.code} · ярус ${level}", ["Тара #${lv.containerId}", "Номер: ${lv.number ?? "—"}", "Н/З: ${lv.nz ?? "—"}", "ТИ: ${lv.research ?? "—"}"]);
+              _info("Стопка ${p.code} · ярус $level", ["Тара #${lv.containerId}", "Номер: ${lv.number ?? "—"}", "Н/З: ${lv.nz ?? "—"}", "ТИ: ${lv.research ?? "—"}"]);
             } else if (isNext) {
-              _info("Стопка ${p.code} · ярус ${level}", ["Постановка тары — следующий заход zones-mobile."]);
+              _info("Стопка ${p.code} · ярус $level", ["Постановка тары — следующий заход zones-mobile."]);
             }
           },
           child: Container(
@@ -116,7 +116,7 @@ class _ZonesScreenState extends State<ZonesScreen> {
           ),
         ));
       }
-      lines.add(Padding(padding: const EdgeInsets.only(bottom: 6), child: Row(children: [SizedBox(width: 64, child: Text("Ярус ${level} · ${count}", style: const TextStyle(fontSize: 12, color: Colors.black54))), ...cells])));
+      lines.add(Padding(padding: const EdgeInsets.only(bottom: 6), child: Row(children: [SizedBox(width: 64, child: Text("Ярус $level · $count", style: const TextStyle(fontSize: 12, color: Colors.black54))), ...cells])));
     }
     lines.add(Row(children: [const SizedBox(width: 64), ...row.places.map((p) => SizedBox(width: 138, child: Text("Стопка ${p.code}", textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: Colors.black54))))]));
     return SingleChildScrollView(scrollDirection: Axis.horizontal, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: lines));
@@ -146,7 +146,7 @@ class _ZonesScreenState extends State<ZonesScreen> {
                   : _row != null
                       ? Padding(padding: const EdgeInsets.all(12), child: _grid(_row!))
                       : ListView(padding: const EdgeInsets.all(12), children: [
-                          Text("Тары в зоне: ${total}", style: theme.textTheme.bodySmall),
+                          Text("Тары в зоне: $total", style: theme.textTheme.bodySmall),
                           const SizedBox(height: 8),
                           ...(_scheme?.rows ?? []).map((r) => Padding(
                             padding: const EdgeInsets.only(bottom: 12),

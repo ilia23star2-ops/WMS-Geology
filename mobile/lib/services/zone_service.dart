@@ -19,7 +19,7 @@ class ZoneService {
   }
 
   Future<ZoneScheme> fetchZoneScheme(int zoneId) async {
-    final r = await api.get<dynamic>("/storage/zones/${zoneId}/scheme/");
+    final r = await api.get<dynamic>("/storage/zones/$zoneId/scheme/");
     return ZoneScheme.fromJson(r.data as Map<String, dynamic>);
   }
 }
