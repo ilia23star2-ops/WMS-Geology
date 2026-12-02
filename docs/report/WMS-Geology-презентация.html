@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WMS Geology — отчёт о проделанной работе</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #eaeff4;
+            color: #1c2b36
+        }
+
+        #deck {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 20px 16px 96px
+        }
+
+        .slide {
+            display: none;
+            background: #fff;
+            border-radius: 12px;
+            padding: 38px 46px 44px;
+            min-height: 620px;
+            box-shadow: 0 6px 24px rgba(20, 40, 60, .12)
+        }
+
+        .slide.active {
+            display: block
+        }
+
+        .kicker {
+            color: #5b7285;
+            font-size: 13px;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            margin-bottom: 12px
+        }
+
+        h1 {
+            font-size: 42px;
+            line-height: 1.18;
+            color: #1E3A5F;
+            margin-bottom: 16px
+        }
+
+        h2 {
+            font-size: 31px;
+            line-height: 1.2;
+            color: #1E3A5F;
+            margin-bottom: 10px
+        }
+
+        .lead {
+            font-size: 19px;
+            color: #33475b;
+            margin: 10px 0 20px;
+            line-height: 1.5
+        }
+
+        .grid {
+            display: grid;
+            gap: 14px;
+            margin-top: 6px
+        }
+
+        .g2 {
+            grid-template-columns: repeat(2, 1fr)
+        }
+
+        .g3 {
+            grid-template-columns: repeat(3, 1fr)
+        }
+
+        .card {
+            background: #f6f9fc;
+            border: 1px solid #dde6ee;
+            border-left: 4px solid #1E3A5F;
+            border-radius: 8px;
+            padding: 15px 17px
+        }
+
+        .card h3 {
+            font-size: 17px;
+            color: #1E3A5F;
+            margin-bottom: 6px
+        }
+
+        .card p {
+            font-size: 15px;
+            color: #41586c;
+            line-height: 1.5
+        }
+
+        .card.acc {
+            border-left-color: #FF6F00
+        }
+
+        ul.list {
+            margin: 6px 0 0 22px
+        }
+
+        ul.list li {
+            font-size: 17px;
+            line-height: 1.65;
+            margin-bottom: 9px;
+            color: #263b4d
+        }
+
+        .chain {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin: 14px 0 18px
+        }
+
+        .chain span {
+            background: #1E3A5F;
+            color: #fff;
+            border-radius: 6px;
+            padding: 9px 13px;
+            font-size: 15px
+        }
+
+        .chain span.alt {
+            background: #2e6da4
+        }
+
+        .chain i {
+            color: #8aa0b2;
+            font-style: normal;
+            font-size: 19px
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin: 14px 0 6px
+        }
+
+        .metric {
+            background: #1E3A5F;
+            color: #fff;
+            border-radius: 10px;
+            padding: 18px;
+            text-align: center
+        }
+
+        .metric b {
+            display: block;
+            font-size: 32px;
+            line-height: 1.2
+        }
+
+        .metric small {
+            display: block;
+            font-size: 13px;
+            opacity: .9;
+            margin-top: 6px
+        }
+
+        .note {
+            margin-top: 20px;
+            background: #fff6ec;
+            border: 1px solid #ffd8b0;
+            border-left: 4px solid #FF6F00;
+            border-radius: 8px;
+            padding: 13px 17px;
+            font-size: 15px;
+            color: #6b4a22;
+            line-height: 1.5
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 15px
+        }
+
+        th,
+        td {
+            border: 1px solid #dde6ee;
+            padding: 10px 12px;
+            text-align: left;
+            vertical-align: top
+        }
+
+        th {
+            background: #f2f6fa;
+            color: #1E3A5F
+        }
+
+        .steps {
+            counter-reset: s;
+            margin-top: 8px
+        }
+
+        .step {
+            position: relative;
+            padding: 12px 16px 12px 54px;
+            background: #f6f9fc;
+            border: 1px solid #dde6ee;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 16px;
+            line-height: 1.5;
+            color: #263b4d
+        }
+
+        .step:before {
+            counter-increment: s;
+            content: counter(s);
+            position: absolute;
+            left: 14px;
+            top: 12px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #1E3A5F;
+            color: #fff;
+            text-align: center;
+            line-height: 28px;
+            font-size: 15px
+        }
+
+        .bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #1E3A5F;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 22px;
+            font-size: 14px
+        }
+
+        .bar a {
+            color: #cfe0ee;
+            text-decoration: none
+        }
+
+        .bar button {
+            background: #2e6da4;
+            color: #fff;
+            border: 0;
+            border-radius: 6px;
+            padding: 9px 18px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-left: 8px
+        }
+
+        .bar button:hover {
+            background: #3a80bd
+        }
+
+        .title-slide {
+            background: linear-gradient(135deg, #1E3A5F, #2e6da4);
+            color: #fff
+        }
+
+        .title-slide h1,
+        .title-slide h2 {
+            color: #fff
+        }
+
+        .title-slide .kicker {
+            color: #bcd4e6
+        }
+
+        .title-slide .lead {
+            color: #e4eef6
+        }
+
+        .title-slide .metric {
+            background: rgba(255, 255, 255, .14)
+        }
+
+        @media print {
+            body {
+                background: #fff
+            }
+
+            #deck {
+                max-width: none;
+                padding: 0
+            }
+
+            .slide {
+                display: block !important;
+                page-break-after: always;
+                box-shadow: none;
+                border-radius: 0;
+                min-height: auto;
+                padding: 22px 26px
+            }
+
+            .bar {
+                display: none
+            }
+
+            @page {
+                size: A4 landscape;
+                margin: 10mm
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="deck">
+
+        <section class="slide active title-slide">
+            <div class="kicker">Отчёт для руководства · 2 декабря 2026</div>
+            <h1>WMS Geology</h1>
+            <h2>Система учёта и хранения геологических материалов</h2>
+            <p class="lead">Единая база вместо разрозненных таблиц. Веб-приложение для офиса и планшет для склада.
+                Каждый образец имеет адрес и QR-код — его можно найти за секунды.</p>
+            <div class="metrics">
+                <div class="metric"><b>8 недель</b><small>7 октября — 2 декабря 2026</small></div>
+                <div class="metric"><b>988</b><small>зафиксированных изменений</small></div>
+                <div class="metric"><b>~1750</b><small>автоматических проверок</small></div>
+                <div class="metric"><b>2 в 1</b><small>веб + планшет</small></div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <div class="kicker">Зачем это нужно</div>
+            <h2>Какие проблемы склада решаем</h2>
+            <div class="grid g2">
+                <div class="card">
+                    <h3>Нет единой базы</h3>
+                    <p>Данные о пробах живут в разных файлах и журналах. сводка занимает часы и всегда устаревает.</p>
+                </div>
+                <div class="card">
+                    <h3>Долгий поиск</h3>
+                    <p>Чтобы найти нужный образец, приходится обходить стеллажи и спрашивать коллег.</p>
+                </div>
+                <div class="card">
+                    <h3>Неизвестно, где что лежит</h3>
+                    <p>Место хранения «в голове» у кладовщика. При его отсутствии работа встаёт.</p>
+                </div>
+                <div class="card">
+                    <h3>Ручные этикетки</h3>
+                    <p>Подпись и переклеивание вручную — ошибки, потери времени, нечитаемые надписи.</p>
+                </div>
+                <div class="card">
+                    <h3>Нет истории действий</h3>
+                    <p>Не видно, кто и когда взял, переместил или списал материал.</p>
+                </div>
+                <div class="card">
+                    <h3>Старые запасы вне учёта</h3>
+                    <p>Материалы со старыми этикетками не попадают в общую систему.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide">
+            <div class="kicker">Решение</div>
+            <h2>Что построено</h2>
+            <p class="lead">Три части работают с одними и теми же данными — расхождений между офисом и складом нет.</p>
+            <div class="grid g3">
+                <div class="card">
+                    <h3>Единая база данных</h3>
+                    <p>42 таблицы: пробы, тара, места хранения, наряд-задания, партии печати, журнал действий. Сервер и
+                        API.</p>
+                </div>
+                <div class="card">
+                    <h3>Веб-приложение</h3>
+                    <p>21 страница для офиса: приёмка, реестры, схема склада, печать этикеток, отчётные документы.</p>
+                </div>
+                <div class="card">
+                    <h3>Приложение на планшет</h3>
+                    <p>12 экранов для склада: сканирование QR, карточка тары, действия с материалом на месте.</p>
+                </div>
+            </div>
+            <div class="note">Связующее звено — QR-код. Наклейка на таре и на месте хранения превращает физический
+                объект в запись системы: навёл камеру — получил карточку и адрес.</div>
+        </section>
+
+        <section class="slide">
+            <div class="kicker">Функции · блок 1</div>
+            <h2>Адресное хранение: у каждого образца есть адрес</h2>
+            <div class="chain">
+                <span>Комната</span><i>›</i><span>Стеллаж</span><i>›</i><span>Секция</span><i>›</i><span>Ярус
+                    A–D</span><i>›</i><span>Ячейка</span><i>›</i><span>Поддон</span><i>›</i><span>Тара</span><i>›</i><span
+                    class="alt">Проба</span>
+            </div>
+            <div class="chain">
+                <span>Комната</span><i>›</i><span>Зона на
+                    полу</span><i>›</i><span>Ряд</span><i>›</i><span>Стопка</span><i>›</i><span>Ярус</span><i>›</i><span
+                    class="alt">Тара с пробами</span>
+            </div>
+            <ul class="list">
+                <li>Схема склада на экране: видно, что занято, что свободно, сколько тары в каждой стопке.</li>
+                <li>Два вида хранения: стеллажи и напольные зоны — в одной системе, с одинаковой логикой.</li>
+                <li>Поиск показывает не только «есть/нет», но и точное место, куда идти.</li>
+                <li>Новая стопка или ячейка добавляется прямо на схеме, без программиста.</li>
+            </ul>
+        </section>
+
+        <section class="slide">
+            <div class="kicker">Функции · блок 2</div>
+            <h2>QR-коды и печать этикеток</h2>
+            <div class="grid g2">
+                <div class="card">
+                    <h3>Код создаётся автоматически</h3>
+                    <p>Для тары, секций, ячеек, зон и рядов. Ничего не нужно придумывать и вписывать вручную.</p>
+                </div>
+                <div class="card">
+                    <h3>Печать партиями</h3>
+                    <p>Сотни этикеток за один заход: PDF-лист, предпросмотр, скачивание, повторная печать партии.</p>
+                </div>
+                <div class="card">
+                    <h3>Сканирование на складе</h3>
+                    <p>Планшет открывает карточку тары за секунду: содержимое, адрес, статус, история.</p>
+                </div>
+                <div class="card">
+                    <h3>Старые этикетки не трогаем</h3>
+                    <p>Существующие наклейки сохраняются, прежние номера остаются в системе как справка.</p>
+                </div>
+            </div>
+            <div class="note">Экономия: ручная подпись и сверка номеров заменяются печатью и сканированием.</div>
+        </section>
+
+        <section class="slide">
+            <div class="kicker">Функции · блок 3</div>
+            <h2>Приёмка материалов и документы</h2>
+            <div class="steps">
+                <div class="step">Загружаем файл приёмки (Excel) — система сама разбирает строки на партии, тару и
+                    пробы.</div>
+                <div class="step">Проверяем результат на экране: количества, номера, типы исследований.</div>
+                <div class="step">Создаём тару и наполняем её пробами — данные сразу попадают в общую базу.</div>
+                <div class="step">Печатаем акт приёмки и этикетки — документы формируются автоматически.</div>
+            </div>
+            <ul class="list">
+                <li>Ручной ввод тоже доступен: тару и пробы можно создать без файла, прямо в интерфейсе.</li>
+                <li>Одна тара — один тип исследования: правило проверяется системой, а не человеком.</li>
+            </ul>
+        </section>
+
+        <section class="slide">
+            <div class="kicker">Функции · блок 4</div>
+            <h2>Наряд-задания и связь с лабораторией</h2>
+            <ul class="list">
+                <li>Наряд-задание — это документ, по которому партия материалов приходит и уходит.</li>
+                <li>Входящий (лабораторный) и шифрованный (наш) номера связываются между собой — путаницы «чьи это
+                    номера» больше нет.</li>
+                <li>По любому номеру видно все связанные пробы и тару, где они лежат.</li>
+                <li>Подсказки при вводе: система предлагает номера, которые уже использовались на этом участке.</li>
+            </ul>
+            <div class="note">Результат: сверка с лабораторией занимает минуты вместо переписки и ручных таблиц.</div>
+        </section>
+
+        <section class="slide">
+            <div class="kicker">Функции · блок 5</div>
+            <h2>Выдача, перемещения, инвентаризация</h2>
+            <div class="grid g2">
+                <div class="card">
+                    <h3>Выборка проб</h3>
+                    <p>Отбираем нужные образцы по номерам и диапазонам, оформляем выдачу — видно, что и кому ушло.</p>
+                </div>
+                <div class="card">
+                    <h3>Перемещения</h3>
+                    <p>Перенос тары между местами фиксируется: откуда, куда, когда, кто.</p>
+                </div>
+                <div class="card">
+                    <h3>Статусы в реальном времени</h3>
+                    <p>Ожидает заполнения · ожидает размещения · на хранении · в пути · выбрана · утилизирована.</p>
+                </div>
+                <div class="card">
+                    <h3>Журнал действий</h3>
+                    <p>Каждое создание, изменение и удаление записывается — можно восстановить картину любого дня.</p>
+                </div>
+            </div>
+            <div class="note">Статусы связаны: если тара стоит на месте, её пробы автоматически считаются «на хранении»
+                — расхождений между тарой и содержимым нет.</div>
+        </section>
+
+        <section class="slide">
+            <div class="kicker">Функции · блок 6</div>
+            <h2>Планшет на складе</h2>
+            <ul class="list">
+                <li>12 экранов: вход, сканер QR, карточка тары, работа с пробами, история сканирований.</li>
+                <li>Рабочий сценарий: навёл камеру на наклейку — увидел содержимое и адрес — выполнил действие на месте.
+                </li>
+                <li>Не нужно возвращаться к компьютеру, чтобы записать перемещение или выдачу.</li>
+                <li>Работа без сети (офлайн-режим с последующей синхронизацией) — в разработке, следующий этап.</li>
+            </ul>
+            <div class="note">Планшет и веб показывают одни и те же данные: изменение на складе сразу видно в офисе.
+            </div>
+        </section>
+
+        <section class="slide">
+            <div class="kicker">Функции · блок 7</div>
+            <h2>Перенос старых запасов в систему</h2>
+            <div class="steps">
+                <div class="step">Фотографируем старую этикетку — переклеивать сотни наклейок не нужно.</div>
+                <div class="step">Система распознаёт текст с фотографии и предлагает номера проб.</div>
+                <div class="step">Человек проверяет и подтверждает — спорные места правятся вручную.</div>
+                <div class="step">Материал появляется в общей базе с адресом хранения и прежним номером в справке.</div>
+            </div>
+            <ul class="list">
+                <li>Готово: загрузка партий фото, распознавание, экраны проверки и подтверждения.</li>
+                <li>В работе: запуск распознавания прямо из схемы склада — «сфотографировал и поставил на место».</li>
+            </ul>
+        </section>
+
+        <section class="slide">
+            <div class="kicker">Масштаб работы</div>
+            <h2>Что сделано в цифрах</h2>
+            <div class="metrics">
+                <div class="metric"><b>988</b><small>изменений в проекте</small></div>
+                <div class="metric"><b>42</b><small>таблицы в базе данных</small></div>
+                <div class="metric"><b>51</b><small>обновлений структуры БД</small></div>
+                <div class="metric"><b>21</b><small>страница веб-приложения</small></div>
+                <div class="metric"><b>52</b><small>готовых элемента интерфейса</small></div>
+                <div class="metric"><b>12</b><small>экранов планшета</small></div>
+                <div class="metric"><b>~1750</b><small>автоматических проверок</small></div>
+                <div class="metric"><b>8 недель</b><small>срок разработки</small></div>
+            </div>
+            <table>
+                <tr>
+                    <th>Направление</th>
+                    <th>Результат</th>
+                </tr>
+                <tr>
+                    <td>База и сервер</td>
+                    <td>Хранение, поиск, документы, печать, журнал действий, интерфейс для приложений</td>
+                </tr>
+                <tr>
+                    <td>Веб-приложение</td>
+                    <td>Приёмка, реестры, схема склада (стеллажи и зоны), печать, справочники, распознавание этикеток
+                    </td>
+                </tr>
+                <tr>
+                    <td>Планшет</td>
+                    <td>Сканирование QR, карточка тары, работа с материалом на месте</td>
+                </tr>
+            </table>
+        </section>
+
+        <section class="slide">
+            <div class="kicker">Как это работает вместе</div>
+            <h2>Сквозные сценарии</h2>
+            <p class="lead">Функции не изолированы: одно действие проходит через всю систему.</p>
+            <div class="card" style="margin-bottom:12px">
+                <h3>Приёмка партии</h3>
+                <p>Файл Excel → проверка → тара и пробы → печать этикеток → размещение на адресе → видно на схеме склада
+                    и на планшете.</p>
+            </div>
+            <div class="card" style="margin-bottom:12px">
+                <h3>Поиск и выдача</h3>
+                <p>Номер пробы → карточка → точный адрес → сканирование на планшете → выборка → статус «выбрана» →
+                    запись в журнале.</p>
+            </div>
+            <div class="card acc">
+                <h3>Старый материал</h3>
+                <p>Фото этикетки → распознавание → подтверждение → материал в базе → размещение → participates в поиске
+                    и отчётности наравне с новым.</p>
+            </div>
+        </section>
+
+        <section class="slide">
+            <div class="kicker">Подтверждение качества</div>
+            <h2>Почему этому можно доверять</h2>
+            <div class="grid g3">
+                <div class="card">
+                    <h3>Автоматические проверки</h3>
+                    <p>Около 1750 проверок: сервер ~1069, веб 270, планшет ~419. Прогоняются при каждом изменении.</p>
+                </div>
+                <div class="card">
+                    <h3>Проверка руками</h3>
+                    <p>Каждая новая функция проверяется в браузере и на реальном планшете до приёмки.</p>
+                </div>
+                <div class="card">
+                    <h3>История изменений</h3>
+                    <p>988 зафиксированных изменений с описанием: видно, что, когда и зачем сделано.</p>
+                </div>
+            </div>
+            <ul class="list">
+                <li>Правило проекта: новая функция не принимается без проверок и без ручной демонстрации.</li>
+                <li>Документация обновляется вместе с кодом: схема базы, описание интерфейсов, сценарии работы.</li>
+                <li>Изменения структуры базы выполняются управляемо (51 обновление), данные не теряются.</li>
+            </ul>
+        </section>
+
+        <section class="slide">
+            <div class="kicker">Демонстрация</div>
+            <h2>Что покажем вживую (10–12 минут)</h2>
+            <div class="steps">
+                <div class="step"><b>Схема склада.</b> Открываем топологию: стеллажи и напольные зоны, занятые и
+                    свободные места.</div>
+                <div class="step"><b>Новая тара на месте.</b> Нажимаем «+» на стопке, заполняем данные, сохраняем —
+                    место сразу зеленеет.</div>
+                <div class="step"><b>Карточка и содержимое.</b> Открываем тару: пробы, статусы, адрес, история действий.
+                </div>
+                <div class="step"><b>Этикетка.</b> Предпросмотр и печать: QR-код, номер, наряд-задание, тип
+                    исследования.</div>
+                <div class="step"><b>Планшет.</b> Сканируем QR той же тары — видим те же данные, что и в офисе.</div>
+            </div>
+            <div class="note">Подробный сценарий с командами запуска и ожидаемым результатом — в файле
+                «Сценарий-демонстрации.md» рядом с презентацией.</div>
+        </section>
+
+        <section class="slide">
+            <div class="kicker">Планы</div>
+            <h2>Что дальше</h2>
+            <table>
+                <tr>
+                    <th>Направление</th>
+                    <th>Что даст складу</th>
+                    <th>Состояние</th>
+                </tr>
+                <tr>
+                    <td>Распознавание этикеток из схемы склада</td>
+                    <td>Фото старого образца — и он сразу на своём месте в системе</td>
+                    <td>Следующая очередь</td>
+                </tr>
+                <tr>
+                    <td>Просмотр содержимого тары на планшете</td>
+                    <td>Полный состав тары прямо на складе</td>
+                    <td>Запланировано</td>
+                </tr>
+                <tr>
+                    <td>Подсветка искомого места на схеме</td>
+                    <td>Кладовщик видит, куда идти, без чтения адреса</td>
+                    <td>Запланировано</td>
+                </tr>
+                <tr>
+                    <td>Работа планшета без сети</td>
+                    <td>Склад работает при перебоях связи, данные синхронизируются позже</td>
+                    <td>В работе</td>
+                </tr>
+                <tr>
+                    <td>Роли и права, портал лабораторий</td>
+                    <td>Разграничение доступа и прямой обмен с лабораториями</td>
+                    <td>Запланировано</td>
+                </tr>
+                <tr>
+                    <td>Установка одним пакетом</td>
+                    <td>Развёртывание на складе без программиста</td>
+                    <td>Запланировано</td>
+                </tr>
+            </table>
+        </section>
+
+        <section class="slide title-slide">
+            <div class="kicker">Итог</div>
+            <h1>Склад стал прозрачным</h1>
+            <ul class="list" style="color:#eaf2f8">
+                <li>Каждый образец имеет адрес и находится за секунды, а не за часы.</li>
+                <li>Приёмка, этикетки и документы формируются автоматически.</li>
+                <li>Все действия записаны: видно, кто, что и когда сделал.</li>
+                <li>Офис и склад работают в одной базе — без сверок и расхождений.</li>
+            </ul>
+            <p class="lead" style="margin-top:22px">Предложение: провести демонстрацию на реальных данных склада и
+                запустить пилот на одном помещении.</p>
+        </section>
+
+    </div>
+
+    <div class="bar">
+        <span>WMS Geology · отчёт о проделанной работе · 02.12.2026 · <a
+                href="https://github.com/ilia23star2-ops/WMS-Geology">репозиторий проекта</a></span>
+        <span><span id="counter">1 / 16</span><button onclick="move(-1)">← Назад</button><button
+                onclick="move(1)">Вперёд →</button></span>
+    </div>
+
+    <script>
+        var slides = document.querySelectorAll('.slide');
+        var index = 0;
+        function render() {
+            for (var i = 0; i < slides.length; i++) {
+                if (i === index) { slides[i].classList.add('active'); }
+                else { slides[i].classList.remove('active'); }
+            }
+            document.getElementById('counter').textContent = (index + 1) + ' / ' + slides.length;
+        }
+        function move(step) {
+            var next = index + step;
+            if (next < 0) { next = 0; }
+            if (next > slides.length - 1) { next = slides.length - 1; }
+            index = next;
+            render();
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { move(1); }
+            if (e.key === 'ArrowLeft' || e.key === 'PageUp') { move(-1); }
+            if (e.key === 'Home') { index = 0; render(); }
+            if (e.key === 'End') { index = slides.length - 1; render(); }
+        });
+        render();
+    </script>
+</body>
+
+</html>
