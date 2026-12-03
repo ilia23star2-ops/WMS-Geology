@@ -27,7 +27,7 @@ def place(db):
 def stack(place):
     ctype = ContainerType.objects.create(name="T")
     return [
-        Container.objects.create(container_type=ctype, floor_place=place, floor_level=l)
+        Container.objects.create(container_type=ctype, floor_place=place, floor_level=l, status=Container.STATUS_ACTIVE)
         for l in (1, 2, 3)
     ]
 

@@ -20,7 +20,7 @@ def ctype(db):
 
 def _stack(place, ctype, levels):
     return [
-        Container.objects.create(container_type=ctype, floor_place=place, floor_level=l)
+        Container.objects.create(container_type=ctype, floor_place=place, floor_level=l, status=Container.STATUS_ACTIVE)
         for l in levels
     ]
 
@@ -76,3 +76,16 @@ def test_management_command_compacts(place, ctype):
     _stack(place, ctype, [1, 3])
     call_command("compact_floor_stacks")
     assert _levels(place) == [1, 2]
+
+
+def test_in_transit_does_not_hold_level(place, ctype):
+    hidden = Container.objects.create(
+        container_type=ctype, floor_place=place, floor_level=1,
+        status=Container.STATUS_IN_TRANSIT,
+    )
+    _stack(place, ctype, [2, 3, 4])
+    moved = collapse_floor_stack(place.id)
+    hidden.refresh_from_db()
+    assert hidden.floor_place_id is None
+    assert moved == 3
+    assert _levels(place) == [1, 2, 3]
