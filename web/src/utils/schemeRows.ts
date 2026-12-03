@@ -1,6 +1,6 @@
 /**
  * Строки интерактивной схемы стеллажа/секции (topology-scheme).
- * Ярусы сверху вниз (D→A = level_number по убыванию, null = вниз),
+ * Ярусы сверху вниз (D→A по коду; уровень — тай-брейк),
  * ячейки в строке слева→направо по коду.
  */
 import type { Cell, Tier } from "../api";
@@ -14,7 +14,7 @@ export interface SchemeRow {
 
 /// Построить строки схемы для набора ярусов и их ячеек.
 export function buildSchemeRows(tiers: Tier[], cells: Cell[]): SchemeRow[] {
-    const sorted = [...tiers].sort((a, b) => (b.level_number ?? 0) - (a.level_number ?? 0));
+    const sorted = [...tiers].sort((a, b) => b.code.localeCompare(a.code, "ru") || (b.level_number ?? 0) - (a.level_number ?? 0));
     return sorted.map((t) => ({
         tierId: t.id,
         label: t.code,
