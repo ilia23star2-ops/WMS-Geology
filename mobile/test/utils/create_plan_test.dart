@@ -18,6 +18,15 @@ void main() {
     final p = buildCreatePlan("section", tiers: 4);
     expect(p.map((s) => s.code).toList(), ["A", "B", "C", "D"]);
   });
+  test("rack 1x2x2: ячейки под каждым ярусом", () {
+    final p = buildCreatePlan("rack", sections: 1, tiers: 2, cells: 2);
+    expect(p.length, 7);
+    expect(p[2].kind, "cell");
+    expect(p[2].parentStep, 1);
+    expect(p[4].code, "B");
+    expect(p[4].parentStep, 0);
+    expect(p[5].parentStep, 4);
+  });
   test("childAddress: префикс + код", () {
     expect(childAddress("B4 / 1 / 1 / A", "2"), "B4 / 1 / 1 / A / 2");
     expect(childAddress("", "1"), "1");

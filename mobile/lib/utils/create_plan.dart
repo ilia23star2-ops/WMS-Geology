@@ -23,12 +23,20 @@ List<CreateStep> buildCreatePlan(String kind, {int sections = 0, int tiers = 0, 
       final secIdx = steps.length;
       steps.add(CreateStep(kind: "section", code: (s + 1).toString(), parentStep: -1));
       for (var t = 0; t < tiers; t++) {
+        final tierIdx = steps.length;
         steps.add(CreateStep(kind: "tier", code: tierLetter(t), parentStep: secIdx));
+        for (var c = 0; c < cells; c++) {
+          steps.add(CreateStep(kind: "cell", code: (c + 1).toString(), parentStep: tierIdx));
+        }
       }
     }
   } else if (kind == "section") {
     for (var t = 0; t < tiers; t++) {
+      final tierIdx = steps.length;
       steps.add(CreateStep(kind: "tier", code: tierLetter(t), parentStep: -1));
+      for (var c = 0; c < cells; c++) {
+        steps.add(CreateStep(kind: "cell", code: (c + 1).toString(), parentStep: tierIdx));
+      }
     }
   } else if (kind == "tier") {
     for (var c = 0; c < cells; c++) {
