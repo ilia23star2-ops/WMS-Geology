@@ -110,12 +110,7 @@ function ZoneSchemeView({ zoneId, selectedRowId, onPlaceAt, onOpenContainer, onA
     if (activeRow) {
         return <RowStackGrid row={activeRow} onPlaceAt={onPlaceAt} onOpenContainer={onOpenContainer} onAddPlace={onAddPlace} />;
     }
-    return (
-        <Stack spacing={1}>
-            {createRowBtn}
-            <ZoneScheme scheme={scheme.data} onCreateRow={onCreateRow} onCreatePlace={onCreatePlace} />
-        </Stack>
-    );
+    return <ZoneScheme scheme={scheme.data} onCreateRow={onCreateRow} onCreatePlace={onCreatePlace} />;
 }
 
 export default function TopologyPage() {
@@ -543,7 +538,7 @@ export default function TopologyPage() {
                                                             setSelectedSection(null);
                                                             setSelectedTier(null);
                                                         }}
-                                                    onAdd={() => setZoneDialog({ kind: "zone", parentId: room.id, initial: null })}
+                                                    onAdd={() => setZoneDialog({ kind: "zone-row", parentId: zone.id, initial: null })}
                                                     onEdit={() => setZoneDialog({ kind: "zone", parentId: room.id, initial: { id: zone.id, code: zone.code, name: zone.name, description: zone.description } })}
                                                         onDelete={() => handleZoneDelete(zone.id, zone.code)}
                                                     />
