@@ -16,6 +16,7 @@ from apps.samples.services import sync_sample_status_for_container
 from apps.users.services import log_audit
 
 from ..models import Cell, Container, Pallet, Room
+from .floor_gravity import collapse_floor_stack
 from .snapshot import container_snapshot
 
 
@@ -80,6 +81,8 @@ def bulk_place_containers(
     with transaction.atomic():
         for c in containers:
             old_value = container_snapshot(c)
+            old_place = c.floor_place_id
+            old_level = c.floor_level
             if target_cell:
                 c.pallet = target_pallet
                 c.floor_room = None
@@ -87,8 +90,11 @@ def bulk_place_containers(
                 c.pallet = None
                 c.floor_room = target_room
 
+            c.floor_place = None
+            c.floor_level = None
             c.status = Container.STATUS_ACTIVE
-            c.save(update_fields=["pallet", "floor_room", "status"])
+            c.save(update_fields=["pallet", "floor_room", "status", "floor_place", "floor_level"])
+            collapse_floor_stack(old_place, old_level)
             sync_sample_status_for_container(c)
             log_audit(
                 user=audit_user,
