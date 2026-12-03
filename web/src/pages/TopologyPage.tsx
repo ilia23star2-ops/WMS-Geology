@@ -75,6 +75,7 @@ import CreateInCellDialog from "../components/CreateInCellDialog";
 import ContainerDetailDialog from "../components/ContainerDetailDialog";
 import { useZones, useZoneRows, useZoneScheme, useDeleteZone } from "../api/zones";
 import ZoneEntityDialog, { type ZoneDialogState } from "../components/ZoneEntityDialog";
+import CreateNodeDialog, { type CreateNodeRoom } from "../components/CreateNodeDialog";
 
 function extractError(err: unknown): string | null {
     const anyErr = err as {
@@ -132,6 +133,7 @@ export default function TopologyPage() {
     const [detailContainerId, setDetailContainerId] = useState<number | null>(null);
     const zones = useZones();
     const [zoneDialog, setZoneDialog] = useState<ZoneDialogState | null>(null);
+    const [createNode, setCreateNode] = useState<CreateNodeRoom | null>(null);
     const deleteZone = useDeleteZone();
     const handleZoneDelete = (id: number, code: string) => {
         if (!window.confirm(`Удалить зону ${code}?`)) return;
@@ -441,7 +443,7 @@ export default function TopologyPage() {
                                                 setSelectedSection(null);
                                                 setSelectedTier(null);
                                             }}
-                                            onAdd={() => openCreate("rack", room.id)}
+                                            onAdd={() => setCreateNode({ id: room.id, name: room.name, kind: "rack" })}
                                             onEdit={() => openEdit("room", { id: room.id, name: room.name, description: room.description })}
                                             onDelete={() => void handleDelete("room", room.id, room.name)}
                                         />
@@ -519,7 +521,7 @@ export default function TopologyPage() {
                                         })}
 
                                         {roomSelected && (
-                                            <ListItemButton onClick={() => setZoneDialog({ kind: "zone", parentId: room.id, initial: null })} sx={{ pl: 4 }}>
+                                            <ListItemButton onClick={() => setCreateNode({ id: room.id, name: room.name, kind: "zone" })} sx={{ pl: 4 }}>
                                                 <AddIcon fontSize="small" />
                                                 <ListItemText primary="Добавить зону" slotProps={{ primary: { variant: "body2" } }} />
                                             </ListItemButton>
@@ -651,6 +653,13 @@ export default function TopologyPage() {
                 open={detailContainerId !== null}
                 containerId={detailContainerId}
                 onClose={() => setDetailContainerId(null)}
+            />
+
+            <CreateNodeDialog
+                open={createNode !== null}
+                room={createNode}
+                onClose={() => setCreateNode(null)}
+                onSuccess={(m) => { setCreateNode(null); setMessage(m); }}
             />
 
             <ZoneEntityDialog
