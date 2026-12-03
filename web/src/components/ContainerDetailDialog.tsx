@@ -202,13 +202,14 @@ export default function ContainerDetailDialog({
                                 <span><b>ТИ:</b> {container.draft_research_type_name || "—"}</span>
                                 <span><b>Участок:</b> {container.draft_site_name || "—"}</span>
                                 <span><b>Статус:</b> {CONTAINER_STATUS_LABELS[container.status] ?? container.status}</span>
+                                {container.status === "ACTIVE" && (container.cell_full_address || container.floor_address) && (
+                                    <span style={{ flexBasis: "100%" }}>
+                                        <b>Хранится в:</b>{" "}
+                                        {(container.cell_full_address ?? container.floor_address ?? "").split("/").map((part) => part.trim()).join(" / ")}
+                                    </span>
+                                )}
                             </Stack>
-                            {container.status === "ACTIVE" && (container.cell_full_address || container.floor_address) && (
-                                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                                    <b>Хранится в:</b>{" "}
-                                    {(container.cell_full_address ?? container.floor_address ?? "").split("/").map((part) => part.trim()).join(" / ")}
-                                </Typography>
-                            )}
+
                             {(container.comment || container.comment_template_text) && (
                                 <Box sx={{ mt: 1, typography: "body2" }}>
                                     {container.comment_template_text && (
@@ -227,7 +228,7 @@ export default function ContainerDetailDialog({
                                 </Box>
                             )}
                         </Box>
-                        <Stack direction="row" spacing={1}>
+                        <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
                             <Button size="small" variant="outlined" startIcon={<VisibilityIcon />} onClick={() => setPreviewOpen(true)}>
                                 Предпросмотр
                             </Button>
