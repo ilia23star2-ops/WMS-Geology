@@ -70,6 +70,14 @@ type TabKey = "samples" | "edit" | "history";
 
 const ALL_SAMPLE_STATUSES = Object.keys(SAMPLE_STATUS_LABELS) as SampleStatus[];
 
+const SAMPLE_STATUS_COLORS: Record<SampleStatus, "default" | "warning" | "success" | "info" | "error"> = {
+    IN_STORAGE: "success",
+    IN_TRANSIT: "info",
+    DISPOSED: "default",
+    PENDING_PLACEMENT: "warning",
+    SELECTED: "warning",
+};
+
 export default function ContainerDetailDialog({
     open,
     containerId,
@@ -194,10 +202,15 @@ export default function ContainerDetailDialog({
                                 <span><b>ТИ:</b> {container.draft_research_type_name || "—"}</span>
                                 <span><b>Участок:</b> {container.draft_site_name || "—"}</span>
                                 <span><b>Статус:</b> {CONTAINER_STATUS_LABELS[container.status] ?? container.status}</span>
-                                {hasFloor && (
-                                    <span><b>Место:</b> {`стопка #${container.floor_place_id} · ярус ${container.floor_level ?? "—"}`}</span>
-                                )}
                             </Stack>
+                            {container.status === "ACTIVE" && (container.cell_full_address || container.floor_address) && (
+                                <Typography variant="body2" sx={{ mt: 0.5 }}>
+                                    <b>Хранится в:</b>{" "}
+                                    <span style={{ fontFamily: "monospace" }}>{
+                                        container.cell_full_address ?? container.floor_address
+                                    }</span>
+                                </Typography>
+                            )}
                             {(container.comment || container.comment_template_text) && (
                                 <Box sx={{ mt: 1, typography: "body2" }}>
                                     {container.comment_template_text && (
@@ -346,6 +359,7 @@ export default function ContainerDetailDialog({
                                                         <Chip
                                                             size="small"
                                                             label={SAMPLE_STATUS_LABELS[s.status] ?? s.status}
+                                                            color={SAMPLE_STATUS_COLORS[s.status] ?? "default"}
                                                             sx={{ height: 20, fontSize: 11 }}
                                                         />
                                                     </TableCell>
