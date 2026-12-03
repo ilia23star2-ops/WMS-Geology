@@ -644,6 +644,7 @@ export default function TopologyPage() {
                 open={detailContainerId !== null}
                 containerId={detailContainerId}
                 onClose={() => setDetailContainerId(null)}
+                onOpenPlace={(pid) => { if (selectedZone !== null) setPlaceCard({ zoneId: selectedZone, placeId: pid }); }}
             />
 
             <CreateNodeDialog

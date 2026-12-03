@@ -63,6 +63,7 @@ interface ContainerDetailDialogProps {
     open: boolean;
     containerId: number | null;
     onClose: () => void;
+    onOpenPlace?: (placeId: number) => void;
 }
 
 type TabKey = "samples" | "edit" | "history";
@@ -73,6 +74,7 @@ export default function ContainerDetailDialog({
     open,
     containerId,
     onClose,
+    onOpenPlace,
 }: ContainerDetailDialogProps) {
     const navigate = useNavigate();
     const [tab, setTab] = useState<TabKey>("samples");
@@ -171,6 +173,7 @@ export default function ContainerDetailDialog({
 
     const canPlace = container.status === "PENDING_FILLING" || container.status === "PENDING_PLACEMENT";
     const hasCell = container.cell_id !== null && container.cell_id !== undefined;
+    const hasFloor = container.floor_place_id !== null && container.floor_place_id !== undefined;
 
     return (
         <>
@@ -191,6 +194,9 @@ export default function ContainerDetailDialog({
                                 <span><b>ТИ:</b> {container.draft_research_type_name || "—"}</span>
                                 <span><b>Участок:</b> {container.draft_site_name || "—"}</span>
                                 <span><b>Статус:</b> {CONTAINER_STATUS_LABELS[container.status] ?? container.status}</span>
+                                {hasFloor && (
+                                    <span><b>Место:</b> {`стопка #${container.floor_place_id} · ярус ${container.floor_level ?? "—"}`}</span>
+                                )}
                             </Stack>
                             {(container.comment || container.comment_template_text) && (
                                 <Box sx={{ mt: 1, typography: "body2" }}>
@@ -217,6 +223,17 @@ export default function ContainerDetailDialog({
                             {canPlace && (
                                 <Button size="small" variant="outlined" color="primary" startIcon={<Inventory2Icon />} onClick={() => setPlaceOpen(true)}>
                                     Разместить
+                                </Button>
+                            )}
+                            {hasFloor && onOpenPlace && (
+                                <Button
+                                    size="small"
+                                    variant="outlined"
+                                    color="info"
+                                    startIcon={<PlaceIcon />}
+                                    onClick={() => { handleClose(); onOpenPlace(container.floor_place_id as number); }}
+                                >
+                                    Местоположение
                                 </Button>
                             )}
                             {hasCell && (
