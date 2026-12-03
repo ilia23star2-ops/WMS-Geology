@@ -166,3 +166,9 @@
 ## 2026-12-03 — веб-порядок закрыт
 - web-topology-order смерджен; очередь: mobile-create-ux (ОТКРЫТА, девайс-чек отложен до планшета), zones-create-mobile, web-zone-create, topology-ocr-floor, topology-locate-levels, topology-data-audit.
 - Наблюдение: секции 7–9 стеллажа 2 без ярусов — аудит данных (topology-data-audit), не блокер.
+
+
+## 2026-12-03 — web-zone-create закрыт
+- Следующая веб-пачка: web-create-ux (единый диалог создания из «+» комнаты: Стеллаж/Зона + характеристики с авто-созданием детей; подписи «Номер/Обозначение» вместо «Код»; описание узла мелким текстом в дереве).
+- ОТКРЫТА fix/3.x-mobile-create-ux: девайс-чек отложен до появления планшета; после планшета — девайс-чек и закрытие, затем zones-create-mobile.
+- Очередь: web-create-ux, mobile-tree-description, zones-create-mobile, topology-ocr-floor, topology-locate-levels, topology-data-audit.
