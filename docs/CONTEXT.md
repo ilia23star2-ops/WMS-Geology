@@ -200,3 +200,10 @@
 - Следующая пачка: place-card-web (карточка места + «Убрать с места» + перенос напольной тары), затем address-legend-web.
 - ОТКРЫТА fix/3.x-mobile-create-ux: девайс-чек отложен до планшета; авто-выбор свободного яруса + подсказки по иерархии (паритет с веб).
 - Очередь далее: mobile-tree-description, zones-create-mobile, topology-ocr-floor, topology-locate-levels, topology-data-audit.
+
+
+## 2026-12-03 — финиш сессии
+- ОТКРЫТА fix/3.x-place-card-web (заходы 1–6 запушены, device-check подтверждён скриншотами): ждёт «норм» для merge. Состав: карточка места (короткий адрес+легенда, Убрать с места), Хранится в (ACTIVE-only, стиль мета), цвета чипов проб, floor_address backend, пол-режим размещения Комната/Зона/Ряд/Стопка (ярус авто лесенкой).
+- ОТКРЫТА fix/3.x-mobile-create-ux (заходы 1–5 запушены): девайс-чек отложен до планшета; добавить авто-выбор свободного яруса и подсказки по иерархии (паритет с веб).
+- Очередь: zones-crud-tree (правки/удаление рядов и стопок через дерево + backend-защита), sorting-helper-zones, mobile-tree-description, zones-create-mobile, topology-ocr-floor, topology-locate-levels, topology-data-audit.
+- Ярус в стопке не выбирается вручную by design: физически только сверху (гравитация запрещает дырки).
