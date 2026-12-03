@@ -204,6 +204,7 @@ class ContainerSerializer(serializers.ModelSerializer):
         source="floor_place.id", read_only=True, default=None,
     )
     floor_level = serializers.IntegerField(required=False, allow_null=True, default=None)
+    floor_address = serializers.SerializerMethodField()
     cell_id = serializers.IntegerField(
         source="pallet.cell_id", read_only=True, default=None,
     )
@@ -240,6 +241,7 @@ class ContainerSerializer(serializers.ModelSerializer):
             "floor_place_id",
 
             "floor_level",
+            "floor_address",
             "position_on_pallet",
             "status",
             "comment",
@@ -266,11 +268,21 @@ class ContainerSerializer(serializers.ModelSerializer):
             "floor_room_name",
             "cell_id",
             "cell_full_address",
+            "floor_address",
             "parent_container_number",
             "current_holder",
             "print_batch_status",
             "updated_at",
         ]
+
+    def get_floor_address(self, obj) -> str | None:
+        """Адрес напольного хранения: Комната / Зона / Ряд / Стопка / Ярус."""
+        place = getattr(obj, "floor_place", None)
+        if place is None:
+            return None
+        row = place.row
+        zone = row.zone
+        return f"{zone.room.name} / {zone.code} / {row.code} / {place.code} / {obj.floor_level}"
 
     def get_current_holder(self, obj) -> str:
         """Где сейчас тара (c-2.x-lab-portal-1)."""

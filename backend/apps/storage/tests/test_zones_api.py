@@ -117,6 +117,7 @@ def test_create_container_floor_place(place):
     }, format="json")
     assert resp.status_code == 201
     assert resp.json()["floor_place_id"] == place.id
+    assert resp.json()["floor_address"] == "Z / Z1 / R1 / 1 / 1"
 
 
 def test_create_container_floor_level(place):

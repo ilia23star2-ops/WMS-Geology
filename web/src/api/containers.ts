@@ -40,6 +40,8 @@ export interface Container {
     floor_room: number | null;
     floor_place_id: number | null;
     floor_level: number | null;
+    cell_full_address: string | null;
+    floor_address: string | null;
     position_on_pallet: number | null;
     status: ContainerStatus;
     comment: string;
