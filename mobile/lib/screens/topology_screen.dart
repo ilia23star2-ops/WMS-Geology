@@ -22,6 +22,7 @@ import '../widgets/catalog_create_dialog.dart';
 import '../widgets/cell_widgets.dart';
 import '../services/qr_parser.dart';
 import '../utils/cell_label.dart';
+import '../utils/create_plan.dart';
 import '../utils/scheme_rows.dart';
 import '../widgets/topology_scheme.dart';
 import '../widgets/zone_scheme_view.dart';
@@ -67,6 +68,18 @@ class _TopologyScreenState extends State<TopologyScreen> {
   CatalogService get _catalog => context.read<CatalogService>();
   ContainerService get _containers => context.read<ContainerService>();
 
+  /// Числовой порядок кодов (1, 2, … 10), буквы — по алфавиту.
+  List<NamedCatalog> _sortedCatalog(List<NamedCatalog> list) {
+    final l = List<NamedCatalog>.from(list);
+    l.sort((a, b) {
+      final na = int.tryParse(a.label);
+      final nb = int.tryParse(b.label);
+      if (na != null && nb != null) return na.compareTo(nb);
+      return a.label.compareTo(b.label);
+    });
+    return l;
+  }
+
   /// Предзагрузка всего дерева: раскрытие потом мгновенное.
   Future<void> _loadTree() async {
     setState(() {
@@ -81,14 +94,14 @@ class _TopologyScreenState extends State<TopologyScreen> {
       await Future.wait(
         rooms.map((room) async {
           final rr = await _catalog.fetchRacks(room.id);
-          racks[room.id] = rr;
+          racks[room.id] = _sortedCatalog(rr);
           await Future.wait(
             rr.map((rack) async {
               final ss = await _catalog.fetchSections(rack.id);
-              sections[rack.id] = ss;
+              sections[rack.id] = _sortedCatalog(ss);
               await Future.wait(
                 ss.map((section) async {
-                  tiers[section.id] = await _catalog.fetchTiers(section.id);
+                  tiers[section.id] = _sortedCatalog(await _catalog.fetchTiers(section.id));
                 }),
               );
             }),
@@ -129,6 +142,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
     });
     try {
       final cells = await _catalog.fetchCellsDetailed(tierId);
+      cells.sort((a, b) => _intCode(a.label).compareTo(_intCode(b.label)));
       if (mounted) setState(() => _cells = cells);
     } catch (e) {
       if (mounted) setState(() => _error = 'Не удалось загрузить: $e');
@@ -154,10 +168,10 @@ class _TopologyScreenState extends State<TopologyScreen> {
     }
   }
 
-  Future<void> _create(String kind, List<NamedCatalog> parents) async {
+  Future<void> _create(String kind, List<NamedCatalog> parents, {String? addressPrefix}) async {
     final created = await showDialog<Object>(
       context: context,
-      builder: (_) => CatalogCreateDialog(kind: kind, parents: parents),
+      builder: (_) => CatalogCreateDialog(kind: kind, parents: parents, addressPrefix: addressPrefix),
     );
     if (!mounted || created == null) return;
     await _loadTree();
@@ -685,7 +699,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                       setState(() { _selKind = 'room'; _selId = room.id; });
                       _loadZonesData();
                     },
-                    onAdd: () => _create('rack', [room]),
+                    onAdd: () => _create('rack', [room], addressPrefix: room.label),
                     children: [
                       ...(_racks[room.id] ?? const []).map(
                         (rack) => _node(
@@ -697,7 +711,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                             setState(() { _selKind = 'rack'; _selId = rack.id; _schemeRack = rack; _schemeSection = null; _tierId = null; });
                             _loadSchemeRack(rack.id);
                           },
-                          onAdd: () => _create('section', [rack]),
+                          onAdd: () => _create('section', [rack], addressPrefix: childAddress(room.label, rack.label)),
                           children: [
                             ...(_sections[rack.id] ?? const []).map(
                               (section) => _node(
@@ -709,7 +723,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                                   setState(() { _selKind = 'section'; _selId = section.id; _schemeSection = section; _schemeRack = null; _tierId = null; });
                                   _loadSchemeSection(section.id);
                                 },
-                                onAdd: () => _create('tier', [section]),
+                                onAdd: () => _create('tier', [section], addressPrefix: childAddress(childAddress(room.label, rack.label), section.label)),
                                 children: [
                                   ...(_tiers[section.id] ?? const []).map(
                                     (tier) => ListTile(
@@ -717,7 +731,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                                       contentPadding: const EdgeInsets.only(left: 56, right: 4),
                                       selected: _selKind == 'tier' && _selId == tier.id,
                                       title: Text(['Ярус', tier.label].join(' · ')),
-                                      trailing: IconButton(tooltip: 'Создать ячейку', visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline), onPressed: () => _create('cell', [tier])),
+                                      trailing: IconButton(tooltip: 'Создать ячейку', visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline), onPressed: () => _create('cell', [tier], addressPrefix: childAddress(childAddress(childAddress(room.label, rack.label), section.label), tier.label))),
                                       onTap: () {
                                         setState(() { _tierId = tier.id; _selKind = 'tier'; _selId = tier.id; });
                                         _loadCells(tier.id);
