@@ -194,3 +194,9 @@
 - Следующая пачка: floor-stack-gravity (backend: при удалении тары из стопки тара выше опускается на уровень ниже; тесты).
 - ОТКРЫТА fix/3.x-mobile-create-ux: девайс-чек отложен до планшета; добавить авто-выбор свободного яруса A–D (паритет с веб заходом 5) и подсказки по иерархии.
 - Очередь далее: mobile-tree-description, zones-create-mobile, topology-ocr-floor, topology-locate-levels, topology-data-audit.
+
+
+## 2026-12-03 — floor-stack-gravity закрыт
+- Следующая пачка: place-card-web (карточка места + «Убрать с места» + перенос напольной тары), затем address-legend-web.
+- ОТКРЫТА fix/3.x-mobile-create-ux: девайс-чек отложен до планшета; авто-выбор свободного яруса + подсказки по иерархии (паритет с веб).
+- Очередь далее: mobile-tree-description, zones-create-mobile, topology-ocr-floor, topology-locate-levels, topology-data-audit.
