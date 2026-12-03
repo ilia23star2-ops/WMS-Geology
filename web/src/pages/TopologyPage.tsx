@@ -8,6 +8,7 @@ import { parseWmsg } from "../utils/wmsgParse";
 import { resolveCellChain, resolveSectionChain } from "../api";
 import TopologyScheme from "../components/topology/TopologyScheme";
 import { buildSchemeRows } from "../utils/schemeRows";
+import { sortCatalog, sortTiers } from "../utils/topologyOrder";
 import { useCellsForTiers, useAllTiers } from "../api";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -215,7 +216,7 @@ export default function TopologyPage() {
                 : [
                       {
                           label: "",
-                          rows: buildSchemeRows(tiers.data ?? [], multiCells.data ?? []),
+                          rows: buildSchemeRows(sortTiers(tiers.data ?? []), multiCells.data ?? []),
                       },
                   ],
         [selectedSection, tiers.data, multiCells.data],
@@ -224,7 +225,7 @@ export default function TopologyPage() {
     const rackTierIds = useMemo(
         () => {
             if (selectedRack === null || selectedSection !== null) return [];
-            const secs = sections.data ?? [];
+            const secs = sortCatalog(sections.data ?? []);
             return (allTiers.data ?? [])
                 .filter((t) => secs.some((s) => s.id === t.section))
                 .map((t) => t.id);
@@ -235,8 +236,8 @@ export default function TopologyPage() {
     const rackGroups = useMemo(
         () => {
             if (selectedRack === null || selectedSection !== null) return [];
-            const secs = sections.data ?? [];
-            const tset = (allTiers.data ?? []).filter((t) => secs.some((s) => s.id === t.section));
+            const secs = sortCatalog(sections.data ?? []);
+            const tset = sortTiers((allTiers.data ?? []).filter((t) => secs.some((s) => s.id === t.section)));
             return secs.map((sec) => ({
                 label: "Секция " + sec.code,
                 rows: buildSchemeRows(
@@ -408,7 +409,7 @@ export default function TopologyPage() {
                         <List dense disablePadding>
                             {(rooms.data ?? []).map((room: Room) => {
                                 const roomSelected = selectedRoom === room.id;
-                                const roomRacks = roomSelected ? racks.data ?? [] : [];
+                                const roomRacks = roomSelected ? sortCatalog(racks.data ?? []) : [];
                                 const roomZones = roomSelected ? (zones.data ?? []).filter((z) => z.room === room.id) : [];
                                 return (
                                     <Box key={room.id}>
@@ -432,7 +433,7 @@ export default function TopologyPage() {
 
                                         {roomSelected && roomRacks.map((rack: Rack) => {
                                             const rackSelected = selectedRack === rack.id;
-                                            const rackSections = rackSelected ? sections.data ?? [] : [];
+                                            const rackSections = rackSelected ? sortCatalog(sections.data ?? []) : [];
                                             return (
                                                 <Box key={rack.id}>
                                                     <TreeNode
@@ -454,7 +455,7 @@ export default function TopologyPage() {
 
                                                     {rackSelected && rackSections.map((section: Section) => {
                                                         const sectionSelected = selectedSection === section.id;
-                                                        const sectionTiers = sectionSelected ? tiers.data ?? [] : [];
+                                                        const sectionTiers = sectionSelected ? sortTiers(tiers.data ?? []) : [];
                                                         return (
                                                             <Box key={section.id}>
                                                                 <TreeNode
@@ -504,7 +505,7 @@ export default function TopologyPage() {
 
                                         {roomSelected && roomZones.map((zone) => {
                                             const zoneSelected = selectedZone === zone.id;
-                                            const zoneRowList = zoneSelected ? (zoneRows.data ?? []).filter((r) => r.zone === zone.id) : [];
+                                            const zoneRowList = zoneSelected ? sortCatalog((zoneRows.data ?? []).filter((r) => r.zone === zone.id)) : [];
                                             return (
                                                 <Box key={zone.id}>
                                                     <TreeNode
@@ -592,7 +593,7 @@ export default function TopologyPage() {
                                     <Alert severity="info">В этом ярусе пока нет ячеек. Создайте кнопкой «+».</Alert>
                                 ) : (
                                     <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 1.5, alignItems: "stretch" }}>
-                                        {(cells.data ?? []).map((cell: Cell) => (
+                                        {sortCatalog(cells.data ?? []).map((cell: Cell) => (
                                             <CellCard
                                                 key={cell.id}
                                                 cell={cell}

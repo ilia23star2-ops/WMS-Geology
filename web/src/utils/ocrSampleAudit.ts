@@ -374,7 +374,7 @@ function similarity(
     const base = normalizeToken(dominantBase, prefixes);
     const letters = (s: string) => (s.match(/^[A-ZА-ЯЁ]+/) ?? [""])[0];
     const digits = (s: string) => (s.match(/[0-9]+$/) ?? [""])[0];
-    let score = letters(candidate) === letters(base) ? 100 : 0;
+    const score = letters(candidate) === letters(base) ? 100 : 0;
     const a = digits(candidate);
     const b = digits(base);
     let i = 0;
