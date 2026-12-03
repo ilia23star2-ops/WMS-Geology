@@ -177,3 +177,9 @@
 ## 2026-12-03 — диагностика схемы
 - Дырки ярусов в веб-схеме = обрезка пагинации в fetchList (данные целые: 61 ярус, у всех секций A–D). Тормоза = запрос на каждый ярус. Пачка topology-scheme-perf после закрытия web-create-ux.
 - web-create-ux: заходы 1–4в запушены, диалоги проверены в браузере; ждёт «норм» для закрытия.
+
+
+## 2026-12-03 — web-create-ux закрыт
+- Следующая пачка: topology-scheme-perf (обход пагинации ярусов, один запрос ячеек, сортировка ярусов по коду A–D в дереве и schemeRows).
+- ОТКРЫТА fix/3.x-mobile-create-ux: девайс-чек отложен до планшета; добавить авто-выбор свободного яруса (паритет с веб заходом 5).
+- Очередь далее: floor-stack-gravity, mobile-tree-description, zones-create-mobile, topology-ocr-floor, topology-locate-levels, topology-data-audit.
