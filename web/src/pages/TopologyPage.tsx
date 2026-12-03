@@ -503,6 +503,12 @@ export default function TopologyPage() {
                                             );
                                         })}
 
+                                        {roomSelected && (
+                                            <ListItemButton onClick={() => setZoneDialog({ kind: "zone", parentId: room.id, initial: null })} sx={{ pl: 4 }}>
+                                                <AddIcon fontSize="small" />
+                                                <ListItemText primary="Добавить зону" slotProps={{ primary: { variant: "body2" } }} />
+                                            </ListItemButton>
+                                        )}
                                         {roomSelected && roomZones.map((zone) => {
                                             const zoneSelected = selectedZone === zone.id;
                                             const zoneRowList = zoneSelected ? sortCatalog((zoneRows.data ?? []).filter((r) => r.zone === zone.id)) : [];
