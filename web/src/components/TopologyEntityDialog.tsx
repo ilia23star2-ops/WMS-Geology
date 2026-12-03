@@ -355,41 +355,12 @@ export default function TopologyEntityDialog({
                         />
                     )}
 
-                    {(kind === "section" || kind === "cell") && (
-                        <TextField
-                            label="QR-код (опционально)"
-                            size="small"
-                            fullWidth
-                            value={form.qrCode}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    qrCode: e.target.value,
-                                }))
-                            }
-                            helperText="Например, WMSG:SECTION:12."
-                        />
-                    )}
 
                     {kind === "cell" && (
                         <>
-                            <TextField
-                                label="Полный адрес"
-                                size="small"
-                                fullWidth
-                                value={form.fullAddress}
-                                onChange={(e) =>
-                                    setForm((prev) => ({
-                                        ...prev,
-                                        fullAddress: e.target.value,
-                                    }))
-                                }
-                                helperText={
-                                    isEdit
-                                        ? undefined
-                                        : "Автогенерация из пути. Можно поправить."
-                                }
-                            />
+                            <Typography variant="caption" color="text.secondary">
+                                {`Полный адрес (авто): ${form.fullAddress || "заполните номер ячейки"}`}
+                            </Typography>
 
                             <FormControl fullWidth size="small">
                                 <InputLabel id="cell-type-label">

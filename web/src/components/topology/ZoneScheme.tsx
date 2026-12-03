@@ -47,7 +47,7 @@ export default function ZoneScheme({
                             {row.places.map((p) => (
                                 <Box
                                     key={p.id}
-                                    title={`Место ${p.code}: ${p.count} тар`}
+                                    title={`Стопка ${p.code}: ${p.count} тар`}
                                     sx={{
                                         width: 26,
                                         height: 26,
