@@ -657,6 +657,7 @@ export default function TopologyPage() {
                 open={placeCard !== null}
                 zoneId={placeCard?.zoneId ?? null}
                 placeId={placeCard?.placeId ?? null}
+                roomName={(rooms.data ?? []).find((r) => r.id === selectedRoom)?.name ?? ""}
                 onClose={() => setPlaceCard(null)}
             />
 

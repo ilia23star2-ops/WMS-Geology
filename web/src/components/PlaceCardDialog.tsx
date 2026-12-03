@@ -39,11 +39,13 @@ export default function PlaceCardDialog({
     open,
     zoneId,
     placeId,
+    roomName,
     onClose,
 }: {
     open: boolean;
     zoneId: number | null;
     placeId: number | null;
+    roomName: string;
     onClose: () => void;
 }) {
     const qc = useQueryClient();
@@ -83,7 +85,7 @@ export default function PlaceCardDialog({
                         <Inventory2Icon color="action" />
                         <Box sx={{ flexGrow: 1 }}>
                             <Typography variant="h6" component="div">
-                                {`Стопка ${place?.code ?? "…"} · ряд ${row?.code ?? "…"} · зона ${scheme.data?.code ?? "…"}`}
+                                {`${roomName} / ${scheme.data?.code ?? "…"} / ${row?.code ?? "…"} / ${place?.code ?? "…"}`}
                             </Typography>
                             <Typography variant="caption" color="text.secondary">
                                 Комната / Зона / Ряд / Стопка
