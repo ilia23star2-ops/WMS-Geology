@@ -664,6 +664,7 @@ export default function TopologyPage() {
                 parentId={dialogParentId}
                 initial={dialogInitial}
                 addressPrefix={dialogAddressPrefix}
+                usedTierCodes={dialogKind === "tier" ? (tiers.data ?? []).map((t) => t.code) : []}
                 onClose={() => setDialogOpen(false)}
                 onSuccess={(msg) => setMessage(msg)}
             />

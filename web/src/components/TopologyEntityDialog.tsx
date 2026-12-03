@@ -66,6 +66,8 @@ interface TopologyEntityDialogProps {
     initial: TopologyInitial | null;
     /** Префикс для автогенерации `full_address` новой ячейки. */
     addressPrefix?: string;
+    /** Занятые обозначения ярусов секции (для авто-выбора свободного). */
+    usedTierCodes?: string[];
     onClose: () => void;
     onSuccess: (message: string) => void;
 }
@@ -80,6 +82,8 @@ interface FormState {
     cellType: CellType;
     isActive: boolean;
 }
+
+const TIER_CODES = ["A", "B", "C", "D"];
 
 const EMPTY: FormState = {
     name: "",
@@ -128,6 +132,7 @@ export default function TopologyEntityDialog({
     parentId,
     initial,
     addressPrefix,
+    usedTierCodes = [],
     onClose,
     onSuccess,
 }: TopologyEntityDialogProps) {
@@ -157,10 +162,17 @@ export default function TopologyEntityDialog({
 
     useEffect(() => {
         if (open) {
-            setForm(formFrom(initial));
+            const base = formFrom(initial);
+            if (kind === "tier" && initial === null) {
+                const free = TIER_CODES.filter((c) => !usedTierCodes.includes(c));
+                const next = free[0] ?? "";
+                base.code = next;
+                base.levelNumber = next ? String(TIER_CODES.indexOf(next) + 1) : "";
+            }
+            setForm(base);
             setError(null);
         }
-    }, [open, initial]);
+    }, [open, initial, kind, usedTierCodes]);
 
     // Автогенерация full_address для новой ячейки, когда меняется
     // код. Редактирование — не трогаем (пользователь сам решает).
@@ -312,13 +324,14 @@ export default function TopologyEntityDialog({
                                     setForm((prev) => ({
                                         ...prev,
                                         code: e.target.value,
+                                        levelNumber: String(TIER_CODES.indexOf(e.target.value) + 1),
                                     }))
                                 }
                             >
-                                <MenuItem value="A">A (нижний)</MenuItem>
-                                <MenuItem value="B">B</MenuItem>
-                                <MenuItem value="C">C</MenuItem>
-                                <MenuItem value="D">D (верхний)</MenuItem>
+                                <MenuItem value="A" disabled={usedTierCodes.includes("A")}>A (нижний)</MenuItem>
+                                <MenuItem value="B" disabled={usedTierCodes.includes("B")}>B</MenuItem>
+                                <MenuItem value="C" disabled={usedTierCodes.includes("C")}>C</MenuItem>
+                                <MenuItem value="D" disabled={usedTierCodes.includes("D")}>D (верхний)</MenuItem>
                             </Select>
                         </FormControl>
                     ) : (
