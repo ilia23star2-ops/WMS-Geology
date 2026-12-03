@@ -25,6 +25,7 @@ import {
     Select,
     Stack,
     TextField,
+    Typography,
 } from "@mui/material";
 
 import {
@@ -65,6 +66,8 @@ interface TopologyEntityDialogProps {
     initial: TopologyInitial | null;
     /** Префикс для автогенерации `full_address` новой ячейки. */
     addressPrefix?: string;
+    /** Занятые обозначения ярусов секции (для авто-выбора свободного). */
+    usedTierCodes?: string[];
     onClose: () => void;
     onSuccess: (message: string) => void;
 }
@@ -79,6 +82,8 @@ interface FormState {
     cellType: CellType;
     isActive: boolean;
 }
+
+const TIER_CODES = ["A", "B", "C", "D"];
 
 const EMPTY: FormState = {
     name: "",
@@ -127,6 +132,7 @@ export default function TopologyEntityDialog({
     parentId,
     initial,
     addressPrefix,
+    usedTierCodes = [],
     onClose,
     onSuccess,
 }: TopologyEntityDialogProps) {
@@ -156,10 +162,17 @@ export default function TopologyEntityDialog({
 
     useEffect(() => {
         if (open) {
-            setForm(formFrom(initial));
+            const base = formFrom(initial);
+            if (kind === "tier" && initial === null) {
+                const free = TIER_CODES.filter((c) => !usedTierCodes.includes(c));
+                const next = free[0] ?? "";
+                base.code = next;
+                base.levelNumber = next ? String(TIER_CODES.indexOf(next) + 1) : "";
+            }
+            setForm(base);
             setError(null);
         }
-    }, [open, initial]);
+    }, [open, initial, kind, usedTierCodes]);
 
     // Автогенерация full_address для новой ячейки, когда меняется
     // код. Редактирование — не трогаем (пользователь сам решает).
@@ -302,27 +315,28 @@ export default function TopologyEntityDialog({
                         />
                     ) : kind === "tier" ? (
                         <FormControl fullWidth size="small">
-                            <InputLabel id="tier-code-label">Код</InputLabel>
+                            <InputLabel id="tier-code-label">Обозначение яруса</InputLabel>
                             <Select
                                 labelId="tier-code-label"
-                                label="Код"
+                                label="Обозначение яруса"
                                 value={form.code}
                                 onChange={(e) =>
                                     setForm((prev) => ({
                                         ...prev,
                                         code: e.target.value,
+                                        levelNumber: String(TIER_CODES.indexOf(e.target.value) + 1),
                                     }))
                                 }
                             >
-                                <MenuItem value="A">A (нижний)</MenuItem>
-                                <MenuItem value="B">B</MenuItem>
-                                <MenuItem value="C">C</MenuItem>
-                                <MenuItem value="D">D (верхний)</MenuItem>
+                                <MenuItem value="A" disabled={usedTierCodes.includes("A")}>A (нижний)</MenuItem>
+                                <MenuItem value="B" disabled={usedTierCodes.includes("B")}>B</MenuItem>
+                                <MenuItem value="C" disabled={usedTierCodes.includes("C")}>C</MenuItem>
+                                <MenuItem value="D" disabled={usedTierCodes.includes("D")}>D (верхний)</MenuItem>
                             </Select>
                         </FormControl>
                     ) : (
                         <TextField
-                            label={kind === "cell" ? "Номер ячейки" : "Код"}
+                            label={kind === "cell" ? "Номер ячейки" : kind === "rack" ? "Номер стеллажа" : kind === "section" ? "Номер секции" : "Код"}
                             size="small"
                             fullWidth
                             value={form.code}
@@ -333,7 +347,7 @@ export default function TopologyEntityDialog({
                                 }))
                             }
                             helperText={
-                                kind === "cell" ? "1, 2 или 3." : undefined
+                                kind === "cell" ? "1, 2 или 3." : kind === "rack" ? "Попадёт в дерево и в адрес ячеек: Комната / Стеллаж <номер> / …" : kind === "section" ? "Попадёт в дерево и в адрес ячеек: … / Секция <номер> / …" : undefined
                             }
                         />
                     )}
@@ -355,41 +369,12 @@ export default function TopologyEntityDialog({
                         />
                     )}
 
-                    {(kind === "section" || kind === "cell") && (
-                        <TextField
-                            label="QR-код (опционально)"
-                            size="small"
-                            fullWidth
-                            value={form.qrCode}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    qrCode: e.target.value,
-                                }))
-                            }
-                            helperText="Например, WMSG:SECTION:12."
-                        />
-                    )}
 
                     {kind === "cell" && (
                         <>
-                            <TextField
-                                label="Полный адрес"
-                                size="small"
-                                fullWidth
-                                value={form.fullAddress}
-                                onChange={(e) =>
-                                    setForm((prev) => ({
-                                        ...prev,
-                                        fullAddress: e.target.value,
-                                    }))
-                                }
-                                helperText={
-                                    isEdit
-                                        ? undefined
-                                        : "Автогенерация из пути. Можно поправить."
-                                }
-                            />
+                            <Typography variant="caption" color="text.secondary">
+                                {`Полный адрес (авто): ${form.fullAddress || "заполните номер ячейки"}`}
+                            </Typography>
 
                             <FormControl fullWidth size="small">
                                 <InputLabel id="cell-type-label">
