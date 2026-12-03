@@ -183,3 +183,8 @@
 - Следующая пачка: topology-scheme-perf (обход пагинации ярусов, один запрос ячеек, сортировка ярусов по коду A–D в дереве и schemeRows).
 - ОТКРЫТА fix/3.x-mobile-create-ux: девайс-чек отложен до планшета; добавить авто-выбор свободного яруса (паритет с веб заходом 5).
 - Очередь далее: floor-stack-gravity, mobile-tree-description, zones-create-mobile, topology-ocr-floor, topology-locate-levels, topology-data-audit.
+
+
+## 2026-12-03 — порядок ярусов закрыт
+- Следующая пачка: topology-cells-batch (fetchAllPages для useAllTiers — дырки ярусов у последних секций; один запрос всех ячеек + клиентская фильтрация вместо ~52 запросов — тормоза схемы стеллажа).
+- ОТКРЫТА fix/3.x-mobile-create-ux: девайс-чек отложен до планшета; добавить авто-выбор свободного яруса (паритет с веб).
