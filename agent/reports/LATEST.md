@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 46875192261
-- ветка: feature/3.x-migration
+- run: 47031573734
+- ветка: fix/3.x-mobile-create-ux
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Mobile (Flutter) | success | — |
+| Mobile (Flutter) | failure | Analyze |
 | Backend (Django) | success | — |
 | Web (React) | success | — |
 | Report (agent) | in_progress | — |
