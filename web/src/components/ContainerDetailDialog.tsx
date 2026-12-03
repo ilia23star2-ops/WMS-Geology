@@ -204,11 +204,9 @@ export default function ContainerDetailDialog({
                                 <span><b>Статус:</b> {CONTAINER_STATUS_LABELS[container.status] ?? container.status}</span>
                             </Stack>
                             {container.status === "ACTIVE" && (container.cell_full_address || container.floor_address) && (
-                                <Typography variant="body2" sx={{ mt: 0.5 }}>
+                                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
                                     <b>Хранится в:</b>{" "}
-                                    <span style={{ fontFamily: "monospace" }}>{
-                                        container.cell_full_address ?? container.floor_address
-                                    }</span>
+                                    {(container.cell_full_address ?? container.floor_address ?? "").split("/").map((part) => part.trim()).join(" / ")}
                                 </Typography>
                             )}
                             {(container.comment || container.comment_template_text) && (
