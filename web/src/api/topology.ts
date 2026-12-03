@@ -11,6 +11,7 @@ import {
 
 import { apiClient } from "./client";
 import type { PaginatedResponse } from "./types";
+import { cellsForTierIds } from "../utils/topologyCells";
 
 // ============================================================
 // Типы
@@ -157,6 +158,27 @@ async function fetchList<T>(
         params,
     });
     return data.results;
+}
+
+/// Все страницы списка (обход пагинации): иначе последние секции/ярусы теряются.
+async function fetchAllPages<T>(
+    url: string,
+    params?: Record<string, string | number>,
+): Promise<T[]> {
+    const out: T[] = [];
+    let nextUrl: string | null = url;
+    let nextParams: Record<string, string | number> | undefined = params;
+    let guard = 0;
+    while (nextUrl !== null && guard < 100) {
+        const { data } = await apiClient.get<PaginatedResponse<T>>(nextUrl, {
+            params: nextParams,
+        });
+        out.push(...data.results);
+        nextUrl = data.next;
+        nextParams = undefined;
+        guard++;
+    }
+    return out;
 }
 
 export function useRooms() {
@@ -527,15 +549,10 @@ export async function downloadCellsBatchQrPdf(items: QrBatchItem[]): Promise<voi
 
 /// Ячейки нескольких ярусов одним запросом-веером (для схемы стеллажа/секции).
 export function useCellsForTiers(tierIds: number[]) {
-    const key = tierIds.join(",");
     return useQuery({
-        queryKey: ["topology", "cells-multi", key],
-        queryFn: async () => {
-            const lists = await Promise.all(
-                tierIds.map((id) => fetchList<Cell>("/storage/cells/", { tier_id: id })),
-            );
-            return lists.flat();
-        },
+        queryKey: ["topology", "cells-all"],
+        queryFn: () => fetchAllPages<Cell>("/storage/cells/"),
+        select: (all) => cellsForTierIds(all, tierIds),
         enabled: tierIds.length > 0,
         placeholderData: keepPreviousData,
         staleTime: 60_000,
@@ -545,7 +562,7 @@ export function useCellsForTiers(tierIds: number[]) {
 export function useAllTiers() {
     return useQuery({
         queryKey: ["topology", "tiers-all"],
-        queryFn: () => fetchList<Tier>("/storage/tiers/"),
+        queryFn: () => fetchAllPages<Tier>("/storage/tiers/"),
         staleTime: 60_000,
     });
 }
@@ -559,10 +576,10 @@ async function fetchById<T>(url: string): Promise<T> {
 /// Детальные роуты ярусов/секций не документированы — резолвим списками.
 export async function resolveCellChain(cellId: number) {
     const cell = await fetchById<Cell>("/storage/cells/" + cellId + "/");
-    const tiers = await fetchList<Tier>("/storage/tiers/");
+    const tiers = await fetchAllPages<Tier>("/storage/tiers/");
     const tier = tiers.find((t) => t.id === cell.tier);
     if (!tier) throw new Error("Ярус не найден");
-    const sections = await fetchList<Section>("/storage/sections/");
+    const sections = await fetchAllPages<Section>("/storage/sections/");
     const section = sections.find((s) => s.id === tier.section);
     if (!section) throw new Error("Секция не найдена");
     return { cell, tier, section };
