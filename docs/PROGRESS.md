@@ -530,3 +530,7 @@
 
 ## 2026-12-03 — web-topology-order (1 заход)
 - topologyOrder.ts + 3 теста; применение в TopologyPage (дерево, rackGroups, schemeGroups, сетка ячеек, ряды зоны); prefer-const в ocrSampleAudit; web 32 теста, lint 0 ошибок.
+
+
+## 2026-12-03 — web-zone-create (2 захода)
+- Строка «Добавить зону» для выбранной комнаты; кнопка «Создать ряд» в пустой зоне и над схемой; web 32 теста, lint 0 ошибок; проверка в браузере — норм.
