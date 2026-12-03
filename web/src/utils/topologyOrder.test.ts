@@ -10,13 +10,20 @@ describe("topologyOrder", () => {
         const codes = ["D", "B", "A", "C"].map((code) => ({ code }));
         expect(sortCatalog(codes).map((x) => x.code)).toEqual(["A", "B", "C", "D"]);
     });
-    it("ярусы по уровню снизу вверх", () => {
+    it("ярусы по коду A–D, null-уровни не ломают порядок", () => {
         const t = [
-            { code: "D", level_number: 4 },
-            { code: "A", level_number: 1 },
+            { code: "B", level_number: null },
             { code: "C", level_number: 3 },
-            { code: "B", level_number: 2 },
+            { code: "A", level_number: null },
+            { code: "D", level_number: 4 },
         ];
         expect(sortTiers(t).map((x) => x.code)).toEqual(["A", "B", "C", "D"]);
+    });
+    it("код важнее противоречивого уровня", () => {
+        const t = [
+            { code: "B", level_number: 1 },
+            { code: "A", level_number: 4 },
+        ];
+        expect(sortTiers(t).map((x) => x.code)).toEqual(["A", "B"]);
     });
 });

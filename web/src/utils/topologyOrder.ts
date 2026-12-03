@@ -13,9 +13,9 @@ export function sortCatalog<T extends { code: string }>(list: T[]): T[] {
     });
 }
 
-/** Ярусы: снизу вверх по уровню, при равенстве — по коду. */
+/** Ярусы: снизу вверх по коду A–D (код = позиция); уровень — только тай-брейк. */
 export function sortTiers<T extends { code: string; level_number?: number | null }>(list: T[]): T[] {
     return [...list].sort(
-        (a, b) => (a.level_number ?? 0) - (b.level_number ?? 0) || a.code.localeCompare(b.code, "ru"),
+        (a, b) => a.code.localeCompare(b.code, "ru") || (a.level_number ?? 0) - (b.level_number ?? 0),
     );
 }
