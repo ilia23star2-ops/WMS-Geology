@@ -542,3 +542,7 @@
 
 ## 2026-12-03 — topology-tier-order (1 заход)
 - sortTiers и schemeRows сортируют по коду яруса (A–D снизу вверх / D–A сверху вниз), level_number — тай-брейк; null-уровни мобильных ярусов больше не ломают порядок; web 33 теста; браузер — норм.
+
+
+## 2026-12-03 — topology-cells-batch (1 заход)
+- fetchAllPages для useAllTiers и резолвов скана; useCellsForTiers — один запрос всех ячеек + cellsForTierIds; 3 теста утилиты; web 34 теста; браузер: все 13 секций с ярусами, схема быстрая — норм.
