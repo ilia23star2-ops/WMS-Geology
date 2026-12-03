@@ -92,14 +92,29 @@ function ZoneSchemeView({ zoneId, selectedRowId, onPlaceAt, onOpenContainer, onA
     if (scheme.isLoading) {
         return <Typography color="text.secondary">Загрузка схемы зоны…</Typography>;
     }
+    const createRowBtn = (
+        <Box>
+            <Button variant="outlined" startIcon={<AddIcon />} onClick={onCreateRow}>Создать ряд</Button>
+        </Box>
+    );
     if (!scheme.data || scheme.data.rows.length === 0) {
-        return <Alert severity="info">В зоне пока нет рядов и мест.</Alert>;
+        return (
+            <Stack spacing={1}>
+                <Alert severity="info">В зоне пока нет рядов и мест.</Alert>
+                {createRowBtn}
+            </Stack>
+        );
     }
     const activeRow = selectedRowId === null ? null : scheme.data.rows.find((r) => r.id === selectedRowId) ?? null;
     if (activeRow) {
         return <RowStackGrid row={activeRow} onPlaceAt={onPlaceAt} onOpenContainer={onOpenContainer} onAddPlace={onAddPlace} />;
     }
-    return <ZoneScheme scheme={scheme.data} onCreateRow={onCreateRow} onCreatePlace={onCreatePlace} />;
+    return (
+        <Stack spacing={1}>
+            {createRowBtn}
+            <ZoneScheme scheme={scheme.data} onCreateRow={onCreateRow} onCreatePlace={onCreatePlace} />
+        </Stack>
+    );
 }
 
 export default function TopologyPage() {
@@ -503,6 +518,12 @@ export default function TopologyPage() {
                                             );
                                         })}
 
+                                        {roomSelected && (
+                                            <ListItemButton onClick={() => setZoneDialog({ kind: "zone", parentId: room.id, initial: null })} sx={{ pl: 4 }}>
+                                                <AddIcon fontSize="small" />
+                                                <ListItemText primary="Добавить зону" slotProps={{ primary: { variant: "body2" } }} />
+                                            </ListItemButton>
+                                        )}
                                         {roomSelected && roomZones.map((zone) => {
                                             const zoneSelected = selectedZone === zone.id;
                                             const zoneRowList = zoneSelected ? sortCatalog((zoneRows.data ?? []).filter((r) => r.zone === zone.id)) : [];
