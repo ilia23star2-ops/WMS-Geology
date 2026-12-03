@@ -54,6 +54,7 @@ from .serializers import (
 )
 from .services import bulk_create_containers, fill_container_with_samples
 from .services.bulk_place import bulk_place_containers
+from .services.floor_gravity import collapse_floor_stack
 from .services.qr_topology import render_topology_qr_pdf
 from .services.snapshot import container_snapshot as _container_snapshot
 
@@ -487,6 +488,9 @@ class ContainerViewSet(viewsets.ModelViewSet):
             )
 
     def perform_update(self, serializer):
+        old_inst = serializer.instance
+        old_place = old_inst.floor_place_id if old_inst is not None else None
+        old_level = old_inst.floor_level if old_inst is not None else None
         old_value = (
             _container_snapshot(serializer.instance)
             if serializer.instance is not None
@@ -503,6 +507,9 @@ class ContainerViewSet(viewsets.ModelViewSet):
                 old_value=old_value,
                 new_value=_container_snapshot(container),
             )
+        # Гравитация: тара ушла с места — верхние опускаются.
+        if old_place is not None and container is not None and container.floor_place_id != old_place:
+            collapse_floor_stack(old_place, old_level)
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -510,11 +517,14 @@ class ContainerViewSet(viewsets.ModelViewSet):
         # Снимок ДО удаления (после pk станет None)
         pk = instance.pk
         snapshot = _container_snapshot(instance)
+        place_id = instance.floor_place_id
+        level = instance.floor_level
         try:
             with transaction.atomic():
                 if force:
                     instance.samples.all().delete()
                 self.perform_destroy(instance)
+                collapse_floor_stack(place_id, level)
         except ProtectedError as exc:
             return _handle_protected_error(exc)
         log_audit(
