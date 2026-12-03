@@ -279,6 +279,8 @@ export interface UpdateContainerPayload {
     container_type?: number;
     pallet?: number | null;
     floor_room?: number | null;
+    floor_place?: number | null;
+    floor_level?: number | null;
     position_on_pallet?: number | null;
     status?: ContainerStatus;
     comment?: string;
