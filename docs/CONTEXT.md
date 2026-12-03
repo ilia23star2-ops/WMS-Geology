@@ -161,3 +161,8 @@
 - ОТКРЫТА пачка fix/3.x-mobile-create-ux: заход 1 (единый диалог создания — родитель авто из выбранного узла, понятные подписи вместо «код», счётчики секций/ярусов/ячеек с авто-созданием детей) ВЫДАН, юнит-тесты и device-check НЕ пройдены — завтра начать с выполнения блока захода 1.
 - Очередь после неё: zones-create-mobile, web-zone-create, topology-ocr-floor, topology-locate-levels.
 - Памятка: перед backend поднять БД (§0.1/§0.15 COMMANDS.md); веб для других ПК — §0.15/§3.6; правило гейта mobile по диагностикам файлов — в PROJECT.md.
+
+
+## 2026-12-03 — веб-порядок закрыт
+- web-topology-order смерджен; очередь: mobile-create-ux (ОТКРЫТА, девайс-чек отложен до планшета), zones-create-mobile, web-zone-create, topology-ocr-floor, topology-locate-levels, topology-data-audit.
+- Наблюдение: секции 7–9 стеллажа 2 без ярусов — аудит данных (topology-data-audit), не блокер.

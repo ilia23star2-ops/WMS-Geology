@@ -526,3 +526,7 @@
 ## 2026-12-02 — mobile-lint-zones (7 заходов)
 - lint-чистка zones-файлов (library, package-import, spread, интерполяция); правило гейта по диагностикам — в PROJECT.md.
 - Схемы уровнем выше (сброс яруса при раскрытии секции/стеллажа), «Схема зоны» в дереве, выделение уровня с подсветкой, тап=выделение/шеврон=раскрытие; mobile 422 теста.
+
+
+## 2026-12-03 — web-topology-order (1 заход)
+- topologyOrder.ts + 3 теста; применение в TopologyPage (дерево, rackGroups, schemeGroups, сетка ячеек, ряды зоны); prefer-const в ocrSampleAudit; web 32 теста, lint 0 ошибок.
