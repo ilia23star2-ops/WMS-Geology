@@ -89,3 +89,13 @@ def test_in_transit_does_not_hold_level(place, ctype):
     assert hidden.floor_place_id is None
     assert moved == 3
     assert _levels(place) == [1, 2, 3]
+
+
+def test_status_leave_active_detaches_and_compacts(place, ctype):
+    c1, c2, c3 = _stack(place, ctype, [1, 2, 3])
+    c2.status = Container.STATUS_IN_TRANSIT
+    c2.save()
+    c2.refresh_from_db()
+    assert c2.floor_place_id is None
+    assert c2.floor_level is None
+    assert _levels(place) == [1, 2]

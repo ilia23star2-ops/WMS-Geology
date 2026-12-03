@@ -484,6 +484,31 @@ class Container(models.Model):
     def __str__(self) -> str:
         return self.container_number or f"Черновик #{self.pk}"
 
+    def save(self, *args, **kwargs):
+        """Гравитация (floor-stack-gravity): уход с ACTIVE или смена места
+        снимает тару со стопки и уплотняет оставшихся соседей.
+        Покрывает выборку (IN_TRANSIT), утилизацию, правку и импорт."""
+        old_place = old_level = old_status = None
+        if self.pk:
+            old = Container.objects.filter(pk=self.pk).values_list(
+                "floor_place_id", "floor_level", "status",
+            ).first()
+            if old:
+                old_place, old_level, old_status = old
+        super().save(*args, **kwargs)
+        if old_place is None:
+            return
+        left_active = old_status == self.STATUS_ACTIVE and self.status != self.STATUS_ACTIVE
+        moved_place = self.floor_place_id != old_place
+        if not (left_active or moved_place):
+            return
+        if left_active and self.floor_place_id == old_place:
+            self.floor_place = None
+            self.floor_level = None
+            super().save(update_fields=["floor_place", "floor_level"])
+        from .services.floor_gravity import collapse_floor_stack
+        collapse_floor_stack(old_place, old_level)
+
 class Zone(models.Model):
     "Зона — место в комнате для напольного хранения тары рядами."
 
