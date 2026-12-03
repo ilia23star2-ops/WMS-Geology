@@ -62,3 +62,17 @@ def test_collapse_other_place_untouched(place, ctype):
     collapse_floor_stack(place.id, 1)
     o2.refresh_from_db()
     assert o2.floor_level == 2
+
+
+def test_compact_existing_gap(place, ctype):
+    _stack(place, ctype, [2, 3, 4])
+    moved = collapse_floor_stack(place.id)
+    assert moved == 3
+    assert _levels(place) == [1, 2, 3]
+
+
+def test_management_command_compacts(place, ctype):
+    from django.core.management import call_command
+    _stack(place, ctype, [1, 3])
+    call_command("compact_floor_stacks")
+    assert _levels(place) == [1, 2]
