@@ -126,9 +126,10 @@ export default function ZoneEntityDialog({
             <DialogContent>
                 <Stack spacing={2} sx={{ mt: 1 }}>
                     <TextField
-                        label={state.kind === "floor-place" ? "Номер стопки" : "Код"}
+                        label={state.kind === "floor-place" ? "Номер стопки" : state.kind === "zone" ? "Номер зоны" : "Номер ряда"}
                         value={form.code}
                         onChange={(e) => setForm({ ...form, code: e.target.value })}
+                        helperText={state.kind === "zone" ? "Попадёт в дерево и в адрес мест: Комната / Зона <номер> / Ряд / Стопка" : state.kind === "zone-row" ? "Попадёт в адрес мест: Зона / Ряд <номер> / Стопка" : "Номер места в ряду"}
                         fullWidth
                     />
                     {state.kind === "zone" && (

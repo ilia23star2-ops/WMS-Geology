@@ -302,10 +302,10 @@ export default function TopologyEntityDialog({
                         />
                     ) : kind === "tier" ? (
                         <FormControl fullWidth size="small">
-                            <InputLabel id="tier-code-label">Код</InputLabel>
+                            <InputLabel id="tier-code-label">Обозначение яруса</InputLabel>
                             <Select
                                 labelId="tier-code-label"
-                                label="Код"
+                                label="Обозначение яруса"
                                 value={form.code}
                                 onChange={(e) =>
                                     setForm((prev) => ({
@@ -322,7 +322,7 @@ export default function TopologyEntityDialog({
                         </FormControl>
                     ) : (
                         <TextField
-                            label={kind === "cell" ? "Номер ячейки" : "Код"}
+                            label={kind === "cell" ? "Номер ячейки" : kind === "rack" ? "Номер стеллажа" : kind === "section" ? "Номер секции" : "Код"}
                             size="small"
                             fullWidth
                             value={form.code}
@@ -333,7 +333,7 @@ export default function TopologyEntityDialog({
                                 }))
                             }
                             helperText={
-                                kind === "cell" ? "1, 2 или 3." : undefined
+                                kind === "cell" ? "1, 2 или 3." : kind === "rack" ? "Попадёт в дерево и в адрес ячеек: Комната / Стеллаж <номер> / …" : kind === "section" ? "Попадёт в дерево и в адрес ячеек: … / Секция <номер> / …" : undefined
                             }
                         />
                     )}

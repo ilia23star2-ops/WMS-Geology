@@ -46,7 +46,6 @@ export default function CreateNodeDialog({
     const createPlace = useCreateFloorPlace();
     const [kind, setKind] = useState<"rack" | "zone">("rack");
     const [code, setCode] = useState("");
-    const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [sections, setSections] = useState("1");
     const [tiers, setTiers] = useState("4");
@@ -59,7 +58,6 @@ export default function CreateNodeDialog({
         if (open && room) {
             setKind(room.kind);
             setCode("");
-            setName("");
             setDescription("");
             setSections("1");
             setTiers("4");
@@ -114,7 +112,7 @@ export default function CreateNodeDialog({
                 }
                 onSuccess(`Стеллаж «${c}» создан (+ секции/ярусы/ячейки).`);
             } else {
-                const zone = await createZone.mutateAsync({ room: room.id, code: c, name, description });
+                const zone = await createZone.mutateAsync({ room: room.id, code: c, name: "", description });
                 const r = num(rows);
                 const p = num(places);
                 for (let i = 0; i < r; i++) {
@@ -150,15 +148,12 @@ export default function CreateNodeDialog({
                         <MenuItem value="zone">Зона напольного хранения (ряды, стопки)</MenuItem>
                     </TextField>
                     <TextField
-                        label={kind === "rack" ? "Номер стеллажа" : "Обозначение зоны"}
-                        helperText={kind === "rack" ? "Попадёт в адрес и на схему: Стеллаж <номер>" : "Попадёт в адрес зоны и на схему"}
+                        label={kind === "rack" ? "Номер стеллажа" : "Номер зоны"}
+                        helperText={kind === "rack" ? "Попадёт в дерево и в адрес ячеек: Комната / Стеллаж <номер> / Секция / Ярус / Ячейка" : "Попадёт в дерево и в адрес мест: Комната / Зона <номер> / Ряд / Стопка"}
                         value={code}
                         onChange={(e) => setCode(e.target.value)}
                         fullWidth
                     />
-                    {kind === "zone" && (
-                        <TextField label="Название зоны" value={name} onChange={(e) => setName(e.target.value)} fullWidth />
-                    )}
                     {kind === "rack" ? (
                         <Stack direction="row" spacing={1}>
                             <TextField label="Секций" type="number" value={sections} onChange={(e) => setSections(e.target.value)} fullWidth />
@@ -172,7 +167,7 @@ export default function CreateNodeDialog({
                         </Stack>
                     )}
                     <Typography variant="caption" color="text.secondary">
-                        {kind === "rack" ? "Дети создаются сразу: секции → ярусы → ячейки с адресами из пути." : "Дети создаются сразу: ряды → стопки."}
+                        {kind === "rack" ? "Вместе со стеллажом создадутся: секции → ярусы → ячейки (адреса из пути)." : "Вместе с зоной создадутся: ряды → стопки."}
                     </Typography>
                     <TextField label="Описание" value={description} onChange={(e) => setDescription(e.target.value)} fullWidth multiline minRows={2} />
                 </Stack>
