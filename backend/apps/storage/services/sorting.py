@@ -32,18 +32,21 @@ def suggest_placement(container_ids: List[int]) -> List[Dict[str, Any]]:
 
             has_site, has_rt, has_wo = False, False, False
             
+# заход 6: совпадение учитывается один раз
             if not is_empty:
                 for c in pallet.containers.all():
                     if site_id and c.draft_site_id == site_id:
                         has_site = True
-                        score += 10
                     if rt_id and c.draft_research_type_id == rt_id:
                         has_rt = True
-                        score += 5
                     if wo and c.draft_work_order_coded == wo:
                         has_wo = True
-                        score += 5
-
+            if has_site:
+                score += 10
+            if has_rt:
+                score += 5
+            if has_wo:
+                score += 5
             if is_empty:
                 score += 1
 
@@ -122,11 +125,17 @@ def suggest_floor_placement(container_ids: List[int]) -> List[Dict[str, Any]]:
             has_site = has_rt = has_wo = False
             for c in existing:
                 if site_id and c.draft_site_id == site_id:
-                    has_site = True; score += 10
+                    has_site = True
                 if rt_id and c.draft_research_type_id == rt_id:
-                    has_rt = True; score += 5
+                    has_rt = True
                 if wo and c.draft_work_order_coded == wo:
-                    has_wo = True; score += 5
+                    has_wo = True
+            if has_site:
+                score += 10
+            if has_rt:
+                score += 5
+            if has_wo:
+                score += 5
             if not existing:
                 score += 1
             if score <= 0:

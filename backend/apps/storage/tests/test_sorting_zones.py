@@ -37,6 +37,15 @@ def _container(place, keys, status, level=1):
     )
 
 
+def _container_cell(pallet, keys):
+    ctype = ContainerType.objects.create(name="TC")
+    return Container.objects.create(
+        container_type=ctype, pallet=pallet,
+        status=Container.STATUS_ACTIVE, draft_site=None, draft_research_type=keys[1],
+        draft_work_order_coded="OTHER",
+    )
+
+
 def test_floor_suggestion_match_and_free_level(api, place, keys):
     _container(place, keys, Container.STATUS_ACTIVE, level=2)
     pending = _container(place, keys, Container.STATUS_PENDING_PLACEMENT, level=None)
@@ -60,3 +69,24 @@ def test_floor_empty_place_reason(api, place, keys):
 def test_floor_suggestions_empty_ids(api):
     resp = api.get("/api/v1/storage/containers/suggest-placement/?container_ids=")
     assert resp.status_code in (200, 400)
+
+
+def test_floor_beats_inflated_cell(api, place, keys):
+    """Стопка с полными совпадениями выше ячейки с 5 тарами того же ТИ."""
+    from apps.storage.models import Cell, Pallet, Rack, Section, Tier
+    room = place.row.zone.room
+    rack = Rack.objects.create(room=room, code="R")
+    section = Section.objects.create(rack=rack, code="S")
+    tier = Tier.objects.create(section=section, code="T")
+    cell = Cell.objects.create(tier=tier, code="C")
+    pallet = Pallet.objects.create(cell=cell, status=Pallet.STATUS_ACTIVE)
+    for _ in range(5):
+        _container_cell(pallet, keys)
+    _container(place, keys, Container.STATUS_ACTIVE, level=1)
+    pending = _container(place, keys, Container.STATUS_PENDING_PLACEMENT, level=None)
+    resp = api.get(f"/api/v1/storage/containers/suggest-placement/?container_ids={pending.id}")
+    body = resp.json()
+    floors = body["floor_suggestions"]
+    cells = body["suggestions"]
+    assert floors[0]["score"] == 20
+    assert cells[0]["score"] == 5
