@@ -5,7 +5,7 @@
  */
 import { useState } from "react";
 import {
-    Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle,
+    Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle,
     FormControl, FormControlLabel, FormLabel, InputLabel, MenuItem, Radio,
     RadioGroup, Select, Stack, Typography,
 } from "@mui/material";
@@ -16,6 +16,8 @@ import {
     apiClient, useCells, useRacks, useRooms, useSections, useTiers, type Cell,
 } from "../api";
 import SuggestPlacementDialog from "./SuggestPlacementDialog";
+import { useZones, useZoneRows, useZoneScheme } from "../api/zones";
+import { nextStackLevels } from "../utils/stackLevels";
 
 interface PlaceContainerDialogProps {
     open: boolean;
@@ -39,6 +41,9 @@ export default function PlaceContainerDialog({
     const [tierId, setTierId] = useState<number | "">("");
     const [cellId, setCellId] = useState<number | "">("");
     const [floorRoomId, setFloorRoomId] = useState<number | "">("");
+    const [floorZoneId, setFloorZoneId] = useState<number | "">("");
+    const [floorRowId, setFloorRowId] = useState<number | "">("");
+    const [floorPlaceId, setFloorPlaceId] = useState<number | "">("");
 
     const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -48,11 +53,14 @@ export default function PlaceContainerDialog({
     const sections = useSections(rackId === "" ? null : rackId);
     const tiers = useTiers(sectionId === "" ? null : sectionId);
     const cells = useCells(tierId === "" ? null : tierId);
+    const zones = useZones();
+    const zoneRows = useZoneRows();
+    const floorScheme = useZoneScheme(floorZoneId === "" ? null : floorZoneId);
 
     function reset() {
         setMode("cell");
         setRoomId(""); setRackId(""); setSectionId(""); setTierId(""); setCellId("");
-        setFloorRoomId("");
+        setFloorRoomId(""); setFloorZoneId(""); setFloorRowId(""); setFloorPlaceId("");
         setError(null);
     }
 
@@ -67,8 +75,8 @@ export default function PlaceContainerDialog({
             setError("Выберите ячейку.");
             return;
         }
-        if (mode === "floor" && floorRoomId === "") {
-            setError("Выберите комнату.");
+        if (mode === "floor" && (floorRoomId === "" || floorPlaceId === "")) {
+            setError("Выберите комнату, зону, ряд и стопку.");
             return;
         }
 
@@ -76,17 +84,30 @@ export default function PlaceContainerDialog({
         setError(null);
 
         try {
-            const payload = mode === "cell"
-                ? { container_ids: containerIds, cell_id: cellId }
-                : { container_ids: containerIds, floor_room_id: floorRoomId };
-
-            const { data } = await apiClient.post("/storage/containers/bulk-place/", payload);
+            let message = "Тары успешно размещены.";
+            if (mode === "cell") {
+                const { data } = await apiClient.post("/storage/containers/bulk-place/", {
+                    container_ids: containerIds, cell_id: cellId,
+                });
+                message = data.message || message;
+            } else {
+                const place = (floorScheme.data?.rows ?? []).flatMap((r) => r.places).find((pl) => pl.id === floorPlaceId);
+                const top = (place?.levels ?? []).reduce((m, l) => Math.max(m, l.level), 0);
+                const levels = nextStackLevels(top, containerIds.length);
+                for (let i = 0; i < containerIds.length; i++) {
+                    await apiClient.patch("/storage/containers/" + containerIds[i] + "/", {
+                        pallet: null, floor_room: floorRoomId, floor_place: floorPlaceId,
+                        floor_level: levels[i], status: "ACTIVE",
+                    });
+                }
+                message = "Тары размещены в стопку " + (place?.code ?? "") + " (ярусы " + levels.join(", ") + ").";
+            }
 
             queryClient.invalidateQueries({ queryKey: ["containers"] });
             queryClient.invalidateQueries({ queryKey: ["topology"] });
             queryClient.invalidateQueries({ queryKey: ["samples"] });
 
-            onSuccess(data.message || "Тары успешно размещены.");
+            onSuccess(message);
             reset();
             onClose();
         } catch (err) {
@@ -216,20 +237,32 @@ export default function PlaceContainerDialog({
                             </FormControl>
                         </Stack>
                     ) : (
-                        <Box>
+                        <Stack spacing={2}>
                             <FormControl fullWidth size="small">
-                                <InputLabel>Комната (на пол)</InputLabel>
-                                <Select
-                                    label="Комната (на пол)"
-                                    value={floorRoomId}
-                                    onChange={(e) => setFloorRoomId(e.target.value as number)}
-                                >
-                                    {(rooms.data ?? []).map((r) => (
-                                        <MenuItem key={r.id} value={r.id}>{r.name}</MenuItem>
-                                    ))}
+                                <InputLabel>Комната</InputLabel>
+                                <Select label="Комната" value={floorRoomId} onChange={(e) => { setFloorRoomId(e.target.value as number); setFloorZoneId(""); setFloorRowId(""); setFloorPlaceId(""); }}>
+                                    {(rooms.data ?? []).map((r) => (<MenuItem key={r.id} value={r.id}>{r.name}</MenuItem>))}
                                 </Select>
                             </FormControl>
-                        </Box>
+                            <FormControl fullWidth size="small" disabled={floorRoomId === ""}>
+                                <InputLabel>Зона</InputLabel>
+                                <Select label="Зона" value={floorZoneId} onChange={(e) => { setFloorZoneId(e.target.value as number); setFloorRowId(""); setFloorPlaceId(""); }}>
+                                    {(zones.data ?? []).filter((z) => z.room === floorRoomId).map((z) => (<MenuItem key={z.id} value={z.id}>{z.code}</MenuItem>))}
+                                </Select>
+                            </FormControl>
+                            <FormControl fullWidth size="small" disabled={floorZoneId === ""}>
+                                <InputLabel>Ряд</InputLabel>
+                                <Select label="Ряд" value={floorRowId} onChange={(e) => { setFloorRowId(e.target.value as number); setFloorPlaceId(""); }}>
+                                    {(zoneRows.data ?? []).filter((r) => r.zone === floorZoneId).map((r) => (<MenuItem key={r.id} value={r.id}>{r.code}</MenuItem>))}
+                                </Select>
+                            </FormControl>
+                            <FormControl fullWidth size="small" disabled={floorRowId === ""}>
+                                <InputLabel>Стопка</InputLabel>
+                                <Select label="Стопка" value={floorPlaceId} onChange={(e) => setFloorPlaceId(e.target.value as number)}>
+                                    {(floorScheme.data?.rows ?? []).filter((r) => r.id === floorRowId).flatMap((r) => r.places).map((pl) => (<MenuItem key={pl.id} value={pl.id}>{`Стопка ${pl.code} (${pl.levels.length} тар)`}</MenuItem>))}
+                                </Select>
+                            </FormControl>
+                        </Stack>
                     )}
                 </DialogContent>
                 <DialogActions>

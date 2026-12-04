@@ -38,6 +38,10 @@ export interface Container {
     pallet: number | null;
     cell_id: number | null;
     floor_room: number | null;
+    floor_place_id: number | null;
+    floor_level: number | null;
+    cell_full_address: string | null;
+    floor_address: string | null;
     position_on_pallet: number | null;
     status: ContainerStatus;
     comment: string;
@@ -279,6 +283,8 @@ export interface UpdateContainerPayload {
     container_type?: number;
     pallet?: number | null;
     floor_room?: number | null;
+    floor_place?: number | null;
+    floor_level?: number | null;
     position_on_pallet?: number | null;
     status?: ContainerStatus;
     comment?: string;

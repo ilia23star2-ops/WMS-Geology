@@ -191,9 +191,14 @@ export default function CellContentsDialog({
                 <DialogTitle sx={{ pb: 1 }}>
                     <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                         <Inventory2Icon color="action" />
-                        <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-                            Ячейка: {cell.full_address}
-                        </Typography>
+                        <Box sx={{ flexGrow: 1 }}>
+                            <Typography variant="h6" component="div">
+                                Ячейка: {cell.full_address}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                                Комната / Стеллаж / Секция / Ярус / Ячейка
+                            </Typography>
+                        </Box>
                         <Button
                             size="small"
                             variant="contained"

@@ -16,11 +16,13 @@ export default function RowStackGrid({
     onPlaceAt,
     onOpenContainer,
     onAddPlace,
+    onOpenPlace,
 }: {
     row: StackRowInput;
     onPlaceAt?: (placeId: number, level: number, placeCode: number) => void;
     onOpenContainer?: (containerId: number) => void;
     onAddPlace?: () => void;
+    onOpenPlace?: (placeId: number) => void;
 }) {
     const lines = stackGridRows(row);
     if (lines.length === 0) {
@@ -107,11 +109,15 @@ export default function RowStackGrid({
                 {row.places.map((p) => (
                     <Box
                         key={p.id}
+                        onClick={onOpenPlace ? () => onOpenPlace(p.id) : undefined}
+                        title={onOpenPlace ? "Открыть карточку стопки" : undefined}
                         sx={{
                             width: CELL_W,
                             fontSize: 11,
                             color: "text.secondary",
                             textAlign: "center",
+                            cursor: onOpenPlace ? "pointer" : "default",
+                            textDecoration: onOpenPlace ? "underline" : "none",
                         }}
                     >
                         {`Стопка ${p.code}`}

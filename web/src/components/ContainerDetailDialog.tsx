@@ -63,16 +63,26 @@ interface ContainerDetailDialogProps {
     open: boolean;
     containerId: number | null;
     onClose: () => void;
+    onOpenPlace?: (placeId: number) => void;
 }
 
 type TabKey = "samples" | "edit" | "history";
 
 const ALL_SAMPLE_STATUSES = Object.keys(SAMPLE_STATUS_LABELS) as SampleStatus[];
 
+const SAMPLE_STATUS_COLORS: Record<SampleStatus, "default" | "warning" | "success" | "info" | "error"> = {
+    IN_STORAGE: "success",
+    IN_TRANSIT: "info",
+    DISPOSED: "default",
+    PENDING_PLACEMENT: "warning",
+    SELECTED: "warning",
+};
+
 export default function ContainerDetailDialog({
     open,
     containerId,
     onClose,
+    onOpenPlace,
 }: ContainerDetailDialogProps) {
     const navigate = useNavigate();
     const [tab, setTab] = useState<TabKey>("samples");
@@ -171,6 +181,7 @@ export default function ContainerDetailDialog({
 
     const canPlace = container.status === "PENDING_FILLING" || container.status === "PENDING_PLACEMENT";
     const hasCell = container.cell_id !== null && container.cell_id !== undefined;
+    const hasFloor = container.floor_place_id !== null && container.floor_place_id !== undefined;
 
     return (
         <>
@@ -181,17 +192,23 @@ export default function ContainerDetailDialog({
                 fullWidth
             >
                 <DialogTitle>
-                    <Stack direction="row" spacing={2} sx={{ alignItems: "center", flexWrap: "wrap" }}>
-                        <Box sx={{ flexGrow: 1 }}>
-                            <Typography variant="h6" component="div">
-                                Тара: {container.container_number ?? `#${container.id}`}
-                            </Typography>
-                            <Stack direction="row" spacing={2} sx={{ mt: 0.5, typography: "body2", color: "text.secondary", flexWrap: "wrap" }}>
+                    <Stack spacing={1} sx={{ alignItems: "flex-start" }}>
+                        <Typography variant="h6" component="div">
+                            Тара: {container.container_number ?? `#${container.id}`}
+                        </Typography>
+                        <Stack direction="row" spacing={2} sx={{ typography: "body2", color: "text.secondary", flexWrap: "wrap" }}>
                                 <span><b>Н/З:</b> {container.draft_work_order_coded || "—"}</span>
                                 <span><b>ТИ:</b> {container.draft_research_type_name || "—"}</span>
                                 <span><b>Участок:</b> {container.draft_site_name || "—"}</span>
                                 <span><b>Статус:</b> {CONTAINER_STATUS_LABELS[container.status] ?? container.status}</span>
                             </Stack>
+                        {container.status === "ACTIVE" && (container.cell_full_address || container.floor_address) && (
+                            <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                                <b>Хранится в:</b>{" "}
+                                {(container.cell_full_address ?? container.floor_address ?? "").split("/").map((part) => part.trim()).join(" / ")}
+                            </Typography>
+                        )}
+
                             {(container.comment || container.comment_template_text) && (
                                 <Box sx={{ mt: 1, typography: "body2" }}>
                                     {container.comment_template_text && (
@@ -209,7 +226,6 @@ export default function ContainerDetailDialog({
                                     )}
                                 </Box>
                             )}
-                        </Box>
                         <Stack direction="row" spacing={1}>
                             <Button size="small" variant="outlined" startIcon={<VisibilityIcon />} onClick={() => setPreviewOpen(true)}>
                                 Предпросмотр
@@ -217,6 +233,17 @@ export default function ContainerDetailDialog({
                             {canPlace && (
                                 <Button size="small" variant="outlined" color="primary" startIcon={<Inventory2Icon />} onClick={() => setPlaceOpen(true)}>
                                     Разместить
+                                </Button>
+                            )}
+                            {hasFloor && onOpenPlace && (
+                                <Button
+                                    size="small"
+                                    variant="outlined"
+                                    color="info"
+                                    startIcon={<PlaceIcon />}
+                                    onClick={() => { handleClose(); onOpenPlace(container.floor_place_id as number); }}
+                                >
+                                    Местоположение
                                 </Button>
                             )}
                             {hasCell && (
@@ -329,6 +356,7 @@ export default function ContainerDetailDialog({
                                                         <Chip
                                                             size="small"
                                                             label={SAMPLE_STATUS_LABELS[s.status] ?? s.status}
+                                                            color={SAMPLE_STATUS_COLORS[s.status] ?? "default"}
                                                             sx={{ height: 20, fontSize: 11 }}
                                                         />
                                                     </TableCell>
