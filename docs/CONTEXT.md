@@ -245,3 +245,8 @@
 ## 2026-12-04 — zones-create-mobile закрыт, очередь mobile-place-card
 - Закрыто: zones-create-mobile (девайс-чек отложен). ОТКРЫТЫ/отложены: fix/3.x-mobile-tree-description, fix/3.x-mobile-create-ux.
 - Следующая пачка: mobile-place-card (карточка стопки с действиями, паритет web PlaceCardDialog).
+
+
+## 2026-12-04 — mobile-place-card закрыт, очередь mobile-sorting-helper
+- Закрыто: mobile-place-card (девайс-чек отложен). ОТКРЫТЫ/отложены до планшета: fix/3.x-mobile-tree-description, fix/3.x-mobile-create-ux.
+- Следующая пачка: mobile-sorting-helper (скоринг, кандидаты-стопки, свободный ярус, Разместить все — паритет web SuggestPlacementDialog).
