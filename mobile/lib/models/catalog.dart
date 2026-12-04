@@ -125,11 +125,12 @@ class Laboratory {
 /// показывать короткие коды). `PlaceContainerDialog` использует
 /// `fullAddress ?? label` для отображения полного пути.
 class NamedCatalog {
-  const NamedCatalog({required this.id, required this.label, this.fullAddress});
+  const NamedCatalog({required this.id, required this.label, this.fullAddress, this.description});
 
   final int id;
   final String label;
   final String? fullAddress;
+  final String? description;
 
   factory NamedCatalog.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as int;
@@ -155,6 +156,9 @@ class NamedCatalog {
     return NamedCatalog(
       id: id,
       label: label,
+      description: ((json['description'] as String?) ?? '').trim().isEmpty
+          ? null
+          : (json['description'] as String).trim(),
       fullAddress: (fullAddress != null && fullAddress.isNotEmpty)
           ? fullAddress
           : null,
@@ -191,6 +195,7 @@ class CellInfo {
     this.tier = 0,
     this.sectionCode,
     this.tierCode,
+    this.description,
   });
 
   final int id;
@@ -205,6 +210,7 @@ class CellInfo {
   final int tier;
   final String? sectionCode;
   final String? tierCode;
+  final String? description;
 
   factory CellInfo.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as int;
@@ -233,6 +239,9 @@ class CellInfo {
       tier: (json['tier'] as num?)?.toInt() ?? 0,
       sectionCode: json['section_code'] as String?,
       tierCode: json['tier_code'] as String?,
+      description: ((json['description'] as String?) ?? '').trim().isEmpty
+          ? null
+          : (json['description'] as String).trim(),
     );
   }
 
