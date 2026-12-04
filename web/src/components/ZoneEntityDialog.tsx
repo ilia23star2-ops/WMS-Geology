@@ -20,6 +20,8 @@ import {
     useCreateZone,
     useCreateZoneRow,
     useUpdateZone,
+    useUpdateZoneRow,
+    useUpdateFloorPlace,
 } from "../api/zones";
 
 export type ZoneEntityKind = "zone" | "zone-row" | "floor-place";
@@ -78,6 +80,8 @@ export default function ZoneEntityDialog({
     const updateZone = useUpdateZone();
     const createRow = useCreateZoneRow();
     const createPlace = useCreateFloorPlace();
+    const updateRow = useUpdateZoneRow();
+    const updatePlace = useUpdateFloorPlace();
     const [form, setForm] = useState<FormState>(EMPTY);
     const [error, setError] = useState<string | null>(null);
 
@@ -90,7 +94,8 @@ export default function ZoneEntityDialog({
 
     const busy =
         createZone.isPending || updateZone.isPending
-        || createRow.isPending || createPlace.isPending;
+        || createRow.isPending || createPlace.isPending
+        || updateRow.isPending || updatePlace.isPending;
 
     async function submit() {
         if (!state) return;
@@ -104,13 +109,19 @@ export default function ZoneEntityDialog({
                     await createZone.mutateAsync({ ...payload, room: state.parentId });
                 }
             } else if (state.kind === "zone-row") {
-                await createRow.mutateAsync({
-                    zone: state.parentId,
-                    code: form.code,
-                    orientation: form.orientation === "vertical" ? "vertical" : "horizontal",
-                });
+                const payload = { code: form.code, orientation: form.orientation === "vertical" ? "vertical" : "horizontal", description: form.description };
+                if (state.initial) {
+                    await updateRow.mutateAsync({ id: state.initial.id, payload });
+                } else {
+                    await createRow.mutateAsync({ zone: state.parentId, ...payload });
+                }
             } else {
-                await createPlace.mutateAsync({ row: state.parentId, code: Number(form.code) });
+                const payload = { code: Number(form.code), description: form.description };
+                if (state.initial) {
+                    await updatePlace.mutateAsync({ id: state.initial.id, payload });
+                } else {
+                    await createPlace.mutateAsync({ row: state.parentId, ...payload });
+                }
             }
             onSuccess(`${TITLES[state.kind]} «${form.code}» сохранена.`);
         } catch {

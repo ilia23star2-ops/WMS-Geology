@@ -73,7 +73,7 @@ import ZoneScheme from "../components/topology/ZoneScheme";
 import RowStackGrid from "../components/topology/RowStackGrid";
 import CreateInCellDialog from "../components/CreateInCellDialog";
 import ContainerDetailDialog from "../components/ContainerDetailDialog";
-import { useZones, useZoneRows, useZoneScheme, useDeleteZone } from "../api/zones";
+import { useZones, useZoneRows, useZoneScheme, useDeleteZone, useDeleteZoneRow, useDeleteFloorPlace } from "../api/zones";
 import ZoneEntityDialog, { type ZoneDialogState } from "../components/ZoneEntityDialog";
 import CreateNodeDialog, { type CreateNodeRoom } from "../components/CreateNodeDialog";
 import PlaceCardDialog from "../components/PlaceCardDialog";
@@ -132,9 +132,26 @@ export default function TopologyPage() {
     const [createNode, setCreateNode] = useState<CreateNodeRoom | null>(null);
     const [placeCard, setPlaceCard] = useState<{ zoneId: number; placeId: number } | null>(null);
     const deleteZone = useDeleteZone();
+    const deleteRow = useDeleteZoneRow();
+    const deletePlace = useDeleteFloorPlace();
+    const zoneScheme = useZoneScheme(selectedZone);
     const handleZoneDelete = (id: number, code: string) => {
         if (!window.confirm(`Удалить зону ${code}?`)) return;
         deleteZone.mutate(id, { onSuccess: () => setMessage(`Зона ${code} удалена.`) });
+    };
+    const handleRowDelete = (id: number, code: string) => {
+        if (!window.confirm(`Удалить ряд ${code}? Стопки и тары должны быть сняты/удалены.`)) return;
+        deleteRow.mutate(id, {
+            onSuccess: () => setMessage(`Ряд ${code} удалён.`),
+            onError: (err) => setError(extractError(err) ?? "Не удалось удалить ряд."),
+        });
+    };
+    const handlePlaceDelete = (id: number, code: number) => {
+        if (!window.confirm(`Удалить стопку ${code}? Тары должны быть сняты с места.`)) return;
+        deletePlace.mutate(id, {
+            onSuccess: () => setMessage(`Стопка ${code} удалена.`),
+            onError: (err) => setError(extractError(err) ?? "Не удалось удалить стопку."),
+        });
     };
 
     const [dialogOpen, setDialogOpen] = useState(false);
@@ -354,6 +371,7 @@ export default function TopologyPage() {
         onEdit,
         onDelete,
         onQr,
+        secondary,
         selected,
     }: {
         label: string;
@@ -364,6 +382,7 @@ export default function TopologyPage() {
         onEdit: () => void;
         onDelete: () => void;
         onQr?: () => void;
+        secondary?: string;
         selected?: boolean;
     }) {
         return (
@@ -373,7 +392,7 @@ export default function TopologyPage() {
                 ) : (
                     <Box sx={{ width: 20 }} />
                 )}
-                <ListItemText primary={label} slotProps={{ primary: { variant: "body2" } }} />
+                <ListItemText primary={label} secondary={secondary} slotProps={{ primary: { variant: "body2" }, secondary: { variant: "caption" } }} />
                 <Tooltip title="Добавить вложенное">
                     <IconButton size="small" onClick={(e) => { e.stopPropagation(); onAdd(); }}>
                         <AddIcon fontSize="small" />
@@ -539,17 +558,32 @@ export default function TopologyPage() {
                                                         onDelete={() => handleZoneDelete(zone.id, zone.code)}
                                                     />
                                                     {zoneRowList.map((zr) => (
-                                                        <TreeNode
-                                                            key={zr.id}
-                                                            label={`Ряд ${zr.code}`}
-                                                            depth={2}
-                                                            hasChildren={false}
-                                                            selected={selectedZoneRow === zr.id}
-                                                            onSelect={() => setSelectedZoneRow(zr.id)}
-                                                            onAdd={() => setZoneDialog({ kind: "floor-place", parentId: zr.id, initial: null })}
-                                                            onEdit={() => setMessage("Правка ряда — в следующей пачке")}
-                                                            onDelete={() => setMessage("Удаление ряда — в следующей пачке")}
-                                                        />
+                                                        <Box key={zr.id}>
+                                                            <TreeNode
+                                                                label={`Ряд ${zr.code}`}
+                                                                secondary={zr.description || undefined}
+                                                                depth={2}
+                                                                hasChildren={true}
+                                                                selected={selectedZoneRow === zr.id}
+                                                                onSelect={() => setSelectedZoneRow(zr.id)}
+                                                                onAdd={() => setZoneDialog({ kind: "floor-place", parentId: zr.id, initial: null })}
+                                                                onEdit={() => setZoneDialog({ kind: "zone-row", parentId: zone.id, initial: { id: zr.id, code: zr.code, orientation: zr.orientation, description: zr.description } })}
+                                                                onDelete={() => handleRowDelete(zr.id, zr.code)}
+                                                            />
+                                                            {selectedZoneRow === zr.id && (zoneScheme.data?.rows.find((r) => r.id === zr.id)?.places ?? []).map((pl) => (
+                                                                <TreeNode
+                                                                    key={pl.id}
+                                                                    label={`Стопка ${pl.code}`}
+                                                                    secondary={pl.description || undefined}
+                                                                    depth={3}
+                                                                    hasChildren={false}
+                                                                    onSelect={() => setPlaceCard({ zoneId: zone.id, placeId: pl.id })}
+                                                                    onAdd={() => setZoneDialog({ kind: "floor-place", parentId: zr.id, initial: null })}
+                                                                    onEdit={() => setZoneDialog({ kind: "floor-place", parentId: zr.id, initial: { id: pl.id, code: String(pl.code), description: pl.description } })}
+                                                                    onDelete={() => handlePlaceDelete(pl.id, pl.code)}
+                                                                />
+                                                            ))}
+                                                        </Box>
                                                     ))}
                                                 </Box>
                                             );

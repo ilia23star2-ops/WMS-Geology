@@ -854,6 +854,7 @@ class ZoneViewSet(viewsets.ModelViewSet):
                 places.append({
                     "id": place.id,
                     "code": place.code,
+                    "description": place.description,
                     "count": containers.count(),
                     "levels": [
                         {
@@ -871,6 +872,7 @@ class ZoneViewSet(viewsets.ModelViewSet):
                 "id": row.id,
                 "code": row.code,
                 "orientation": row.orientation,
+                "description": row.description,
                 "places": places,
             })
         return Response({"id": zone.id, "code": zone.code, "rows": rows})
@@ -881,8 +883,34 @@ class ZoneRowViewSet(viewsets.ModelViewSet):
     serializer_class = ZoneRowSerializer
     permission_classes = [IsAuthenticated]
 
+    def destroy(self, request, *args, **kwargs):
+        row = self.get_object()
+        force = request.query_params.get("force") == "true"
+        qs = Container.objects.filter(floor_place__row=row)
+        if qs.exists() and not force:
+            return Response(
+                {"error": "В ряду есть тара. Сначала уберите её с мест."},
+                status=409,
+            )
+        if force:
+            qs.delete()
+        return super().destroy(request, *args, **kwargs)
+
 
 class FloorPlaceViewSet(viewsets.ModelViewSet):
     queryset = FloorPlace.objects.select_related("row")
     serializer_class = FloorPlaceSerializer
     permission_classes = [IsAuthenticated]
+
+    def destroy(self, request, *args, **kwargs):
+        place = self.get_object()
+        force = request.query_params.get("force") == "true"
+        qs = Container.objects.filter(floor_place=place)
+        if qs.exists() and not force:
+            return Response(
+                {"error": "В стопке есть тара. Сначала уберите её с места."},
+                status=409,
+            )
+        if force:
+            qs.delete()
+        return super().destroy(request, *args, **kwargs)
