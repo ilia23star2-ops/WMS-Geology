@@ -221,6 +221,37 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
 
     const hasMore = activeSuggestions.length > visibleSuggestions.length;
 
+    const floorsFirst = (floorSuggestions[0]?.score ?? -1) > (suggestions[0]?.score ?? -1);
+    const floorBlock = floorSuggestions.map((fs, fIdx) => {
+                    const available = fs.containers.filter((c) => !placedIds.has(c.id) && (!assignedFloor[c.id] || assignedFloor[c.id] === fs.place_id));
+                    if (available.length === 0) return null;
+                    const selected = fs.containers.filter((c) => assignedFloor[c.id] === fs.place_id && !placedIds.has(c.id)).map((c) => c.id);
+                    return (
+                        <Paper key={fs.place_id} elevation={1} sx={{ mb: 2, p: 2, border: "1px solid", borderColor: "divider" }}>
+                            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 1 }}>
+                                <Box>
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}><Typography variant="h6" sx={{ fontWeight: 600 }}>{fs.address}</Typography>{floorsFirst && fIdx === 0 && <Chip label="Лучший вариант" size="small" color="primary" />}</Box>
+                                    <Typography variant="body2" color="text.secondary">{fs.reason}</Typography>
+                                </Box>
+                                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                                    <Chip label={"Свободный ярус: " + fs.free_level} size="small" variant="outlined" />
+                                    <Button variant="outlined" color={isMove ? "warning" : "primary"} disabled={selected.length === 0} onClick={() => {
+                                        if (isMove && !window.confirm("Переместить выбранные тары в стопку?")) return;
+                                        placeFloorMutation.mutate({ placeId: fs.place_id, ids: selected, freeLevel: fs.free_level });
+                                    }}>
+                                        {isMove ? "Переместить" : "Разместить"} {selected.length ? "(" + selected.length + ")" : ""}
+                                    </Button>
+                                </Box>
+                            </Box>
+                            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+                                {available.map((c) => (
+                                    <FormControlLabel key={c.id} control={<Checkbox size="small" color="success" checked={assignedFloor[c.id] === fs.place_id} onChange={() => setAssignedFloor((prev) => { const next = { ...prev }; if (next[c.id] === fs.place_id) { delete next[c.id]; } else { next[c.id] = fs.place_id; } return next; })} />} label={<Typography variant="body2">№ {c.number}</Typography>} sx={{ bgcolor: "background.paper", borderRadius: 1, pr: 1, border: assignedFloor[c.id] === fs.place_id ? "1px solid" : "1px solid transparent", borderColor: assignedFloor[c.id] === fs.place_id ? "success.main" : "transparent" }} />
+                                ))}
+                            </Box>
+                        </Paper>
+                    );
+                });
+
     return (
         <Dialog open={!!containerIds} onClose={onClose} maxWidth="md" fullWidth>
             <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pr: 3 }}>
@@ -239,12 +270,13 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
                     <Alert severity="success">Все тары успешно распределены по местам!</Alert>
                 )}
 
-                {!isLoading && !isError && remainingCount > 0 && activeSuggestions.length === 0 && (
-                    <Alert severity="info">Нет подходящих свободных ячеек для оставшихся тар.</Alert>
+                {!isLoading && !isError && remainingCount > 0 && activeSuggestions.length === 0 && floorSuggestions.length === 0 && (
+                    <Alert severity="info">Нет подходящих мест для оставшихся тар.</Alert>
                 )}
 
+                {floorsFirst && floorBlock}
                 {!isLoading && visibleSuggestions.map((s, idx) => {
-                    const isTop = idx === 0;
+                    const isTop = idx === 0 && !floorsFirst;
 
                     const availableContainers = s.containers.filter(
                         c => !placedIds.has(c.id) && (!assigned[c.id] || assigned[c.id] === s.cell_id)
@@ -371,36 +403,6 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
                                             ))}
                                         </Box>
                                     </Box>
-                                ))}
-                            </Box>
-                        </Paper>
-                    );
-                })}
-
-                {!isLoading && floorSuggestions.map((fs) => {
-                    const available = fs.containers.filter((c) => !placedIds.has(c.id) && (!assignedFloor[c.id] || assignedFloor[c.id] === fs.place_id));
-                    if (available.length === 0) return null;
-                    const selected = fs.containers.filter((c) => assignedFloor[c.id] === fs.place_id && !placedIds.has(c.id)).map((c) => c.id);
-                    return (
-                        <Paper key={fs.place_id} elevation={1} sx={{ mb: 2, p: 2, border: "1px solid", borderColor: "divider" }}>
-                            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 1 }}>
-                                <Box>
-                                    <Typography variant="h6" sx={{ fontWeight: 600 }}>{fs.address}</Typography>
-                                    <Typography variant="body2" color="text.secondary">{fs.reason}</Typography>
-                                </Box>
-                                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                                    <Chip label={"Свободный ярус: " + fs.free_level} size="small" variant="outlined" />
-                                    <Button variant="outlined" color={isMove ? "warning" : "primary"} disabled={selected.length === 0} onClick={() => {
-                                        if (isMove && !window.confirm("Переместить выбранные тары в стопку?")) return;
-                                        placeFloorMutation.mutate({ placeId: fs.place_id, ids: selected, freeLevel: fs.free_level });
-                                    }}>
-                                        {isMove ? "Переместить" : "Разместить"} {selected.length ? "(" + selected.length + ")" : ""}
-                                    </Button>
-                                </Box>
-                            </Box>
-                            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-                                {available.map((c) => (
-                                    <FormControlLabel key={c.id} control={<Checkbox size="small" color="success" checked={assignedFloor[c.id] === fs.place_id} onChange={() => setAssignedFloor((prev) => { const next = { ...prev }; if (next[c.id] === fs.place_id) { delete next[c.id]; } else { next[c.id] = fs.place_id; } return next; })} />} label={<Typography variant="body2">№ {c.number}</Typography>} sx={{ bgcolor: "background.paper", borderRadius: 1, pr: 1, border: assignedFloor[c.id] === fs.place_id ? "1px solid" : "1px solid transparent", borderColor: assignedFloor[c.id] === fs.place_id ? "success.main" : "transparent" }} />
                                 ))}
                             </Box>
                         </Paper>
