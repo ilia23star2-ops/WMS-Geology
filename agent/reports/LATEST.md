@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 47306072456
-- ветка: fix/3.x-zones-create-mobile
+- run: 47307873459
+- ветка: fix/3.x-mobile-place-card
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Backend (Django) | success | — |
 | Mobile (Flutter) | success | — |
+| Backend (Django) | success | — |
 | Web (React) | success | — |
 | Report (agent) | in_progress | — |
