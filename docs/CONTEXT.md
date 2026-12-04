@@ -255,3 +255,8 @@
 ## 2026-12-04 — mobile-sorting-helper закрыт, очередь mobile-smart-suggestions
 - Закрыто: mobile-sorting-helper (девайс-чек отложен). ОТКРЫТЫ/отложены до планшета: fix/3.x-mobile-tree-description, fix/3.x-mobile-create-ux.
 - Следующая пачка: mobile-smart-suggestions (подсказки ввода Н/З/ТИ/участок, паритет веб-автокомплита).
+
+
+## 2026-12-04 — mobile-smart-suggestions закрыт, очередь: P1 реестр проб / партии печати
+- Закрыто: mobile-smart-suggestions (девайс-чек отложен). ОТКРЫТЫ/отложены до планшета: fix/3.x-mobile-tree-description, fix/3.x-mobile-create-ux.
+- Следующая пачка: паритет веб-реестров — реестр проб (группировка, фильтры, действия утилизация/восстановление) и партии печати на планшете.
