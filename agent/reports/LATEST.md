@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 47310810173
-- ветка: feature/3.x-migration
+- run: 47311804639
+- ветка: fix/3.x-mobile-sorting-helper
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
 | Web (React) | success | — |
-| Backend (Django) | success | — |
 | Mobile (Flutter) | success | — |
+| Backend (Django) | success | — |
 | Report (agent) | in_progress | — |
