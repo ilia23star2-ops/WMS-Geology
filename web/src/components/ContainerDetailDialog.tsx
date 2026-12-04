@@ -192,23 +192,22 @@ export default function ContainerDetailDialog({
                 fullWidth
             >
                 <DialogTitle>
-                    <Stack direction="row" spacing={2} sx={{ alignItems: "center", flexWrap: "wrap" }}>
-                        <Box sx={{ flexGrow: 1 }}>
-                            <Typography variant="h6" component="div">
-                                Тара: {container.container_number ?? `#${container.id}`}
-                            </Typography>
-                            <Stack direction="row" spacing={2} sx={{ mt: 0.5, typography: "body2", color: "text.secondary", flexWrap: "wrap" }}>
+                    <Stack spacing={1} sx={{ alignItems: "flex-start" }}>
+                        <Typography variant="h6" component="div">
+                            Тара: {container.container_number ?? `#${container.id}`}
+                        </Typography>
+                        <Stack direction="row" spacing={2} sx={{ typography: "body2", color: "text.secondary", flexWrap: "wrap" }}>
                                 <span><b>Н/З:</b> {container.draft_work_order_coded || "—"}</span>
                                 <span><b>ТИ:</b> {container.draft_research_type_name || "—"}</span>
                                 <span><b>Участок:</b> {container.draft_site_name || "—"}</span>
                                 <span><b>Статус:</b> {CONTAINER_STATUS_LABELS[container.status] ?? container.status}</span>
-                                {container.status === "ACTIVE" && (container.cell_full_address || container.floor_address) && (
-                                    <span style={{ flexBasis: "100%" }}>
-                                        <b>Хранится в:</b>{" "}
-                                        {(container.cell_full_address ?? container.floor_address ?? "").split("/").map((part) => part.trim()).join(" / ")}
-                                    </span>
-                                )}
                             </Stack>
+                        {container.status === "ACTIVE" && (container.cell_full_address || container.floor_address) && (
+                            <Typography variant="body2" color="text.secondary">
+                                <b>Хранится в:</b>{" "}
+                                {(container.cell_full_address ?? container.floor_address ?? "").split("/").map((part) => part.trim()).join(" / ")}
+                            </Typography>
+                        )}
 
                             {(container.comment || container.comment_template_text) && (
                                 <Box sx={{ mt: 1, typography: "body2" }}>
@@ -227,8 +226,7 @@ export default function ContainerDetailDialog({
                                     )}
                                 </Box>
                             )}
-                        </Box>
-                        <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
+                        <Stack direction="row" spacing={1}>
                             <Button size="small" variant="outlined" startIcon={<VisibilityIcon />} onClick={() => setPreviewOpen(true)}>
                                 Предпросмотр
                             </Button>
