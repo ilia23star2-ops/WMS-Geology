@@ -700,7 +700,7 @@ class ContainerViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'], url_path='suggest-placement')
     def suggest_placement(self, request):
-        from .services.sorting import suggest_placement
+        from .services.sorting import suggest_placement, suggest_floor_placement
         ids_str = request.query_params.get('container_ids', '')
         if not ids_str:
             return Response({'error': 'Не переданы container_ids'}, status=status.HTTP_400_BAD_REQUEST)
@@ -710,7 +710,8 @@ class ContainerViewSet(viewsets.ModelViewSet):
             return Response({'error': 'Неверный формат container_ids'}, status=status.HTTP_400_BAD_REQUEST)
         
         res = suggest_placement(ids)
-        return Response({'suggestions': res})
+        floors = suggest_floor_placement(ids)
+        return Response({'suggestions': res, 'floor_suggestions': floors})
 
     @action(detail=False, methods=["post"], url_path="create-in-cell")
     def create_in_cell(self, request):
