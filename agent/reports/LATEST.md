@@ -1,6 +1,6 @@
 # Отчёт CI
 
-- run: 47323929318
+- run: 47326506370
 - ветка: fix/3.x-mobile-sample-registry
 
 | Job | Статус | Упавшие шаги |
