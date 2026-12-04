@@ -14,6 +14,10 @@ import '../models/catalog.dart';
 import '../services/catalog_service.dart';
 import '../services/container_service.dart';
 import 'catalog_create_dialog.dart';
+import 'smart_suggestion_field.dart';
+import '../models/smart_suggestions.dart';
+import '../services/suggestion_service.dart';
+import '../providers/auth_provider.dart';
 
 class CreateContainersDialog extends StatefulWidget {
   const CreateContainersDialog({super.key});
@@ -39,11 +43,14 @@ class _CreateContainersDialogState extends State<CreateContainersDialog> {
   List<ResearchType> _researchTypes = const [];
   List<ContainerType> _containerTypes = const [];
   bool _loadingLookups = true;
+  SmartSuggestions _suggestions = SmartSuggestions.empty;
+  bool _suggestionsLoading = false;
 
   @override
   void initState() {
     super.initState();
     _loadLookups();
+    _loadSuggestions();
   }
 
   @override
@@ -52,6 +59,19 @@ class _CreateContainersDialogState extends State<CreateContainersDialog> {
     _woIncomingCtrl.dispose();
     _countCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadSuggestions() async {
+    final svc = SuggestionService(api: context.read<AuthProvider>().service.apiClient);
+    setState(() => _suggestionsLoading = true);
+    try {
+      final res = await svc.fetchSuggestions();
+      if (!mounted) return;
+      setState(() { _suggestions = res; _suggestionsLoading = false; });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _suggestionsLoading = false);
+    }
   }
 
   Future<void> _loadLookups() async {
@@ -246,14 +266,12 @@ class _CreateContainersDialogState extends State<CreateContainersDialog> {
               onAdd: () => _onCreateCatalog('research_type'),
             ),
             const SizedBox(height: 8),
-            TextField(
+            SmartSuggestionField(
+              label: 'Н/З (текущий) *',
               controller: _woCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Н/З (текущий) *',
-                hintText: 'TST0001',
-                border: OutlineInputBorder(),
-                isDense: true,
-              ),
+              options: _suggestions.workOrders,
+              loading: _suggestionsLoading,
+              helperText: 'Например: TST0001',
             ),
             const SizedBox(height: 8),
             CheckboxListTile(
@@ -265,14 +283,12 @@ class _CreateContainersDialogState extends State<CreateContainersDialog> {
               dense: true,
             ),
             if (_hasIncoming) ...[
-              TextField(
+              SmartSuggestionField(
+                label: 'Н/З (входящий)',
                 controller: _woIncomingCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Н/З (входящий)',
-                  hintText: '02-Тест001',
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                ),
+                options: _suggestions.workOrders,
+                loading: _suggestionsLoading,
+                helperText: 'Например: 02-Тест001',
               ),
               const SizedBox(height: 8),
             ],

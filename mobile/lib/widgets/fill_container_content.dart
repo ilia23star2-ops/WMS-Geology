@@ -18,6 +18,10 @@ import '../utils/sample_range_parser.dart';
 import 'range_edit_dialog.dart';
 import 'sample_edit_dialog.dart';
 import 'sample_status_chip.dart';
+import 'smart_suggestion_field.dart';
+import '../models/smart_suggestions.dart';
+import '../services/suggestion_service.dart';
+import '../providers/auth_provider.dart';
 
 class FillContainerContent extends StatefulWidget {
   const FillContainerContent({
@@ -82,6 +86,8 @@ class _FillContainerContentState extends State<FillContainerContent> {
 
   List<String> _labPrefixes = const [];
   List<String> _sitePatterns = const [];
+  SmartSuggestions _suggestions = SmartSuggestions.empty;
+  bool _suggestionsLoading = false;
 
   _AddedRange? _editingRange;
 
@@ -90,6 +96,7 @@ class _FillContainerContentState extends State<FillContainerContent> {
     super.initState();
     _loadSamples();
     _loadCatalogs();
+    _loadSuggestions();
   }
 
   @override
@@ -102,6 +109,20 @@ class _FillContainerContentState extends State<FillContainerContent> {
   void _refreshSync() {
     if (!mounted) return;
     context.read<SyncProvider>().refresh();
+  }
+
+  Future<void> _loadSuggestions() async {
+    final svc = SuggestionService(api: context.read<AuthProvider>().service.apiClient);
+    setState(() => _suggestionsLoading = true);
+    try {
+      final coded = widget.container.draftWorkOrderCoded.trim();
+      final res = await svc.fetchSuggestions(workOrder: coded.isEmpty ? null : coded);
+      if (!mounted) return;
+      setState(() { _suggestions = res; _suggestionsLoading = false; });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _suggestionsLoading = false);
+    }
   }
 
   Future<void> _loadSamples() async {
@@ -515,18 +536,17 @@ class _FillContainerContentState extends State<FillContainerContent> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: TextField(
+              child: SmartSuggestionField(
+                label: 'Диапазон проб',
                 controller: _inputCtrl,
-                style: const TextStyle(fontFamily: 'monospace'),
-                decoration: InputDecoration(
-                  labelText: 'Диапазон проб',
-                  helperText:
-                      _inputError ??
-                      'Например: TAA-A34076001-031 или TST124001-005',
-                  errorText: _inputError,
-                  border: const OutlineInputBorder(),
-                ),
-                onSubmitted: (_) => _handleAddRange(),
+                options: _suggestions.samples,
+                loading: _suggestionsLoading,
+                helperText:
+                    _inputError ??
+                    'Например: TAA-A34076001-031 или TST124001-005',
+                errorText: _inputError,
+                appendOnSelect: '-',
+                onSubmitted: _handleAddRange,
               ),
             ),
             const SizedBox(width: 8),

@@ -13,13 +13,15 @@ List<String> filterSmartOptions(List<String> options, String input) {
 }
 
 class SmartSuggestionField extends StatefulWidget {
-  const SmartSuggestionField({super.key, required this.label, required this.controller, required this.options, this.loading = false, this.helperText, this.appendOnSelect});
+  const SmartSuggestionField({super.key, required this.label, required this.controller, required this.options, this.loading = false, this.helperText, this.appendOnSelect, this.errorText, this.onSubmitted});
   final String label;
   final TextEditingController controller;
   final List<String> options;
   final bool loading;
   final String? helperText;
   final String? appendOnSelect;
+  final String? errorText;
+  final VoidCallback? onSubmitted;
   @override
   State<SmartSuggestionField> createState() => _SmartSuggestionFieldState();
 }
@@ -52,8 +54,8 @@ class _SmartSuggestionFieldState extends State<SmartSuggestionField> {
         fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) => TextField(
           controller: controller,
           focusNode: focusNode,
-          decoration: InputDecoration(labelText: widget.label, helperText: widget.helperText, border: const OutlineInputBorder(), isDense: true),
-          onSubmitted: (_) => onFieldSubmitted(),
+          decoration: InputDecoration(labelText: widget.label, helperText: widget.helperText, errorText: widget.errorText, border: const OutlineInputBorder(), isDense: true),
+          onSubmitted: (_) { onFieldSubmitted(); widget.onSubmitted?.call(); },
         ),
         optionsViewBuilder: (context, onSelected, options) => Align(
           alignment: Alignment.topLeft,
