@@ -22,6 +22,7 @@ import 'ocr_session_screen.dart';
 import 'scanner_screen.dart';
 import 'sync_screen.dart';
 import 'topology_screen.dart';
+import 'samples_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -95,6 +96,11 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _openOcrSession() async {
     await Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const OcrSessionScreen()));
+  }
+
+  Future<void> _openSamples() async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const SamplesScreen()));
   }
 
   void _showComingSoon(String section) {
@@ -293,7 +299,14 @@ class _HomeScreenState extends State<HomeScreen> {
             },
           ),
 
-          _drawerStub(context, Icons.science_outlined, 'Пробы'),
+          ListTile(
+            leading: const Icon(Icons.science_outlined),
+            title: const Text('Пробы'),
+            onTap: () {
+              Navigator.of(context).pop();
+              _openSamples();
+            },
+          ),
           _drawerStub(context, Icons.assignment_outlined, 'Наряд-заказы'),
           _drawerStub(context, Icons.move_to_inbox_outlined, 'Приёмка'),
           _drawerStub(context, Icons.print_outlined, 'Печать'),

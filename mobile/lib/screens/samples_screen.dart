@@ -441,23 +441,91 @@ class _SamplesScreenState extends State<SamplesScreen> {
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: theme.dividerColor)),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Row(
-          children: [
-            const SizedBox(width: 40),
-            const Icon(Icons.science_outlined, size: 18),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(s.sampleNumber, style: const TextStyle(fontFamily: 'monospace')),
-            ),
-            Chip(label: Text(statusLabel)),
-          ],
+      child: InkWell(
+        onTap: () => _openSample(s),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            children: [
+              const SizedBox(width: 40),
+              const Icon(Icons.science_outlined, size: 18),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(s.sampleNumber, style: const TextStyle(fontFamily: 'monospace')),
+              ),
+              Chip(label: Text(statusLabel)),
+            ],
+          ),
         ),
       ),
     );
   }
 
+  Future<void> _openSample(GroupedSampleBrief s) async {
+    final isDisposed = s.status == 'DISPOSED';
+    final action = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(s.sampleNumber),
+        content: Text(kSampleStatusLabels[s.status] ?? s.status),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Закрыть')),
+          if (isDisposed)
+            FilledButton(onPressed: () => Navigator.pop(ctx, 'restore'), child: const Text('Восстановить'))
+          else
+            FilledButton(onPressed: () => Navigator.pop(ctx, 'dispose'), child: const Text('Утилизировать')),
+        ],
+      ),
+    );
+    if (action == 'restore') {
+      await _restoreSample(s);
+    } else if (action == 'dispose') {
+      final reason = await _askDisposalReason();
+      if (reason != null && reason.isNotEmpty) await _disposeSample(s, reason);
+    }
+  }
+
+  Future<String?> _askDisposalReason() {
+    final ctrl = TextEditingController();
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Утилизировать пробу'),
+        content: TextField(
+          controller: ctrl,
+          decoration: const InputDecoration(labelText: 'Причина утилизации', border: OutlineInputBorder()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Отмена')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('Утилизировать')),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _disposeSample(GroupedSampleBrief s, String reason) async {
+    try {
+      await _registry.disposeSample(s.id, reason);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Проба утилизирована.')));
+      _loadData();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Не удалось утилизировать пробу.')));
+    }
+  }
+
+  Future<void> _restoreSample(GroupedSampleBrief s) async {
+    try {
+      await _registry.restoreSample(s.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Проба восстановлена.')));
+      _loadData();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Не удалось восстановить пробу.')));
+    }
+  }
   Widget _buildPager(ThemeData theme) {
     final total = _data?.count ?? 0;
     return Material(
