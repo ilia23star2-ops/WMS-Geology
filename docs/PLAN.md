@@ -484,7 +484,7 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - Большинство функций — для web и mobile; сначала web, затем адаптация. Исключения по техвозможностям: скан/камера — mobile, OCR-review и Excel-приёмка — web.
 - [ ] mobile-sorting-helper: помощник размещения на планшете (паритет web SuggestPlacementDialog). Изменение 1.130 владельцем продукта.
 - [ ] mobile-pool: пул печати на планшете; старт после полной реализации пула на web.
-- Очередь мобильных пачек: zones-create-mobile → mobile-place-card → mobile-sorting-helper → mobile-smart-suggestions → P1 реестр проб/партии печати → mobile-pool (после web-пула) → P0 полевые.
+- Очередь мобильных пачек: zones-create-mobile ✅ → mobile-place-card ✅ → mobile-sorting-helper (следующая) → mobile-smart-suggestions → P1 реестр проб/партии печати → mobile-pool (после web-пула) → P0 полевые.
 - Источник: решение владельца продукта 2026-12-04, DECISIONS «Паритет платформ web и mobile».
 
 
@@ -501,3 +501,9 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - [ ] zones-edit-mobile: правка/удаление узлов зона/ряд/стопка на планшете (паритет web). Источник: zones-create-mobile, 2026-12-04.
 - [ ] zones-offline-create: создание зон/рядов/стопок офлайн через sync_queue (localRef=negativeId). Источник: zones-create-mobile, 2026-12-04.
 - Девайс-чек отложен до планшета (см. ISSUES). Следующая пачка очереди: mobile-place-card.
+
+
+### mobile-place-card закрыт (2026-12-04, девайс-чек отложен)
+- Заходы 1-2: PlaceCardSheet (адрес Комната/Зона/Ряд/Стопка, ярусы, Н/З·ТИ, действия) + placeRemovePayload/placeContainerLabel + тесты; подключение в zones_screen и topology_screen вместо примитивных диалогов; Убрать = подтверждение + PATCH снятия + уплотнение стопки. 428 тестов, analyze 0.
+- Следующая пачка очереди: mobile-sorting-helper (помощник размещения на планшете, паритет web SuggestPlacementDialog).
+- Девайс-чек отложен до планшета (см. ISSUES).
