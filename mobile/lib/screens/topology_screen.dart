@@ -311,6 +311,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
     return _zones.where((z) => z.room == roomId).map((z) => _node(
       nodeKey: 'zone-${z.id}',
       label: ['Зона', z.code].join(' · '),
+      subtitle: z.description,
       depth: 1,
       selected: _selKind == 'zone' && _selId == z.id,
       onSelect: () {
@@ -322,6 +323,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
         contentPadding: const EdgeInsets.only(left: 40, right: 4),
         selected: _selKind == 'row' && _selId == r.id,
         title: Text(['Ряд', r.code].join(' · ')),
+        subtitle: r.description == null ? null : Text(r.description!, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
         onTap: () {
           final m = (_zoneScheme?.rows ?? const <ZoneSchemeRow>[]).where((x) => x.id == r.id);
           setState(() { _selKind = 'row'; _selId = r.id; _zoneRow = m.isNotEmpty ? m.first : null; });
@@ -331,7 +333,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
   }
 
   /// Узел дерева: тап = выделение уровня, шеврон справа = раскрытие.
-  Widget _node({required String nodeKey, required String label, required int depth, required bool selected, required VoidCallback onSelect, VoidCallback? onAdd, List<Widget> children = const []}) {
+  Widget _node({required String nodeKey, required String label, required int depth, required bool selected, required VoidCallback onSelect, VoidCallback? onAdd, String? subtitle, List<Widget> children = const []}) {
     final open = _expanded.contains(nodeKey);
     return Column(children: [
       ListTile(
@@ -340,6 +342,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
         selected: selected,
         selectedTileColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(label, overflow: TextOverflow.ellipsis),
+        subtitle: subtitle == null ? null : Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
         onTap: onSelect,
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
           if (onAdd != null) IconButton(tooltip: 'Создать', visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline), onPressed: onAdd),
@@ -679,6 +682,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                   (room) => _node(
                     nodeKey: 'room-${room.id}',
                     label: ['Комната', room.label].join(' · '),
+                    subtitle: room.description,
                     depth: 0,
                     selected: _selKind == 'room' && _selId == room.id,
                     onSelect: () {
@@ -691,6 +695,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                         (rack) => _node(
                           nodeKey: 'rack-${rack.id}',
                           label: ['Стеллаж', rack.label].join(' · '),
+                          subtitle: rack.description,
                           depth: 1,
                           selected: _selKind == 'rack' && _selId == rack.id,
                           onSelect: () {
@@ -703,6 +708,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                               (section) => _node(
                                 nodeKey: 'section-${section.id}',
                                 label: ['Секция', section.label].join(' · '),
+                                subtitle: section.description,
                                 depth: 2,
                                 selected: _selKind == 'section' && _selId == section.id,
                                 onSelect: () {
@@ -717,6 +723,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                                       contentPadding: const EdgeInsets.only(left: 56, right: 4),
                                       selected: _selKind == 'tier' && _selId == tier.id,
                                       title: Text(['Ярус', tier.label].join(' · ')),
+                                      subtitle: tier.description == null ? null : Text(tier.description!, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
                                       trailing: IconButton(tooltip: 'Создать ячейку', visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline), onPressed: () => _create('cell', [tier])),
                                       onTap: () {
                                         setState(() { _tierId = tier.id; _selKind = 'tier'; _selId = tier.id; });
