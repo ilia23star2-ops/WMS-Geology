@@ -76,3 +76,6 @@ def test_update_row_and_place(api, row, place):
     assert resp.status_code == 200
     place.refresh_from_db()
     assert place.code == 5
+    scheme = api.get(reverse("zone-scheme", args=[row.zone_id]))
+    assert scheme.status_code == 200
+    assert scheme.json()["rows"][0]["places"][0]["description"] == "стопка"

@@ -44,6 +44,7 @@ export interface ZoneSchemeLevel {
 export interface ZoneSchemePlace {
     id: number;
     code: number;
+    description: string;
     count: number;
     levels: ZoneSchemeLevel[];
 }
@@ -52,6 +53,7 @@ export interface ZoneSchemeRow {
     id: number;
     code: string;
     orientation: RowOrientation;
+    description: string;
     places: ZoneSchemePlace[];
 }
 

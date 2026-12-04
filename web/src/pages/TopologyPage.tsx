@@ -371,6 +371,7 @@ export default function TopologyPage() {
         onEdit,
         onDelete,
         onQr,
+        secondary,
         selected,
     }: {
         label: string;
@@ -381,6 +382,7 @@ export default function TopologyPage() {
         onEdit: () => void;
         onDelete: () => void;
         onQr?: () => void;
+        secondary?: string;
         selected?: boolean;
     }) {
         return (
@@ -390,7 +392,7 @@ export default function TopologyPage() {
                 ) : (
                     <Box sx={{ width: 20 }} />
                 )}
-                <ListItemText primary={label} slotProps={{ primary: { variant: "body2" } }} />
+                <ListItemText primary={label} secondary={secondary} slotProps={{ primary: { variant: "body2" }, secondary: { variant: "caption" } }} />
                 <Tooltip title="Добавить вложенное">
                     <IconButton size="small" onClick={(e) => { e.stopPropagation(); onAdd(); }}>
                         <AddIcon fontSize="small" />
@@ -559,6 +561,7 @@ export default function TopologyPage() {
                                                         <Box key={zr.id}>
                                                             <TreeNode
                                                                 label={`Ряд ${zr.code}`}
+                                                                secondary={zr.description || undefined}
                                                                 depth={2}
                                                                 hasChildren={true}
                                                                 selected={selectedZoneRow === zr.id}
@@ -571,6 +574,7 @@ export default function TopologyPage() {
                                                                 <TreeNode
                                                                     key={pl.id}
                                                                     label={`Стопка ${pl.code}`}
+                                                                    secondary={pl.description || undefined}
                                                                     depth={3}
                                                                     hasChildren={false}
                                                                     onSelect={() => setPlaceCard({ zoneId: zone.id, placeId: pl.id })}

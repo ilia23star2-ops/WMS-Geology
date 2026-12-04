@@ -854,6 +854,7 @@ class ZoneViewSet(viewsets.ModelViewSet):
                 places.append({
                     "id": place.id,
                     "code": place.code,
+                    "description": place.description,
                     "count": containers.count(),
                     "levels": [
                         {
@@ -871,6 +872,7 @@ class ZoneViewSet(viewsets.ModelViewSet):
                 "id": row.id,
                 "code": row.code,
                 "orientation": row.orientation,
+                "description": row.description,
                 "places": places,
             })
         return Response({"id": zone.id, "code": zone.code, "rows": rows})
@@ -887,7 +889,7 @@ class ZoneRowViewSet(viewsets.ModelViewSet):
         qs = Container.objects.filter(floor_place__row=row)
         if qs.exists() and not force:
             return Response(
-                {"error": "В ряду есть тара. Сначала уберите её с мест или удалите с force=true."},
+                {"error": "В ряду есть тара. Сначала уберите её с мест."},
                 status=409,
             )
         if force:
@@ -906,7 +908,7 @@ class FloorPlaceViewSet(viewsets.ModelViewSet):
         qs = Container.objects.filter(floor_place=place)
         if qs.exists() and not force:
             return Response(
-                {"error": "В стопке есть тара. Сначала уберите её с места или удалите с force=true."},
+                {"error": "В стопке есть тара. Сначала уберите её с места."},
                 status=409,
             )
         if force:
