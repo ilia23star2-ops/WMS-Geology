@@ -409,6 +409,7 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
                     );
                 })}
 
+                {!floorsFirst && floorBlock}
                 {hasMore && (
                     <Button onClick={() => setShowAll(true)} sx={{ mt: 1, textTransform: 'none' }} fullWidth variant="outlined">
                         Показать остальные варианты ({activeSuggestions.length - visibleSuggestions.length})
