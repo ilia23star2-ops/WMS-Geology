@@ -260,3 +260,9 @@
 ## 2026-12-04 — mobile-smart-suggestions закрыт, очередь: P1 реестр проб / партии печати
 - Закрыто: mobile-smart-suggestions (девайс-чек отложен). ОТКРЫТЫ/отложены до планшета: fix/3.x-mobile-tree-description, fix/3.x-mobile-create-ux.
 - Следующая пачка: паритет веб-реестров — реестр проб (группировка, фильтры, действия утилизация/восстановление) и партии печати на планшете.
+
+
+## 2026-12-04 — mobile-sample-registry закрыт, очередь: партии печати
+- Закрыто: mobile-sample-registry (девайс-чек отложен). ОТКРЫТЫ/отложены до планшета: fix/3.x-mobile-tree-description, fix/3.x-mobile-create-ux.
+- Накопленные девайс-чеки при появлении планшета: zones-create, place-card, sorting-helper, smart-suggestions, sample-registry, mobile-tree-description, mobile-create-ux.
+- Следующая пачка: партии печати на планшете (паритет web PrintBatchesPage, локальный PDF-контур уже есть: label_service + label_pdf_generator).
