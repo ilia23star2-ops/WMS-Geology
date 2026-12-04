@@ -26,6 +26,8 @@ import '../utils/scheme_rows.dart';
 import '../widgets/topology_scheme.dart';
 import '../widgets/zone_scheme_view.dart';
 import '../widgets/zone_entity_dialog.dart';
+import '../widgets/place_card_sheet.dart';
+import '../widgets/place_container_dialog.dart';
 import '../models/zone.dart';
 import '../providers/auth_provider.dart';
 import '../services/zone_service.dart';
@@ -373,16 +375,51 @@ class _TopologyScreenState extends State<TopologyScreen> {
     setState(() { _zoneRow = r; _selKind = 'row'; _selId = r.id; });
   }
 
-  void _zoneLevelInfo(ZoneSchemePlace p, ZoneSchemeLevel? l) {
-    showDialog<void>(
+  Future<void> _openContainerById(int id) async {
+    final c = await _containers.fetchById(id);
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ContainerDetailScreen(container: c)));
+    if (_selKind == 'zone' && _selId != null) await _loadZoneScheme(_selId!);
+  }
+
+  Future<void> _moveContainerById(int id) async {
+    await showDialog<void>(context: context, builder: (_) => PlaceContainerDialog(containerId: id));
+    if (_selKind == 'zone' && _selId != null) await _loadZoneScheme(_selId!);
+  }
+
+  Future<void> _removeContainerById(int id, String label, int placeCode) async {
+    final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(l != null ? 'Стопка ${p.code} · ярус ${l.level}' : 'Стопка ${p.code}'),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (l != null) ...[Text('Тара #${l.containerId}'), Text('Номер: ${l.number ?? '—'}'), Text('Н/З: ${l.nz ?? '—'}'), Text('ТИ: ${l.research ?? '—'}')]
-          else const Text('Постановка тары — следующий заход zones-mobile.'),
-        ]),
-        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Закрыть'))],
+        title: const Text('Убрать с места'),
+        content: Text('Убрать тару $label со стопки $placeCode? Она вернётся в статус «Ожидает размещения».'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Убрать')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      await _containers.update(id, placeRemovePayload());
+      if (_selKind == 'zone' && _selId != null) await _loadZoneScheme(_selId!);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Не удалось убрать тару с места.');
+    }
+  }
+
+  void _zoneLevelInfo(ZoneSchemePlace p, ZoneSchemeLevel? l) {
+    final z = _zones.where((x) => x.id == (_zoneScheme?.id ?? -1));
+    final room = z.isNotEmpty ? _rooms.where((r) => r.id == z.first.room) : const <NamedCatalog>[];
+    final address = [room.isNotEmpty ? room.first.label : '', z.isNotEmpty ? z.first.code : '', _zoneRow?.code ?? '', p.code.toString()].where((x) => x.isNotEmpty).join(' / ');
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => PlaceCardSheet(
+        address: address,
+        place: p,
+        onOpen: (id) { Navigator.pop(ctx); _openContainerById(id); },
+        onMove: (id) { Navigator.pop(ctx); _moveContainerById(id); },
+        onRemove: (id, label) { Navigator.pop(ctx); _removeContainerById(id, label, p.code); },
       ),
     );
   }
