@@ -28,6 +28,16 @@ interface Suggestion {
     containers: ContainerBrief[];
 }
 
+interface FloorSuggestion {
+    place_id: number;
+    address: string;
+    free_level: number;
+    count: number;
+    score: number;
+    reason: string;
+    containers: ContainerBrief[];
+}
+
 interface SuggestPlacementDialogProps {
     containerIds: number[] | null;
     isMove: boolean;
@@ -40,6 +50,7 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
     const [showAll, setShowAll] = useState(false);
 
     const [assigned, setAssigned] = useState<Record<number, number>>({});
+    const [assignedFloor, setAssignedFloor] = useState<Record<number, number>>({});
     const [placedIds, setPlacedIds] = useState<Set<number>>(new Set());
     const [isPlacingAll, setIsPlacingAll] = useState(false);
 
@@ -48,7 +59,7 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
         queryFn: async () => {
             if (!containerIds || containerIds.length === 0) return { suggestions: [] };
             const idsStr = containerIds.join(",");
-            const { data } = await apiClient.get<{ suggestions: Suggestion[] }>(
+            const { data } = await apiClient.get<{ suggestions: Suggestion[]; floor_suggestions: FloorSuggestion[] }>(
                 `/storage/containers/suggest-placement/?container_ids=${idsStr}`
             );
             return data;
@@ -89,6 +100,41 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
         }
     });
 
+    const placeFloorMutation = useMutation({
+        mutationFn: async ({ placeId, ids, freeLevel }: { placeId: number; ids: number[]; freeLevel: number }) => {
+            for (let i = 0; i < ids.length; i++) {
+                await apiClient.patch("/storage/containers/" + ids[i] + "/", {
+                    pallet: null,
+                    floor_place: placeId,
+                    floor_level: freeLevel + i,
+                    status: "ACTIVE",
+                });
+            }
+        },
+        onSuccess: (_d, variables) => {
+            void queryClient.invalidateQueries({ queryKey: ["containers"] });
+            void queryClient.invalidateQueries({ queryKey: ["zone-scheme"] });
+            const newPlaced = new Set(placedIds);
+            variables.ids.forEach((id) => newPlaced.add(id));
+            setPlacedIds(newPlaced);
+            setAssignedFloor((prev) => {
+                const next = { ...prev };
+                variables.ids.forEach((id) => delete next[id]);
+                return next;
+            });
+            const total = containerIds?.length ?? 0;
+            if (newPlaced.size === total) {
+                onSuccess(isMove ? "Все тары успешно перемещены." : "Все тары успешно размещены.");
+                onClose();
+            } else {
+                onSuccess(isMove ? "Часть тар перемещена. Остались неразмещенные." : "Часть тар размещена. Остались неразмещенные.");
+            }
+        },
+        onError: () => {
+            alert("Не удалось разместить тары в стопку.");
+        }
+    });
+
     const handlePlace = (cellId: number, idsToPlace: number[]) => {
         if (idsToPlace.length === 0) return;
         if (isMove) {
@@ -121,10 +167,21 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
                 })
             ));
 
+            const groupsFloor: Record<number, number[]> = {};
+            Object.entries(assignedFloor).forEach(([idStr, placeId]) => {
+                const id = Number(idStr);
+                if (!groupsFloor[placeId]) groupsFloor[placeId] = [];
+                groupsFloor[placeId].push(id);
+            });
+            await Promise.all(Object.entries(groupsFloor).map(([placeId, ids]) => {
+                const fsx = floorSuggestions.find((f) => f.place_id === Number(placeId));
+                return placeFloorMutation.mutateAsync({ placeId: Number(placeId), ids, freeLevel: fsx?.free_level ?? 1 });
+            }));
+
             void queryClient.invalidateQueries({ queryKey: ["containers"] });
             onSuccess(isMove ? "Все тары успешно перемещены." : "Все тары успешно размещены.");
             onClose();
-        } catch (err) {
+        } catch {
             alert("Не удалось разместить некоторые тары. Обновите страницу.");
         } finally {
             setIsPlacingAll(false);
@@ -141,8 +198,9 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
     };
 
     const suggestions = data?.suggestions ?? [];
+    const floorSuggestions = data?.floor_suggestions ?? [];
     const totalContainers = containerIds?.length ?? 0;
-    const assignedCount = Object.keys(assigned).length;
+    const assignedCount = Object.keys(assigned).length + Object.keys(assignedFloor).length;
     const remainingCount = totalContainers - placedIds.size;
 
     const activeSuggestions = suggestions.filter(s =>
@@ -163,6 +221,37 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
 
     const hasMore = activeSuggestions.length > visibleSuggestions.length;
 
+    const floorsFirst = (floorSuggestions[0]?.score ?? -1) > (suggestions[0]?.score ?? -1);
+    const floorBlock = floorSuggestions.map((fs, fIdx) => {
+                    const available = fs.containers.filter((c) => !placedIds.has(c.id) && (!assignedFloor[c.id] || assignedFloor[c.id] === fs.place_id));
+                    if (available.length === 0) return null;
+                    const selected = fs.containers.filter((c) => assignedFloor[c.id] === fs.place_id && !placedIds.has(c.id)).map((c) => c.id);
+                    return (
+                        <Paper key={fs.place_id} elevation={1} sx={{ mb: 2, p: 2, border: "1px solid", borderColor: "divider" }}>
+                            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 1 }}>
+                                <Box>
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}><Typography variant="h6" sx={{ fontWeight: 600 }}>{fs.address}</Typography>{floorsFirst && fIdx === 0 && <Chip label="Лучший вариант" size="small" color="primary" />}</Box>
+                                    <Typography variant="body2" color="text.secondary">{fs.reason}</Typography>
+                                </Box>
+                                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                                    <Chip label={"Свободный ярус: " + fs.free_level} size="small" variant="outlined" />
+                                    <Button variant="outlined" color={isMove ? "warning" : "primary"} disabled={selected.length === 0} onClick={() => {
+                                        if (isMove && !window.confirm("Переместить выбранные тары в стопку?")) return;
+                                        placeFloorMutation.mutate({ placeId: fs.place_id, ids: selected, freeLevel: fs.free_level });
+                                    }}>
+                                        {isMove ? "Переместить" : "Разместить"} {selected.length ? "(" + selected.length + ")" : ""}
+                                    </Button>
+                                </Box>
+                            </Box>
+                            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+                                {available.map((c) => (
+                                    <FormControlLabel key={c.id} control={<Checkbox size="small" color="success" checked={assignedFloor[c.id] === fs.place_id} onChange={() => setAssignedFloor((prev) => { const next = { ...prev }; if (next[c.id] === fs.place_id) { delete next[c.id]; } else { next[c.id] = fs.place_id; } return next; })} />} label={<Typography variant="body2">№ {c.number}</Typography>} sx={{ bgcolor: "background.paper", borderRadius: 1, pr: 1, border: assignedFloor[c.id] === fs.place_id ? "1px solid" : "1px solid transparent", borderColor: assignedFloor[c.id] === fs.place_id ? "success.main" : "transparent" }} />
+                                ))}
+                            </Box>
+                        </Paper>
+                    );
+                });
+
     return (
         <Dialog open={!!containerIds} onClose={onClose} maxWidth="md" fullWidth>
             <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pr: 3 }}>
@@ -181,12 +270,13 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
                     <Alert severity="success">Все тары успешно распределены по местам!</Alert>
                 )}
 
-                {!isLoading && !isError && remainingCount > 0 && activeSuggestions.length === 0 && (
-                    <Alert severity="info">Нет подходящих свободных ячеек для оставшихся тар.</Alert>
+                {!isLoading && !isError && remainingCount > 0 && activeSuggestions.length === 0 && floorSuggestions.length === 0 && (
+                    <Alert severity="info">Нет подходящих мест для оставшихся тар.</Alert>
                 )}
 
+                {floorsFirst && floorBlock}
                 {!isLoading && visibleSuggestions.map((s, idx) => {
-                    const isTop = idx === 0;
+                    const isTop = idx === 0 && !floorsFirst;
 
                     const availableContainers = s.containers.filter(
                         c => !placedIds.has(c.id) && (!assigned[c.id] || assigned[c.id] === s.cell_id)
@@ -319,6 +409,7 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
                     );
                 })}
 
+                {!floorsFirst && floorBlock}
                 {hasMore && (
                     <Button onClick={() => setShowAll(true)} sx={{ mt: 1, textTransform: 'none' }} fullWidth variant="outlined">
                         Показать остальные варианты ({activeSuggestions.length - visibleSuggestions.length})

@@ -511,6 +511,10 @@ class ContainerViewSet(viewsets.ModelViewSet):
         if old_place is not None and container is not None and container.floor_place_id != old_place:
             collapse_floor_stack(old_place, old_level)
 
+        # Статусы проб следуют за статусом тары (как в bulk-place).
+        if container is not None:
+            sync_sample_status_for_container(container)
+
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
         force = request.query_params.get("force", "false").lower() in ("true", "1")
@@ -700,7 +704,7 @@ class ContainerViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'], url_path='suggest-placement')
     def suggest_placement(self, request):
-        from .services.sorting import suggest_placement
+        from .services.sorting import suggest_placement, suggest_floor_placement
         ids_str = request.query_params.get('container_ids', '')
         if not ids_str:
             return Response({'error': 'Не переданы container_ids'}, status=status.HTTP_400_BAD_REQUEST)
@@ -710,7 +714,8 @@ class ContainerViewSet(viewsets.ModelViewSet):
             return Response({'error': 'Неверный формат container_ids'}, status=status.HTTP_400_BAD_REQUEST)
         
         res = suggest_placement(ids)
-        return Response({'suggestions': res})
+        floors = suggest_floor_placement(ids)
+        return Response({'suggestions': res, 'floor_suggestions': floors})
 
     @action(detail=False, methods=["post"], url_path="create-in-cell")
     def create_in_cell(self, request):
