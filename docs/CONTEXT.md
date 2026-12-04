@@ -250,3 +250,8 @@
 ## 2026-12-04 — mobile-place-card закрыт, очередь mobile-sorting-helper
 - Закрыто: mobile-place-card (девайс-чек отложен). ОТКРЫТЫ/отложены до планшета: fix/3.x-mobile-tree-description, fix/3.x-mobile-create-ux.
 - Следующая пачка: mobile-sorting-helper (скоринг, кандидаты-стопки, свободный ярус, Разместить все — паритет web SuggestPlacementDialog).
+
+
+## 2026-12-04 — mobile-sorting-helper закрыт, очередь mobile-smart-suggestions
+- Закрыто: mobile-sorting-helper (девайс-чек отложен). ОТКРЫТЫ/отложены до планшета: fix/3.x-mobile-tree-description, fix/3.x-mobile-create-ux.
+- Следующая пачка: mobile-smart-suggestions (подсказки ввода Н/З/ТИ/участок, паритет веб-автокомплита).
