@@ -190,6 +190,54 @@ export function useCreateFloorPlace() {
     });
 }
 
+export interface ZoneRowUpdatePayload {
+    code?: string;
+    orientation?: RowOrientation;
+    description?: string;
+}
+
+export interface FloorPlaceUpdatePayload {
+    code?: number;
+    description?: string;
+}
+
+export function useUpdateZoneRow() {
+    const inv = useInvalidateZones();
+    return useMutation({
+        mutationFn: async ({ id, payload }: { id: number; payload: ZoneRowUpdatePayload }) =>
+            (await apiClient.patch<ZoneRow>("/storage/zone-rows/" + id + "/", payload)).data,
+        onSuccess: inv,
+    });
+}
+
+export function useDeleteZoneRow() {
+    const inv = useInvalidateZones();
+    return useMutation({
+        mutationFn: async (id: number) => {
+            await apiClient.delete("/storage/zone-rows/" + id + "/");
+        },
+        onSuccess: inv,
+    });
+}
+
+export function useUpdateFloorPlace() {
+    const inv = useInvalidateZones();
+    return useMutation({
+        mutationFn: async ({ id, payload }: { id: number; payload: FloorPlaceUpdatePayload }) =>
+            (await apiClient.patch<FloorPlace>("/storage/floor-places/" + id + "/", payload)).data,
+        onSuccess: inv,
+    });
+}
+
+export function useDeleteFloorPlace() {
+    const inv = useInvalidateZones();
+    return useMutation({
+        mutationFn: async (id: number) => {
+            await apiClient.delete("/storage/floor-places/" + id + "/");
+        },
+        onSuccess: inv,
+    });
+}
 /** Поставить одну тару на место+ярус (одиночное создание, проверенный путь). */
 export function useCreateFloorContainer() {
     const qc = useQueryClient();
