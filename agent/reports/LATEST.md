@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 47315296173
-- ветка: feature/3.x-migration
+- run: 47316372803
+- ветка: fix/3.x-mobile-smart-suggestions
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Backend (Django) | success | — |
 | Mobile (Flutter) | success | — |
 | Web (React) | success | — |
+| Backend (Django) | success | — |
 | Report (agent) | in_progress | — |
