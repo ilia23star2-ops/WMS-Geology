@@ -10,6 +10,10 @@ import "../services/zone_service.dart";
 import "../models/catalog.dart";
 import "../services/catalog_service.dart";
 import "../widgets/zone_entity_dialog.dart";
+import "../screens/container_detail_screen.dart";
+import "../services/container_service.dart";
+import "../widgets/place_card_sheet.dart";
+import "../widgets/place_container_dialog.dart";
 import "../widgets/zone_scheme_view.dart";
 
 class ZonesScreen extends StatefulWidget {
@@ -94,23 +98,62 @@ class _ZonesScreenState extends State<ZonesScreen> {
     await _createEntity("zone", roomId);
   }
 
-  void _info(String title, List<String> lines) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: lines.map((t) => Text(t)).toList()),
-        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text("Закрыть"))],
-      ),
-    );
+
+  ContainerService get _containers => context.read<ContainerService>();
+
+  Future<void> _refreshScheme() async {
+    final z = _zone;
+    final rowId = _row?.id;
+    if (z == null) return;
+    await _openZone(z, initialRowId: rowId);
   }
 
-  void _levelTap(ZoneSchemePlace p, ZoneSchemeLevel? l) {
-    if (l != null) {
-      _info("Стопка ${p.code} · ярус ${l.level}", ["Тара #${l.containerId}", "Номер: ${l.number ?? "—"}", "Н/З: ${l.nz ?? "—"}", "ТИ: ${l.research ?? "—"}"]);
-    } else {
-      _info("Стопка ${p.code}", ["Постановка тары — следующий заход zones-mobile."]);
+  Future<void> _openContainerCard(int id) async {
+    final c = await _containers.fetchById(id);
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ContainerDetailScreen(container: c)));
+    await _refreshScheme();
+  }
+
+  Future<void> _moveContainerCard(int id) async {
+    await showDialog<void>(context: context, builder: (_) => PlaceContainerDialog(containerId: id));
+    await _refreshScheme();
+  }
+
+  Future<void> _removeContainerCard(int id, String label, int placeCode) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text("Убрать с места"),
+        content: Text("Убрать тару $label со стопки $placeCode? Она вернётся в статус «Ожидает размещения»."),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text("Отмена")),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text("Убрать")),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      await _containers.update(id, placeRemovePayload());
+      await _refreshScheme();
+    } catch (_) {
+      if (mounted) setState(() => _error = "Не удалось убрать тару с места.");
     }
+  }
+
+  Future<void> _levelTap(ZoneSchemePlace p, ZoneSchemeLevel? l) async {
+    final room = _rooms.where((r) => r.id == (_zone?.room ?? -1));
+    final address = [room.isNotEmpty ? room.first.label : "", _zone?.code ?? "", _row?.code ?? "", p.code.toString()].where((x) => x.isNotEmpty).join(" / ");
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => PlaceCardSheet(
+        address: address,
+        place: p,
+        onOpen: (id) { Navigator.pop(ctx); _openContainerCard(id); },
+        onMove: (id) { Navigator.pop(ctx); _moveContainerCard(id); },
+        onRemove: (id, label) { Navigator.pop(ctx); _removeContainerCard(id, label, p.code); },
+      ),
+    );
   }
 
   @override
