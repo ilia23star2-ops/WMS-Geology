@@ -511,6 +511,10 @@ class ContainerViewSet(viewsets.ModelViewSet):
         if old_place is not None and container is not None and container.floor_place_id != old_place:
             collapse_floor_stack(old_place, old_level)
 
+        # Статусы проб следуют за статусом тары (как в bulk-place).
+        if container is not None:
+            sync_sample_status_for_container(container)
+
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
         force = request.query_params.get("force", "false").lower() in ("true", "1")
