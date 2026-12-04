@@ -478,3 +478,19 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - zones-crud-tree закрыт 2026-12-04: узлы Стопка K в дереве (клик → карточка места), правки ряда/стопки, удаление с подтверждением и 409-гардом при таре, описания второй строкой, сообщения без терминов.
 
 - sorting-helper-zones закрыт 2026-12-04: floor_suggestions, скоринг без инфляции, стопки выше ячеек при полных совпадениях, синхронизация проб при PATCH тары.
+
+
+### Принцип паритета платформ (2026-12-04)
+- Большинство функций — для web и mobile; сначала web, затем адаптация. Исключения по техвозможностям: скан/камера — mobile, OCR-review и Excel-приёмка — web.
+- [ ] mobile-sorting-helper: помощник размещения на планшете (паритет web SuggestPlacementDialog). Изменение 1.130 владельцем продукта.
+- [ ] mobile-pool: пул печати на планшете; старт после полной реализации пула на web.
+- Очередь мобильных пачек: zones-create-mobile → mobile-place-card → mobile-sorting-helper → mobile-smart-suggestions → P1 реестр проб/партии печати → mobile-pool (после web-пула) → P0 полевые.
+- Источник: решение владельца продукта 2026-12-04, DECISIONS «Паритет платформ web и mobile».
+
+
+### Единообразие интерфейсов и аудит порта (2026-12-04, по коду)
+- Правило: интерфейсы web и mobile максимально одинаковы (подписи/формулировки/сценарии); отступления только по техневозможности.
+- Аудит web→mobile: нет CRUD зон (zones-create-mobile), карточки стопки с действиями (mobile-place-card), помощника (mobile-sorting-helper), подсказок (mobile-smart-suggestions), реестра проб grouped (P1), партий печати (P1), пула (mobile-pool после web), отгрузок/актуализации (P0), update/delete справочников (P0), create-in-cell и PalletDialog (topology-cell-edit), переупаковки проб (mobile-repack — новый пункт), Н/З manage (web) + read-only mobile (P1).
+- [ ] mobile-repack: переупаковка проб между тарой (паритет web RepackSamplesDialog).
+- Исключения (не портируем): скан/камера mobile-only; OCR approve/review web; Excel-приёмка web; токены web; OfflineImport web.
+- Паритет уже есть: топология/схемы/QR-пачка, зоны просмотр, тара create/edit/fill/bulk/history, пробы edit/dispose/restore, офлайн/конфликты, сканер, PDF-этикетки.
