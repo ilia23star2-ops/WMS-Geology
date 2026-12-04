@@ -1,6 +1,7 @@
 /// Сервис тары (c-7c, c-7d, c-7e-2, c-9, c-9-fill-offline-2b, c-2d-2a, c-2d-2c, c-2d-2c-fix-1, c-8b).
 library;
 
+import '../models/placement_suggestion.dart';
 import 'dart:convert';
 
 import '../db/container_dao.dart';
@@ -487,6 +488,12 @@ class ContainerService {
         await _setPendingSync(id, true);
       } catch (_) {}
     }
+  }
+
+  /// Рекомендации размещения (mobile-sorting-helper, паритет web suggest-placement).
+  Future<PlacementSuggestions> fetchSuggestPlacement(List<int> ids) async {
+    final r = await _client.get<dynamic>('/storage/containers/suggest-placement/?container_ids=${ids.join(",")}');
+    return PlacementSuggestions.fromJson(r.data as Map<String, dynamic>);
   }
 
   Future<List<int>> fetchLabelPdf(int id) {
