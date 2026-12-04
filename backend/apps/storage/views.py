@@ -881,8 +881,34 @@ class ZoneRowViewSet(viewsets.ModelViewSet):
     serializer_class = ZoneRowSerializer
     permission_classes = [IsAuthenticated]
 
+    def destroy(self, request, *args, **kwargs):
+        row = self.get_object()
+        force = request.query_params.get("force") == "true"
+        qs = Container.objects.filter(floor_place__row=row)
+        if qs.exists() and not force:
+            return Response(
+                {"error": "В ряду есть тара. Сначала уберите её с мест или удалите с force=true."},
+                status=409,
+            )
+        if force:
+            qs.delete()
+        return super().destroy(request, *args, **kwargs)
+
 
 class FloorPlaceViewSet(viewsets.ModelViewSet):
     queryset = FloorPlace.objects.select_related("row")
     serializer_class = FloorPlaceSerializer
     permission_classes = [IsAuthenticated]
+
+    def destroy(self, request, *args, **kwargs):
+        place = self.get_object()
+        force = request.query_params.get("force") == "true"
+        qs = Container.objects.filter(floor_place=place)
+        if qs.exists() and not force:
+            return Response(
+                {"error": "В стопке есть тара. Сначала уберите её с места или удалите с force=true."},
+                status=409,
+            )
+        if force:
+            qs.delete()
+        return super().destroy(request, *args, **kwargs)
