@@ -484,7 +484,7 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - Большинство функций — для web и mobile; сначала web, затем адаптация. Исключения по техвозможностям: скан/камера — mobile, OCR-review и Excel-приёмка — web.
 - [ ] mobile-sorting-helper: помощник размещения на планшете (паритет web SuggestPlacementDialog). Изменение 1.130 владельцем продукта.
 - [ ] mobile-pool: пул печати на планшете; старт после полной реализации пула на web.
-- Очередь мобильных пачек: zones-create-mobile ✅ → mobile-place-card ✅ → mobile-sorting-helper (следующая) → mobile-smart-suggestions → P1 реестр проб/партии печати → mobile-pool (после web-пула) → P0 полевые.
+- Очередь мобильных пачек: zones-create-mobile ✅ → mobile-place-card ✅ → mobile-sorting-helper ✅ → mobile-smart-suggestions (следующая) → mobile-smart-suggestions → P1 реестр проб/партии печати → mobile-pool (после web-пула) → P0 полевые.
 - Источник: решение владельца продукта 2026-12-04, DECISIONS «Паритет платформ web и mobile».
 
 
@@ -506,4 +506,10 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 ### mobile-place-card закрыт (2026-12-04, девайс-чек отложен)
 - Заходы 1-2: PlaceCardSheet (адрес Комната/Зона/Ряд/Стопка, ярусы, Н/З·ТИ, действия) + placeRemovePayload/placeContainerLabel + тесты; подключение в zones_screen и topology_screen вместо примитивных диалогов; Убрать = подтверждение + PATCH снятия + уплотнение стопки. 428 тестов, analyze 0.
 - Следующая пачка очереди: mobile-sorting-helper (помощник размещения на планшете, паритет web SuggestPlacementDialog).
+- Девайс-чек отложен до планшета (см. ISSUES).
+
+
+### mobile-sorting-helper закрыт (2026-12-04, девайс-чек отложен)
+- Заходы 1-3: модели suggest-placement + fetchSuggestPlacement + visibleCellSuggestions (топ-уровень скоринга); виджет Куда поставить? (блоки ячеек и стопок, floorsFirst, чипы Лучший вариант/Свободный ярус/Заполнено, группы Н/З · ТИ, чекбоксы, Разместить все, постановка в стопку через PATCH floor_place/floor_level/status ACTIVE); точки входа в реестре тары: Куда поставить? для Ожидает размещения и Переместить для размещённых. 434 теста, analyze 0.
+- Следующая пачка очереди: mobile-smart-suggestions (подсказки ввода Н/З/ТИ/участок).
 - Девайс-чек отложен до планшета (см. ISSUES).
