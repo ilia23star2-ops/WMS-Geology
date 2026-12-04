@@ -240,3 +240,8 @@
 
 ## 2026-12-04 — канон карточки docs/PROJECT.md
 - Читать карточку из docs/PROJECT.md (корневой PROJECT.md — указатель). Стратегия: паритет платформ + единообразие интерфейсов.
+
+
+## 2026-12-04 — zones-create-mobile закрыт, очередь mobile-place-card
+- Закрыто: zones-create-mobile (девайс-чек отложен). ОТКРЫТЫ/отложены: fix/3.x-mobile-tree-description, fix/3.x-mobile-create-ux.
+- Следующая пачка: mobile-place-card (карточка стопки с действиями, паритет web PlaceCardDialog).

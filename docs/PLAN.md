@@ -423,7 +423,7 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - [x] zones-backend: модели Zone/ZoneRow/FloorPlace + Container.floor_place/floor_level, миграция, API, тесты.
 - [x] zones-web: схема зоны в топологии (ряды по ориентации, стопки), CRUD.
 - [x] zones-mobile: зоны деревом внутри комнаты (как веб), визуальные схемы рядов/стопок, просмотр ярусов; mobile 422 теста.
-- [ ] zones-create-mobile: создание зоны/ряда/места на планшете (паритет с веб). Источник: zones-mobile, 2026-12-02.
+- [x] zones-create-mobile: создание зоны/ряда/места на планшете (паритет с веб). Источник: zones-mobile, 2026-12-02.
 - [ ] web-zone-create: кнопка «+ зона» для пустой комнаты в веб-топологии. Источник: zones-mobile, 2026-12-02.
 Дизайн: docs/ZONES-DESIGN.md.
 
@@ -494,3 +494,10 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - [ ] mobile-repack: переупаковка проб между тарой (паритет web RepackSamplesDialog).
 - Исключения (не портируем): скан/камера mobile-only; OCR approve/review web; Excel-приёмка web; токены web; OfflineImport web.
 - Паритет уже есть: топология/схемы/QR-пачка, зоны просмотр, тара create/edit/fill/bulk/history, пробы edit/dispose/restore, офлайн/конфликты, сканер, PDF-этикетки.
+
+
+### zones-create-mobile закрыт (2026-12-04, девайс-чек отложен)
+- Заходы 1-2: zoneEntityPayload + create/update + ZoneEntityDialog (подписи как web ZoneEntityDialog); кнопки создания в zones_screen и дереве топологии. 426 тестов, analyze 0.
+- [ ] zones-edit-mobile: правка/удаление узлов зона/ряд/стопка на планшете (паритет web). Источник: zones-create-mobile, 2026-12-04.
+- [ ] zones-offline-create: создание зон/рядов/стопок офлайн через sync_queue (localRef=negativeId). Источник: zones-create-mobile, 2026-12-04.
+- Девайс-чек отложен до планшета (см. ISSUES). Следующая пачка очереди: mobile-place-card.
