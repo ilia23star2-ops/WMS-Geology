@@ -201,13 +201,13 @@ export default function ContainerDetailDialog({
                                 <span><b>ТИ:</b> {container.draft_research_type_name || "—"}</span>
                                 <span><b>Участок:</b> {container.draft_site_name || "—"}</span>
                                 <span><b>Статус:</b> {CONTAINER_STATUS_LABELS[container.status] ?? container.status}</span>
+                                {container.status === "ACTIVE" && (container.cell_full_address || container.floor_address) && (
+                                    <span style={{ flexBasis: "100%" }}>
+                                        <b>Хранится в:</b>{" "}
+                                        {(container.cell_full_address ?? container.floor_address ?? "").split("/").map((part) => part.trim()).join(" / ")}
+                                    </span>
+                                )}
                             </Stack>
-                        {container.status === "ACTIVE" && (container.cell_full_address || container.floor_address) && (
-                            <Typography variant="body2" color="text.secondary">
-                                <b>Хранится в:</b>{" "}
-                                {(container.cell_full_address ?? container.floor_address ?? "").split("/").map((part) => part.trim()).join(" / ")}
-                            </Typography>
-                        )}
 
                             {(container.comment || container.comment_template_text) && (
                                 <Box sx={{ mt: 1, typography: "body2" }}>
