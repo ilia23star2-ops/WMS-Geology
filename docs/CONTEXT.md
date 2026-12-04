@@ -219,3 +219,9 @@
 - Следующая пачка: sorting-helper-zones (помощник размещения учитывает зоны/ряды/стопки, свободный ярус = верх+1).
 - ОТКРЫТА fix/3.x-mobile-create-ux: девайс-чек отложен до планшета; авто-выбор свободного яруса и подсказки по иерархии (паритет с веб).
 - Очередь далее: mobile-tree-description, zones-create-mobile, topology-ocr-floor, topology-locate-levels, topology-data-audit.
+
+
+## 2026-12-04 — sorting-helper-zones закрыт
+- Следующая пачка: mobile-tree-description (описания узлов дерева на мобильном, паритет с веб).
+- ОТКРЫТА fix/3.x-mobile-create-ux: девайс-чек отложен до планшета; авто-выбор свободного яруса и подсказки по иерархии.
+- Очередь далее: zones-create-mobile, topology-ocr-floor, topology-locate-levels, topology-data-audit.
