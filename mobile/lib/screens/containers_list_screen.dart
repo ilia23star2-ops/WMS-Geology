@@ -13,6 +13,7 @@ import '../services/container_service.dart';
 import '../widgets/container_location_dialog.dart';
 import '../widgets/create_containers_dialog.dart';
 import '../widgets/place_container_dialog.dart';
+import '../widgets/suggest_placement_dialog.dart';
 import 'container_detail_screen.dart';
 
 class ContainersListScreen extends StatefulWidget {
@@ -169,6 +170,15 @@ class _ContainersListScreenState extends State<ContainersListScreen> {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Тара размещена')));
     }
+    _loadPage();
+  }
+
+  Future<void> _openSuggest(Container c, {required bool isMove}) async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => SuggestPlacementDialog(containerIds: [c.id], isMove: isMove),
+    );
+    if (!mounted) return;
     _loadPage();
   }
 
@@ -583,8 +593,20 @@ class _ContainersListScreenState extends State<ContainersListScreen> {
             icon: const Icon(Icons.inventory_2_outlined, size: 18),
             label: const Text('Разместить'),
           ),
+          TextButton.icon(
+            onPressed: () => _openSuggest(c, isMove: false),
+            icon: const Icon(Icons.lightbulb_outline, size: 18),
+            label: const Text('Куда поставить?'),
+          ),
         ];
       case ContainerStatus.active:
+        return [
+          TextButton.icon(
+            onPressed: () => _openSuggest(c, isMove: true),
+            icon: const Icon(Icons.swap_horiz, size: 18),
+            label: const Text('Переместить'),
+          ),
+        ];
       case ContainerStatus.inTransit:
       case ContainerStatus.issued:
       case ContainerStatus.unknown:
