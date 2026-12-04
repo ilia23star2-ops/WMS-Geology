@@ -4,6 +4,31 @@ library;
 import "../models/zone.dart";
 import "api_client.dart";
 
+/// Payload создания/правки сущности зоны (паритет web ZoneEntityDialog).
+Map<String, dynamic> zoneEntityPayload({
+  required String kind,
+  required String code,
+  String name = "",
+  String orientation = "horizontal",
+  String description = "",
+  int? parentId,
+}) {
+  final payload = <String, dynamic>{
+    "code": kind == "floor-place" ? int.tryParse(code) ?? code : code,
+    "description": description,
+  };
+  if (kind == "zone") {
+    payload["name"] = name;
+    if (parentId != null) payload["room"] = parentId;
+  } else if (kind == "zone-row") {
+    payload["orientation"] = orientation == "vertical" ? "vertical" : "horizontal";
+    if (parentId != null) payload["zone"] = parentId;
+  } else if (parentId != null) {
+    payload["row"] = parentId;
+  }
+  return payload;
+}
+
 class ZoneService {
   ZoneService({required this.api});
   final ApiClient api;
@@ -16,6 +41,16 @@ class ZoneService {
   Future<List<ZoneRow>> fetchZoneRows() async {
     final r = await api.get<dynamic>("/storage/zone-rows/");
     return zoneListPayload(r.data).map(ZoneRow.fromJson).toList();
+  }
+
+  String _path(String kind) => kind == "zone" ? "/storage/zones/" : kind == "zone-row" ? "/storage/zone-rows/" : "/storage/floor-places/";
+
+  Future<void> createZoneEntity(String kind, Map<String, dynamic> payload) async {
+    await api.post<dynamic>(_path(kind), data: payload);
+  }
+
+  Future<void> updateZoneEntity(String kind, int id, Map<String, dynamic> payload) async {
+    await api.patch<dynamic>("${_path(kind)}$id/", data: payload);
   }
 
   Future<ZoneScheme> fetchZoneScheme(int zoneId) async {

@@ -25,6 +25,7 @@ import '../utils/cell_label.dart';
 import '../utils/scheme_rows.dart';
 import '../widgets/topology_scheme.dart';
 import '../widgets/zone_scheme_view.dart';
+import '../widgets/zone_entity_dialog.dart';
 import '../models/zone.dart';
 import '../providers/auth_provider.dart';
 import '../services/zone_service.dart';
@@ -307,6 +308,14 @@ class _TopologyScreenState extends State<TopologyScreen> {
     } catch (_) {}
   }
 
+  Future<void> _createZoneEntity(String kind, int parentId) async {
+    final msg = await showDialog<String>(context: context, builder: (_) => ZoneEntityDialog(kind: kind, parentId: parentId));
+    if (!mounted || msg == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    await _loadZonesData();
+    if (_selKind == 'zone' && _selId != null) await _loadZoneScheme(_selId!);
+  }
+
   Iterable<Widget> _zoneNodes(int roomId) {
     return _zones.where((z) => z.room == roomId).map((z) => _node(
       nodeKey: 'zone-${z.id}',
@@ -317,11 +326,13 @@ class _TopologyScreenState extends State<TopologyScreen> {
         setState(() { _selKind = 'zone'; _selId = z.id; _zoneRow = null; });
         _loadZoneScheme(z.id);
       },
+      onAdd: () => _createZoneEntity('zone-row', z.id),
       children: _zoneRows.where((r) => r.zone == z.id).map((r) => ListTile(
         dense: true,
         contentPadding: const EdgeInsets.only(left: 40, right: 4),
         selected: _selKind == 'row' && _selId == r.id,
         title: Text(['Ряд', r.code].join(' · ')),
+        trailing: IconButton(tooltip: 'Создать стопку', visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline), onPressed: () => _createZoneEntity('floor-place', r.id)),
         onTap: () {
           final m = (_zoneScheme?.rows ?? const <ZoneSchemeRow>[]).where((x) => x.id == r.id);
           setState(() { _selKind = 'row'; _selId = r.id; _zoneRow = m.isNotEmpty ? m.first : null; });
@@ -731,6 +742,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                         ),
                       ),
                       ..._zoneNodes(room.id),
+                      TextButton.icon(onPressed: () => _createZoneEntity('zone', room.id), icon: const Icon(Icons.add), label: const Text('Зона')),
                     ],
                   ),
                 ),
