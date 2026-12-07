@@ -17,6 +17,7 @@ import '../providers/sync_provider.dart';
 import '../services/catalog_service.dart';
 import '../services/sample_service.dart';
 import '../utils/sample_range_parser.dart';
+import 'sync_pending_badge.dart';
 
 class SampleEditDialog extends StatefulWidget {
   const SampleEditDialog({
@@ -100,13 +101,12 @@ class _SampleEditDialogState extends State<SampleEditDialog> {
 
   bool get _isDisposed => widget.initial.status == SampleStatus.disposed;
 
-  void _showQueuedAndPop() {
+  /// offline-uuid-3б-3: единый текст результата онлайн и офлайн.
+  void _showResultAndPop(String done, {bool queued = false}) {
     if (!mounted) return;
-    _refreshSync();
+    if (queued) _refreshSync();
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Сохранено офлайн. Отправится при синхронизации.'),
-      ),
+      SnackBar(content: Text(syncResultMessage(done: done, queued: queued))),
     );
     Navigator.of(context).pop(true);
   }
@@ -171,8 +171,7 @@ class _SampleEditDialogState extends State<SampleEditDialog> {
         newWellName: newWellName,
       );
       if (!mounted) return;
-      _refreshSync();
-      Navigator.of(context).pop(true);
+      _showResultAndPop('Сохранено', queued: true);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -210,12 +209,8 @@ class _SampleEditDialogState extends State<SampleEditDialog> {
         'site': _siteId,
         'status': sampleStatusToApi(_status),
       }, containerId: widget.containerId);
-      if (outcome == OnlineOutcome.queued) {
-        _showQueuedAndPop();
-        return;
-      }
       if (!mounted) return;
-      Navigator.of(context).pop(true);
+      _showResultAndPop('Сохранено', queued: outcome == OnlineOutcome.queued);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -240,8 +235,7 @@ class _SampleEditDialogState extends State<SampleEditDialog> {
           status: SampleStatus.disposed,
         );
         if (!mounted) return;
-        _refreshSync();
-        Navigator.of(context).pop(true);
+        _showResultAndPop('Проба утилизирована', queued: true);
       } catch (e) {
         if (!mounted) return;
         setState(() {
@@ -292,12 +286,8 @@ class _SampleEditDialogState extends State<SampleEditDialog> {
         reason: reason,
         containerId: widget.containerId,
       );
-      if (outcome == OnlineOutcome.queued) {
-        _showQueuedAndPop();
-        return;
-      }
       if (!mounted) return;
-      Navigator.of(context).pop(true);
+      _showResultAndPop('Проба утилизирована', queued: outcome == OnlineOutcome.queued);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -322,8 +312,7 @@ class _SampleEditDialogState extends State<SampleEditDialog> {
           status: SampleStatus.pendingPlacement,
         );
         if (!mounted) return;
-        _refreshSync();
-        Navigator.of(context).pop(true);
+        _showResultAndPop('Проба возвращена', queued: true);
       } catch (e) {
         if (!mounted) return;
         setState(() {
@@ -343,12 +332,8 @@ class _SampleEditDialogState extends State<SampleEditDialog> {
         widget.initial.id,
         containerId: widget.containerId,
       );
-      if (outcome == OnlineOutcome.queued) {
-        _showQueuedAndPop();
-        return;
-      }
       if (!mounted) return;
-      Navigator.of(context).pop(true);
+      _showResultAndPop('Проба возвращена', queued: outcome == OnlineOutcome.queued);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -394,20 +379,15 @@ class _SampleEditDialogState extends State<SampleEditDialog> {
           containerId: widget.containerId,
         );
         if (!mounted) return;
-        _refreshSync();
-        Navigator.of(context).pop(true);
+        _showResultAndPop('Проба удалена', queued: true);
         return;
       }
       final outcome = await service.deleteSample(
         widget.initial.id,
         containerId: widget.containerId,
       );
-      if (outcome == OnlineOutcome.queued) {
-        _showQueuedAndPop();
-        return;
-      }
       if (!mounted) return;
-      Navigator.of(context).pop(true);
+      _showResultAndPop('Проба удалена', queued: outcome == OnlineOutcome.queued);
     } catch (e) {
       if (!mounted) return;
       setState(() {
