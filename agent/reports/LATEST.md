@@ -1,7 +1,7 @@
 # Отчёт CI
 
-- run: 47780019060
-- ветка: fix/3.x-offline-uuid-4b-mobile-catalogs
+- run: 47782753275
+- ветка: fix/3.x-offline-uuid-4v-topology
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
