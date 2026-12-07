@@ -23,6 +23,7 @@ import 'scanner_screen.dart';
 import 'sync_screen.dart';
 import 'topology_screen.dart';
 import 'samples_screen.dart';
+import 'print_batches_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -101,6 +102,11 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _openSamples() async {
     await Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const SamplesScreen()));
+  }
+
+  Future<void> _openPrintBatches() async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const PrintBatchesScreen()));
   }
 
   void _showComingSoon(String section) {
@@ -309,7 +315,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           _drawerStub(context, Icons.assignment_outlined, 'Наряд-заказы'),
           _drawerStub(context, Icons.move_to_inbox_outlined, 'Приёмка'),
-          _drawerStub(context, Icons.print_outlined, 'Печать'),
+          ListTile(
+            leading: const Icon(Icons.print_outlined),
+            title: const Text('Печать'),
+            onTap: () {
+              Navigator.of(context).pop();
+              _openPrintBatches();
+            },
+          ),
           ListTile(
             leading: const Icon(Icons.account_tree_outlined),
             title: const Text('Топология'),
