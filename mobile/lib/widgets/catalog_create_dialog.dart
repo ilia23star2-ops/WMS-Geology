@@ -14,7 +14,7 @@
 ///   серверные дефолты / опциональность.
 ///
 /// c-8-catalog-create-offline: при офлайне создаётся локально (negative ID),
-/// SnackBar «Создано офлайн. Отправится при синхронизации.».
+/// SnackBar — единый текст результата (offline-uuid-3б): название видно всегда.
 /// В `sync_queue` уходит POST с `localRef = negativeId`; `SyncPusher`
 /// во втором заходе маппит ID и обновляет зависимые операции.
 library;
@@ -25,6 +25,7 @@ import 'package:provider/provider.dart';
 import '../models/catalog.dart';
 import '../services/api_client.dart';
 import '../services/catalog_service.dart';
+import 'sync_pending_badge.dart';
 
 class CatalogCreateDialog extends StatefulWidget {
   const CatalogCreateDialog({
@@ -230,13 +231,15 @@ class _CatalogCreateDialogState extends State<CatalogCreateDialog> {
       final created = await service.create(widget.kind, payload);
       if (!mounted) return;
 
-      // c-8-catalog-create-offline: SnackBar по результату.
+      // offline-uuid-3б: единый текст, название видно и офлайн.
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            created.queued
-                ? 'Создано офлайн. Отправится при синхронизации.'
-                : 'Создано: ${created.raw['name'] ?? created.raw['code'] ?? created.id}',
+            syncResultMessage(
+              done: 'Создано',
+              subject: created.raw['name'] ?? created.raw['code'] ?? created.id,
+              queued: created.queued,
+            ),
           ),
         ),
       );

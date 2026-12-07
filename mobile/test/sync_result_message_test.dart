@@ -1,0 +1,23 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wms_geology_mobile/widgets/sync_pending_badge.dart';
+
+void main() {
+  test('онлайн: количество', () {
+    expect(syncResultMessage(done: 'Создано тар', count: 3), 'Создано тар: 3');
+  });
+  test('офлайн: та же база + каноническая фраза', () {
+    expect(syncResultMessage(done: 'Создано тар', count: 3, queued: true), 'Создано тар: 3 · Ожидает синхронизации');
+  });
+  test('название субъекта', () {
+    expect(syncResultMessage(done: 'Создано', subject: 'Ящик'), 'Создано: Ящик');
+  });
+  test('название видно и офлайн', () {
+    expect(syncResultMessage(done: 'Создано', subject: 'Ящик', queued: true), 'Создано: Ящик · Ожидает синхронизации');
+  });
+  test('без субъекта и количества', () {
+    expect(syncResultMessage(done: 'Сохранено'), 'Сохранено');
+  });
+  test('пустой субъект не даёт двоеточия', () {
+    expect(syncResultMessage(done: 'Создано', subject: ''), 'Создано');
+  });
+}
