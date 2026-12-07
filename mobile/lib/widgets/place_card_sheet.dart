@@ -17,7 +17,7 @@ Map<String, dynamic> placeRemovePayload() => <String, dynamic>{
 String placeContainerLabel(String? number, int id) => (number == null || number.isEmpty) ? "#$id" : number;
 
 class PlaceCardSheet extends StatelessWidget {
-  const PlaceCardSheet({super.key, required this.address, required this.place, required this.onOpen, required this.onMove, required this.onRemove, this.busy = false, this.error});
+  const PlaceCardSheet({super.key, required this.address, required this.place, required this.onOpen, required this.onMove, required this.onRemove, this.busy = false, this.error, this.onEditPlace, this.onDeletePlace});
   final String address;
   final ZoneSchemePlace? place;
   final void Function(int containerId) onOpen;
@@ -25,6 +25,8 @@ class PlaceCardSheet extends StatelessWidget {
   final void Function(int containerId, String label) onRemove;
   final bool busy;
   final String? error;
+  final VoidCallback? onEditPlace;
+  final VoidCallback? onDeletePlace;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +59,11 @@ class PlaceCardSheet extends StatelessWidget {
                       ),
                   ]),
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text("Закрыть"))],
+      actions: [
+        if (onEditPlace != null) TextButton(onPressed: onEditPlace, child: const Text("Правка")),
+        if (onDeletePlace != null) TextButton(onPressed: onDeletePlace, child: const Text("Удалить")),
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text("Закрыть")),
+      ],
     );
   }
 }

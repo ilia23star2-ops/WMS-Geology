@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 47745990564
-- ветка: feature/3.x-migration
+- run: 47746496300
+- ветка: fix/3.x-mobile-zones-edit
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Backend (Django) | success | — |
-| Mobile (Flutter) | success | — |
 | Web (React) | success | — |
+| Mobile (Flutter) | success | — |
+| Backend (Django) | success | — |
 | Report (agent) | in_progress | — |
