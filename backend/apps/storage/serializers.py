@@ -60,31 +60,49 @@ class ContainerTypeSerializer(UuidIdempotentCreateMixin, serializers.ModelSerial
 # ============================================================
 # Топология
 # ============================================================
-class RoomSerializer(serializers.ModelSerializer):
+class RoomSerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
+    # offline-uuid-4в: клиентский UUID (идемпотентное создание).
+    uuid = serializers.UUIDField(required=False, allow_null=True, default=None)
+
+
     class Meta:
         model = Room
-        fields = ["id", "name", "description"]
+        fields = ["id", "uuid", "name", "description"]
 
 
-class RackSerializer(serializers.ModelSerializer):
+class RackSerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
+    # offline-uuid-4в: клиентский UUID (идемпотентное создание).
+    uuid = serializers.UUIDField(required=False, allow_null=True, default=None)
+
+
     class Meta:
         model = Rack
-        fields = ["id", "room", "code", "description"]
+        fields = ["id", "uuid", "room", "code", "description"]
 
 
-class SectionSerializer(serializers.ModelSerializer):
+class SectionSerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
+    # offline-uuid-4в: клиентский UUID (идемпотентное создание).
+    uuid = serializers.UUIDField(required=False, allow_null=True, default=None)
+
+
     class Meta:
         model = Section
-        fields = ["id", "rack", "code", "qr_code", "description"]
+        fields = ["id", "uuid", "rack", "code", "qr_code", "description"]
 
 
-class TierSerializer(serializers.ModelSerializer):
+class TierSerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
+    # offline-uuid-4в: клиентский UUID (идемпотентное создание).
+    uuid = serializers.UUIDField(required=False, allow_null=True, default=None)
+
+
     class Meta:
         model = Tier
-        fields = ["id", "section", "code", "level_number", "description"]
+        fields = ["id", "uuid", "section", "code", "level_number", "description"]
 
 
-class CellSerializer(serializers.ModelSerializer):
+class CellSerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
+    # offline-uuid-4в: клиентский UUID (идемпотентное создание).
+    uuid = serializers.UUIDField(required=False, allow_null=True, default=None)
     # ТД-37: отдаем данные о поддоне сразу, чтобы фронтенд не делал N+1.
     pallet_id = serializers.IntegerField(
         source="pallet.id", read_only=True, default=None,
@@ -137,6 +155,7 @@ class CellSerializer(serializers.ModelSerializer):
         model = Cell
         fields = [
             "id",
+            "uuid",
             "tier",
             "code",
             "full_address",

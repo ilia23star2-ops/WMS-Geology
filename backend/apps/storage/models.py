@@ -25,6 +25,14 @@ from .catalogs import ContainerComment  # noqa: F401
 class Room(models.Model):
     """Комната — верхний уровень топологии склада."""
 
+    # offline-uuid-4в: клиентский UUID для офлайн-создания без remap.
+    uuid = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False,
+        help_text="UUID записи. Клиент может задать свой при создании; повтор идемпотентен.",
+    )
+
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True, default="")
 
@@ -39,6 +47,14 @@ class Room(models.Model):
 
 class Rack(models.Model):
     """Стеллаж внутри комнаты."""
+
+    # offline-uuid-4в: клиентский UUID для офлайн-создания без remap.
+    uuid = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False,
+        help_text="UUID записи. Клиент может задать свой при создании; повтор идемпотентен.",
+    )
 
     room = models.ForeignKey(
         Room, on_delete=models.CASCADE, related_name="racks",
@@ -62,6 +78,14 @@ class Rack(models.Model):
 
 class Section(models.Model):
     """Секция (пролёт) внутри стеллажа. Содержит 4 яруса A–D."""
+
+    # offline-uuid-4в: клиентский UUID для офлайн-создания без remap.
+    uuid = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False,
+        help_text="UUID записи. Клиент может задать свой при создании; повтор идемпотентен.",
+    )
 
     rack = models.ForeignKey(
         Rack, on_delete=models.CASCADE, related_name="sections",
@@ -106,6 +130,14 @@ class Section(models.Model):
 class Tier(models.Model):
     """Ярус внутри секции. Кодовое обозначение — A, B, C, D (снизу вверх)."""
 
+    # offline-uuid-4в: клиентский UUID для офлайн-создания без remap.
+    uuid = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False,
+        help_text="UUID записи. Клиент может задать свой при создании; повтор идемпотентен.",
+    )
+
     CODE_CHOICES = [
         ("A", "A (нижний)"),
         ("B", "B"),
@@ -136,6 +168,14 @@ class Tier(models.Model):
 
 class Cell(models.Model):
     """Ячейка на ярусе. Вмещает ровно 1 поддон."""
+
+    # offline-uuid-4в: клиентский UUID для офлайн-создания без remap.
+    uuid = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False,
+        help_text="UUID записи. Клиент может задать свой при создании; повтор идемпотентен.",
+    )
 
     CELL_TYPE_STANDARD = "STANDARD"
     CELL_TYPE_CORE = "CORE"

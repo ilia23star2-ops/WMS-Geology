@@ -55,3 +55,11 @@ def test_uuid_generated_and_returned():
     obj = _save(SiteSerializer, {"code": "NOUUID", "name": "Без uuid"})
     assert obj.uuid is not None
     assert SiteSerializer(obj).data["uuid"] == str(obj.uuid)
+
+def test_catalog_identical_retry_idempotent():
+    u = str(uuid_lib.uuid4())
+    payload = {"code": "SAME", "name": "Участок", "uuid": u}
+    a = _save(SiteSerializer, payload)
+    b = _save(SiteSerializer, payload)  # идентичный code: не дубль и не 400
+    assert a.pk == b.pk
+    assert Site.objects.filter(uuid=u).count() == 1
