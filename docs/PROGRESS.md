@@ -595,3 +595,8 @@
 ## 2026-12-07 — offline-uuid-1 (этап 1 эпика) закрыт
 - uuid тары: UUIDField (unique, default uuid4), приём uuid в bulk-create, идемпотентный повтор (тот же uuid возвращает существующую тару), uuid в ContainerSerializer, миграция 0015_container_uuid, правки DATABASE.md/API.md. 4 новых теста, полный бэкенд-регресс 1109 passed.
 - Раннер бэкенда: только poetry run (backend/.venv). Системный python без Django/pytest — из-за него первый прогон захода упал.
+
+
+## 2026-12-07 — offline-uuid-1-fix: миграция 0015 починена
+- AddField с default=uuid.uuid4 + unique=True применяет один uuid ко всем существующим строкам → IntegrityError на непустой БД. Переписано в три шага, применено к рабочей БД (89 тар), добавлен тест на разные uuid при массовом создании.
+- Урок: гейт обязан проверять результат migrate (showmigrations [X]), а не только тесты и доки.
