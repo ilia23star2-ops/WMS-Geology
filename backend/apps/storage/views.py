@@ -634,6 +634,7 @@ class ContainerViewSet(viewsets.ModelViewSet):
                 research_type_id=data["research_type_id"],
                 site_id=data.get("site_id"),
                 sample_groups=data["sample_groups"],
+                fill_op_id=data.get("op_id"),
             )
         except ValueError as exc:
             return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)

@@ -118,7 +118,15 @@ class Sample(models.Model):
         blank=True,
         related_name="disposed_samples",
     )
-    disposal_reason = models.TextField(blank=True, default="")
+    disposal_reason = models.TextField(blank=True, default="")
+    # offline-uuid-4г: UUID операции заполнения пробами (идемпотентность).
+    fill_op_id = models.UUIDField(
+        null=True,
+        blank=True,
+        db_index=True,
+        help_text="UUID операции fill-samples; повтор с тем же оп-ид идемпотентен.",
+    )
+
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

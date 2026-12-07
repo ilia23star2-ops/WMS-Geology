@@ -7,11 +7,34 @@ import '../db/sync_queue_dao.dart';
 import '../models/sample.dart';
 import '../utils/natural_sort.dart';
 import '../utils/sample_range_parser.dart';
+import '../utils/uuid_v4.dart';
 import 'api_client.dart';
 
 enum FillOutcome { online, queued }
 
 enum OnlineOutcome { online, queued }
+
+/// offline-uuid-4г: payload заполнения с оп-ид операции (идемпотентность).
+/// `opId == null` — генерируем новый; переданный сохраняем (повтор запроса).
+Map<String, dynamic> fillSamplesPayload({
+  String? containerNumber,
+  required String workOrderCoded,
+  String workOrderIncoming = '',
+  required int researchTypeId,
+  int? siteId,
+  required List<Map<String, dynamic>> sampleGroups,
+  String? opId,
+}) {
+  return <String, dynamic>{
+    if (containerNumber != null) 'container_number': containerNumber,
+    'work_order_coded': workOrderCoded,
+    'work_order_incoming': workOrderIncoming,
+    'research_type_id': researchTypeId,
+    if (siteId != null) 'site_id': siteId,
+    'sample_groups': sampleGroups,
+    'op_id': opId ?? newUuidV4(),
+  };
+}
 
 typedef SaveSamples = Future<void> Function(List<Map<String, dynamic>> raw);
 typedef GetSamplesByContainer = Future<List<Map<String, dynamic>>> Function(
@@ -209,14 +232,14 @@ class SampleService {
     String? researchTypeName,
     String? siteName,
   }) async {
-    final payload = <String, dynamic>{
-      if (containerNumber != null) 'container_number': containerNumber,
-      'work_order_coded': workOrderCoded,
-      'work_order_incoming': workOrderIncoming,
-      'research_type_id': researchTypeId,
-      if (siteId != null) 'site_id': siteId,
-      'sample_groups': sampleGroups,
-    };
+    final payload = fillSamplesPayload(
+      containerNumber: containerNumber,
+      workOrderCoded: workOrderCoded,
+      workOrderIncoming: workOrderIncoming,
+      researchTypeId: researchTypeId,
+      siteId: siteId,
+      sampleGroups: sampleGroups,
+    );
 
     if (containerId < 0) {
       return _queueFillSamples(
