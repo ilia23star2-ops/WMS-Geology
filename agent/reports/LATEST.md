@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 47783860444
+- run: 47784791717
 - ветка: fix/3.x-offline-uuid-4v-topology
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Mobile (Flutter) | success | — |
 | Web (React) | success | — |
+| Mobile (Flutter) | success | — |
 | Backend (Django) | success | — |
 | Report (agent) | in_progress | — |
