@@ -484,7 +484,7 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - Большинство функций — для web и mobile; сначала web, затем адаптация. Исключения по техвозможностям: скан/камера — mobile, OCR-review и Excel-приёмка — web.
 - [ ] mobile-sorting-helper: помощник размещения на планшете (паритет web SuggestPlacementDialog). Изменение 1.130 владельцем продукта.
 - [ ] mobile-pool: пул печати на планшете; старт после полной реализации пула на web.
-- Очередь мобильных пачек: zones-create-mobile ✅ → mobile-place-card ✅ → mobile-sorting-helper ✅ → mobile-smart-suggestions ✅ → реестр проб на планшете ✅ → партии печати ✅ → zones-edit-mobile ✅ → zones-offline-create / zones-edit-topology (следующая) → mobile-smart-suggestions → P1 реестр проб/партии печати → mobile-pool (после web-пула) → P0 полевые.
+- Очередь мобильных пачек: zones-create-mobile ✅ → mobile-place-card ✅ → mobile-sorting-helper ✅ → mobile-smart-suggestions ✅ → реестр проб на планшете ✅ → партии печати ✅ → zones-edit-mobile ✅ → offline-uuid эпик: этап 1 тара-бэкенд ✅ → этап 2 мобильный local-first (следующая); zones-offline-create / zones-edit-topology — после эпика → mobile-smart-suggestions → P1 реестр проб/партии печати → mobile-pool (после web-пула) → P0 полевые.
 - Источник: решение владельца продукта 2026-12-04, DECISIONS «Паритет платформ web и mobile».
 
 
@@ -546,3 +546,12 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - [ ] zones-edit-topology: правка/удаление зон/рядов/стопок в экране топологии. Источник: mobile-zones-edit, 2026-12-05.
 - [ ] zones-offline-create: офлайн-очередь создания зон/рядов/стопок (паритет офлайн-создания тары). Источник: mobile-zones-edit, 2026-12-05.
 - Девайс-чек отложен до планшета (см. ISSUES).
+
+
+### Эпик offline-uuid (решение А, 2026-12-06)
+Цель: данные, созданные на мобилке офлайн, не отличаются от созданных в вебе; синхронизация без перемапливания id.
+- Этап 1 ✅ offline-uuid-1: uuid тары (unique, default uuid4) + приём uuid в bulk-create + идемпотентный повтор + uuid в ContainerSerializer + миграция 0015 + DATABASE.md/API.md + 4 теста.
+- [ ] Этап 2: мобильный local-first тары — создание всегда локально с uuid и отметкой Ожидает синхронизации, очередь шлёт uuid, серверный id просто сохраняется (без remap). SQLite v9→v10.
+- [ ] Этап 3: единый контракт создания и единый бейдж; чистка артефактов UI (запрет показа отрицательных id: #-1764…, Тип #5).
+- [ ] Этап 4: остальные сущности по той же схеме — справочники, зоны/ряды/стопки (локальная таблица), пробы, партии печати.
+Опора: существующий офлайн-импорт WMSG-OFFLINE-EXCHANGE (op_id) покрывает только факты/утилизацию и ссылки по серверным id — для создания не годится, поэтому нужна uuid-идентичность.
