@@ -29,6 +29,9 @@ Map<String, dynamic> zoneEntityPayload({
   return payload;
 }
 
+/// Путь коллекции сущности зоны (паритет web zones API).
+String zoneEntityPath(String kind) => kind == "zone" ? "/storage/zones/" : kind == "zone-row" ? "/storage/zone-rows/" : "/storage/floor-places/";
+
 class ZoneService {
   ZoneService({required this.api});
   final ApiClient api;
@@ -43,7 +46,7 @@ class ZoneService {
     return zoneListPayload(r.data).map(ZoneRow.fromJson).toList();
   }
 
-  String _path(String kind) => kind == "zone" ? "/storage/zones/" : kind == "zone-row" ? "/storage/zone-rows/" : "/storage/floor-places/";
+  String _path(String kind) => zoneEntityPath(kind);
 
   Future<void> createZoneEntity(String kind, Map<String, dynamic> payload) async {
     await api.post<dynamic>(_path(kind), data: payload);
@@ -51,6 +54,10 @@ class ZoneService {
 
   Future<void> updateZoneEntity(String kind, int id, Map<String, dynamic> payload) async {
     await api.patch<dynamic>("${_path(kind)}$id/", data: payload);
+  }
+
+  Future<void> deleteZoneEntity(String kind, int id) async {
+    await api.delete<dynamic>("${_path(kind)}$id/");
   }
 
   Future<ZoneScheme> fetchZoneScheme(int zoneId) async {
