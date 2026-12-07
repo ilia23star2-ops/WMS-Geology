@@ -1,7 +1,7 @@
 # Отчёт CI
 
-- run: 47746496300
-- ветка: fix/3.x-mobile-zones-edit
+- run: 47747620326
+- ветка: feature/3.x-migration
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
