@@ -273,6 +273,14 @@ class ContainerType(models.Model):
     Уникальность: `(name, laboratory)`.
     """
 
+    # offline-uuid-4: клиентский UUID для офлайн-создания без remap.
+    uuid = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False,
+        help_text="UUID записи. Клиент может задать свой при создании; повтор идемпотентен.",
+    )
+
     name = models.CharField(max_length=100)
     laboratory = models.ForeignKey(
         "samples.Laboratory",

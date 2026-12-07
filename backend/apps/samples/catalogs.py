@@ -8,11 +8,21 @@
 Импортируются в models.py для регистрации Django.
 """
 
+import uuid
+
 from django.db import models
 
 
 class ResearchType(models.Model):
     """Тип лабораторного исследования."""
+
+    # offline-uuid-4: клиентский UUID для офлайн-создания без remap.
+    uuid = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False,
+        help_text="UUID записи. Клиент может задать свой при создании; повтор идемпотентен.",
+    )
 
     code = models.CharField(
         max_length=20,
@@ -44,6 +54,14 @@ class ResearchType(models.Model):
 
 class Site(models.Model):
     """Участок отбора проб."""
+
+    # offline-uuid-4: клиентский UUID для офлайн-создания без remap.
+    uuid = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False,
+        help_text="UUID записи. Клиент может задать свой при создании; повтор идемпотентен.",
+    )
 
     code = models.CharField(
         max_length=50,
@@ -77,6 +95,14 @@ class Site(models.Model):
 
 class Laboratory(models.Model):
     """Лаборатория-отправитель проб."""
+
+    # offline-uuid-4: клиентский UUID для офлайн-создания без remap.
+    uuid = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False,
+        help_text="UUID записи. Клиент может задать свой при создании; повтор идемпотентен.",
+    )
 
     code = models.CharField(
         max_length=50,
