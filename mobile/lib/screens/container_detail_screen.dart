@@ -3,7 +3,7 @@
 /// c-9-fill-offline-2c-3-fix-3b: после офлайн-операций — `SyncProvider.refresh()`.
 /// c-2d-2a-fix-3: `_loadHistory` не ходит на сервер при `id < 0`.
 /// c-2d-2c-fix-1: при `PlaceOutcome.queued` — перечитать локальный кэш.
-/// c-8b: при `UpdateOutcome.queued` — перечитать локальный кэш + SnackBar «офлайн».
+/// c-8b: при `UpdateOutcome.queued` — перечитать локальный кэш + единый текст результата (3б-2).
 /// c-9-overflow-fix-4: `_openEditSheet` — добавлен `Padding(bottom: insets)`,
 ///                     высота `SizedBox` = `(H - insets) * 0.95`. В landscape
 ///                     клавиатура больше не перекрывает окно.
@@ -34,6 +34,7 @@ import '../widgets/fill_container_content.dart';
 import '../widgets/place_container_dialog.dart';
 import '../widgets/sample_edit_dialog.dart';
 import '../widgets/sample_status_chip.dart';
+import '../widgets/sync_pending_badge.dart';
 
 class ContainerDetailScreen extends StatefulWidget {
   const ContainerDetailScreen({
@@ -146,7 +147,7 @@ class _ContainerDetailScreenState extends State<ContainerDetailScreen> {
   }
 
   /// c-8b: online → PATCH + перечитать с сервера.
-  /// offline → `sync_queue` + локальный кэш + SnackBar «офлайн».
+  /// offline → `sync_queue` + локальный кэш + единый текст результата (3б-2).
   Future<void> _onSaveEdit(Map<String, dynamic> payload) async {
     final service = context.read<ContainerService>();
     try {
@@ -164,8 +165,8 @@ class _ContainerDetailScreenState extends State<ContainerDetailScreen> {
         } catch (_) {}
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Сохранено офлайн. Отправится при синхронизации.'),
+          SnackBar(
+            content: Text(syncResultMessage(done: 'Тара сохранена', queued: true)),
           ),
         );
       } else {
@@ -175,8 +176,9 @@ class _ContainerDetailScreenState extends State<ContainerDetailScreen> {
           setState(() => _container = updated);
         } catch (_) {}
         if (!mounted) return;
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Тара сохранена')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(syncResultMessage(done: 'Тара сохранена'))),
+        );
       }
       _loadHistory();
     } catch (e) {
@@ -283,7 +285,7 @@ class _ContainerDetailScreenState extends State<ContainerDetailScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '$queued проб изменены офлайн. Отправится при синхронизации.',
+            syncResultMessage(done: 'Пробы обновлены', count: queued, queued: true),
           ),
         ),
       );
@@ -367,8 +369,8 @@ class _ContainerDetailScreenState extends State<ContainerDetailScreen> {
       } catch (_) {}
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Размещено (офлайн). Отправится при синхронизации.'),
+        SnackBar(
+          content: Text(syncResultMessage(done: 'Тара размещена', queued: true)),
         ),
       );
       return;
@@ -379,8 +381,9 @@ class _ContainerDetailScreenState extends State<ContainerDetailScreen> {
       if (!mounted) return;
       setState(() => _container = updated);
       _loadHistory();
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Тара размещена')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(syncResultMessage(done: 'Тара размещена'))),
+      );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
