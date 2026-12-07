@@ -35,6 +35,17 @@ int? catalogParentId(String kind, Map<String, dynamic> json) {
   return null;
 }
 
+/// offline-uuid-4б: поиск записи справочника по клиентскому UUID (чистая).
+Map<String, dynamic>? findByUuid(
+  List<Map<String, dynamic>> items,
+  String uuid,
+) {
+  for (final j in items) {
+    if (j['uuid'] == uuid) return j;
+  }
+  return null;
+}
+
 class CatalogDao {
   /// Сохранить список справочника (upsert по `(kind, id)`).
   ///
@@ -98,6 +109,12 @@ class CatalogDao {
       'data': jsonEncode(data),
     }, conflictAlgorithm: ConflictAlgorithm.replace);
     return negativeId;
+  }
+
+  /// offline-uuid-4б: запись справочника по UUID (кэш невелик).
+  static Future<Map<String, dynamic>?> getByUuid(String kind, String uuid) async {
+    final items = await getAll(kind);
+    return findByUuid(items, uuid);
   }
 
   /// Все записи справочника.

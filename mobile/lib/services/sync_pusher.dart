@@ -248,7 +248,7 @@ class SyncPusher {
 
     final catalogKind = _catalogKindForEndpoint(endpoint);
     if (catalogKind != null && localRef != null && responseData != null) {
-      await _remapCatalogCreate(catalogKind, localRef, responseData);
+      await _remapCatalogCreate(catalogKind, localRef, responseData, payload);
       return;
     }
 
@@ -285,28 +285,60 @@ class SyncPusher {
     }
   }
 
+  /// offline-uuid-4б: серверный id справочника с проверкой UUID.
+  /// Если сервер вернул другую запись — не маппим вслепую.
+  @visibleForTesting
+  static int catalogServerIdFor({
+    required Map<String, dynamic> responseData,
+    String? expectedUuid,
+  }) {
+    final id = responseData['id'];
+    if (id is! int) {
+      throw StateError('справочник: в ответе нет целочисленного id');
+    }
+    final got = responseData['uuid'];
+    if (expectedUuid != null && got is String && got != expectedUuid) {
+      throw StateError(
+        'справочник: uuid ответа не совпал с отправленным (ожидали '
+        '$expectedUuid, получили $got)',
+      );
+    }
+    return id;
+  }
+
   /// c-8-catalog-create-offline: negative ID справочника → server ID.
+  /// offline-uuid-4б: сверяем uuid и восстанавливаем запись по uuid.
   static Future<void> _remapCatalogCreate(
     String kind,
     String localRef,
     Map<String, dynamic> responseData,
+    Map<String, dynamic> payload,
   ) async {
+    final rawUuid = payload['uuid'];
+    final expectedUuid = rawUuid is String && rawUuid.isNotEmpty ? rawUuid : null;
+    final serverId = catalogServerIdFor(
+      responseData: responseData,
+      expectedUuid: expectedUuid,
+    );
     final negativeId = int.tryParse(localRef);
-    final serverId = responseData['id'];
-    if (negativeId == null || serverId is! int || negativeId >= 0) {
-      throw StateError(
-        'справочник $kind: некорректная пара локальный=$localRef '
-        'серверный=$serverId',
-      );
+    if (negativeId == null || negativeId >= 0) {
+      throw StateError('справочник $kind: некорректный локальный id $localRef');
     }
-    await CatalogDao.remapId(kind, negativeId, serverId);
+    var oldId = negativeId;
+    final local = await CatalogDao.getById(kind, negativeId);
+    if (local == null && expectedUuid != null) {
+      final byUuid = await CatalogDao.getByUuid(kind, expectedUuid);
+      final found = byUuid?['id'];
+      if (found is int) oldId = found;
+    }
+    await CatalogDao.remapId(kind, oldId, serverId);
     await SyncQueueDao.remapAllLocalRefs({negativeId: serverId});
     try {
       await CatalogDao.setPendingSync(kind, serverId, false);
     } catch (_) {
       // Некритично: флаг снимется при следующем Pull.
     }
-    debugPrint('[c-8-catalog-create-offline] $kind: $negativeId → $serverId');
+    debugPrint('[offline-uuid-4б] $kind: $oldId → $serverId');
   }
 
   /// offline-uuid-2: маппинг локальных id → серверных по UUID.
