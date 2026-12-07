@@ -641,3 +641,10 @@ PDF «Акт приёмки». Только `Receipt.status=CONFIRMED`.
 ### offline-uuid-1: UUID тары
 - `POST /storage/containers/bulk-create/`: каждая тара может содержать `uuid` (UUID клиента). Повтор запроса с тем же `uuid` не создаёт дубль — возвращается существующая тара.
 - `uuid` присутствует в ответе и в `ContainerSerializer` (read-only).
+
+
+### offline-uuid-4: UUID справочников
+- `POST /research-types/`, `POST /sites/`, `POST /laboratories/`, `POST /storage/container-types/` принимают необязательное поле `uuid` (UUID клиента).
+- Повтор запроса с тем же `uuid` **не создаёт дубль** — возвращается существующая запись (идемпотентность через UuidIdempotentCreateMixin).
+- `uuid` присутствует в ответах справочников; если не передан — генерируется сервером.
+- Миграции: samples 0011, storage 0016 (трёхшаговые: AddField null → uuid каждой строке → unique).

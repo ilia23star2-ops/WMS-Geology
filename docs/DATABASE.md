@@ -502,3 +502,8 @@ RETURNED / CANCELLED / LOST`.
 - `FloorPlace`: row FK (ZoneRow), code (int), description; unique (row, code).
 - `Container`: + `floor_place` FK (FloorPlace, SET_NULL, null) и `floor_level` (int, null) — ярус стопки снизу вверх от 1; взаимно исключающе с `pallet` (на уровне БД не форсируется).
 - Дизайн: docs/ZONES-DESIGN.md.
+
+
+### offline-uuid-4: UUID справочников
+В таблицы `ResearchTypes`, `Sites`, `Laboratories`, `ContainerTypes` добавлено поле `uuid` (UUID UNIQUE, генерируется по умолчанию).
+Клиент может передать свой `uuid` при создании — повтор с тем же UUID идемпотентен (дубль не создаётся). Миграции: samples 0011, storage 0016 (трёхшаговые: AddField null → uuid каждой строке → unique).
