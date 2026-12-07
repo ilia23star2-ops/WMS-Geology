@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 47807945071
-- ветка: fix/3.x-offline-uuid-4d-zones
+- run: 47809740240
+- ветка: feature/3.x-migration
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Mobile (Flutter) | success | — |
 | Web (React) | success | — |
 | Backend (Django) | success | — |
+| Mobile (Flutter) | success | — |
 | Report (agent) | in_progress | — |
