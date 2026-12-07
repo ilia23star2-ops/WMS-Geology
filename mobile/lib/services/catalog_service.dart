@@ -17,6 +17,7 @@ import '../models/catalog.dart';
 import 'dart:io';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
+import '../utils/uuid_v4.dart';
 import 'api_client.dart';
 
 typedef SaveCatalog = Future<void> Function(
@@ -62,6 +63,21 @@ List<Map<String, Object>> cellQrBatchItems(List<int> cellIds) {
   return cellIds
       .map((id) => <String, Object>{'type': 'CELL', 'id': id})
       .toList();
+}
+
+/// offline-uuid-4б: uuid добавляется только там, где сервер его принимает.
+/// Уже переданный uuid сохраняем — повтор запроса остаётся идемпотентным.
+Map<String, dynamic> withCatalogUuid(
+  String kind,
+  Map<String, dynamic> payload,
+) {
+  const supported = <String>{
+    'site', 'research_type', 'laboratory', 'container_type',
+  };
+  if (!supported.contains(kind)) return payload;
+  final existing = payload['uuid'];
+  if (existing is String && existing.isNotEmpty) return payload;
+  return {...payload, 'uuid': newUuidV4()};
 }
 
 class CatalogService {
@@ -237,10 +253,12 @@ class CatalogService {
     Map<String, dynamic> payload,
   ) async {
     final (path, saveKind) = _kindToEndpoint(kind);
+    // offline-uuid-4б: один и тот же payload онлайн и офлайн.
+    final body = withCatalogUuid(kind, payload);
     try {
       final response = await _client.post<Map<String, dynamic>>(
         path,
-        data: payload,
+        data: body,
       );
       final data = response.data;
       if (data == null || data['id'] is! int) {
@@ -257,10 +275,10 @@ class CatalogService {
       return CreatedCatalogItem(id: data['id'] as int, raw: data);
     } on ApiException catch (e) {
       if (!e.isNetworkError) rethrow;
-      return _createOffline(path, saveKind, payload);
+      return _createOffline(path, saveKind, body);
     } catch (_) {
       // DioException/Timeout — всё, что не ApiException, считаем сетью.
-      return _createOffline(path, saveKind, payload);
+      return _createOffline(path, saveKind, body);
     }
   }
 
