@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import '../models/print_batch.dart';
 import '../providers/auth_provider.dart';
 import '../services/print_batch_service.dart';
+import 'print_batch_detail_screen.dart';
 
 class PrintBatchesScreen extends StatefulWidget {
   const PrintBatchesScreen({super.key});
@@ -108,6 +109,11 @@ class _PrintBatchesScreenState extends State<PrintBatchesScreen> {
     }
   }
 
+  Future<void> _openBatch(PrintBatch b) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => PrintBatchDetailScreen(batchId: b.id)));
+    _loadData();
+  }
+
   int get _totalPages {
     final c = _pageData?.count ?? 0;
     if (c == 0) return 1;
@@ -192,7 +198,7 @@ class _PrintBatchesScreenState extends State<PrintBatchesScreen> {
     final typeLabel = kPrintTypeLabels[b.printType] ?? b.printType;
     final statusLabel = kPrintBatchStatusLabels[b.status] ?? b.status;
     return InkWell(
-      onTap: () {},
+      onTap: () => _openBatch(b),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Column(

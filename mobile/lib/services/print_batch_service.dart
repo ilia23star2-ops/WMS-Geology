@@ -52,6 +52,18 @@ class PrintBatchService {
     return PrintBatch.fromJson(r.data as Map<String, dynamic>);
   }
 
+  Future<PrintBatch> updateBatch(int id, {String? name, String? comment}) async {
+    final data = <String, dynamic>{};
+    if (name != null) data["name"] = name;
+    if (comment != null) data["comment"] = comment;
+    final r = await api.patch<dynamic>("/labels/print-batches/$id/", data: data);
+    return PrintBatch.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  Future<void> deleteBatch(int id) async {
+    await api.delete<dynamic>("/labels/print-batches/$id/");
+  }
+
   /// PDF партии (серверный контур, паритет веб).
   Future<List<int>> downloadPdf(int batchId) => api.download("/labels/print-batches/$batchId/pdf/");
 }
