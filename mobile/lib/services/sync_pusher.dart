@@ -309,6 +309,45 @@ class SyncPusher {
     debugPrint('[c-8-catalog-create-offline] $kind: $negativeId → $serverId');
   }
 
+  /// offline-uuid-2: маппинг локальных id → серверных по UUID.
+  /// Индексный фолбэк — только для записей очереди без uuid (legacy).
+  @visibleForTesting
+  static Map<int, int> bulkCreateMapping({
+    required List<dynamic> localIds,
+    required List<dynamic> created,
+    required Map<int, String> localUuids,
+  }) {
+    final serverByUuid = <String, int>{};
+    for (final item in created) {
+      if (item is! Map) continue;
+      final u = item['uuid'];
+      final id = item['id'];
+      if (u is String && u.isNotEmpty && id is int) serverByUuid[u] = id;
+    }
+    final mapping = <int, int>{};
+    for (var i = 0; i < localIds.length; i++) {
+      final localId = localIds[i];
+      if (localId is! int) {
+        throw StateError('bulk-create: некорректный локальный id #$i');
+      }
+      final uuid = localUuids[localId];
+      if (uuid != null && serverByUuid.containsKey(uuid)) {
+        mapping[localId] = serverByUuid[uuid]!;
+        continue;
+      }
+      if (uuid == null && created.length == localIds.length) {
+        final item = created[i];
+        final serverId = item is Map ? item['id'] : null;
+        if (serverId is int) {
+          mapping[localId] = serverId;
+          continue;
+        }
+      }
+      throw StateError('bulk-create: тара $localId не связана с серверной (uuid=${uuid ?? "-"})');
+    }
+    return mapping;
+  }
+
   static Future<void> _remapBulkCreate(
     String localRef,
     Map<String, dynamic> responseData,
@@ -322,26 +361,20 @@ class SyncPusher {
     if (created is! List) {
       throw StateError('bulk-create: в ответе нет created_containers');
     }
-    if (created.length != localRaw.length) {
-      throw StateError(
-        'bulk-create: сервер вернул ${created.length} тар, '
-        'ожидалось ${localRaw.length} — локальные ID не связаны',
-      );
+    final localUuids = <int, String>{};
+    for (final raw in localRaw) {
+      if (raw is! int) continue;
+      try {
+        final cached = await ContainerDao.getById(raw);
+        final u = cached?['uuid'];
+        if (u is String && u.isNotEmpty) localUuids[raw] = u;
+      } catch (_) {}
     }
-
-    final mapping = <int, int>{};
-    for (var i = 0; i < localRaw.length; i++) {
-      final localId = localRaw[i];
-      final item = created[i];
-      final serverId = item is Map ? item['id'] : null;
-      if (localId is int && serverId is int) {
-        mapping[localId] = serverId;
-      } else {
-        throw StateError(
-          'bulk-create: некорректная пара #$i (локальный=$localId)',
-        );
-      }
-    }
+    final mapping = bulkCreateMapping(
+      localIds: localRaw,
+      created: created,
+      localUuids: localUuids,
+    );
     if (mapping.isEmpty) return;
 
     for (final entry in mapping.entries) {

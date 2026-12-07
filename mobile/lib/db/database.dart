@@ -16,7 +16,7 @@ class AppDatabase {
   static Database? _database;
   static const String _dbName = 'wms_geology.db';
 
-  static const int _dbVersion = 9;
+  static const int _dbVersion = 10;
 
   Future<Database> get database async {
     if (_database != null) return _database!;
@@ -60,6 +60,11 @@ class AppDatabase {
         if (oldVersion < 9) {
           await _createSyncBase(db);
         }
+        // v9 → v10 (offline-uuid-2): колонка uuid у тары, данные целы.
+        if (oldVersion < 10) {
+          await db.execute('ALTER TABLE containers ADD COLUMN uuid TEXT');
+          await db.execute('CREATE INDEX IF NOT EXISTS idx_containers_uuid ON containers (uuid)');
+        }
       },
     );
   }
@@ -68,11 +73,13 @@ class AppDatabase {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS containers (
         id INTEGER PRIMARY KEY,
+        uuid TEXT,
         updated_at TEXT,
         pending_sync INTEGER NOT NULL DEFAULT 0,
         data TEXT NOT NULL
       )
     ''');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_containers_uuid ON containers (uuid)');
     await db.execute('''
       CREATE TABLE IF NOT EXISTS samples (
         id INTEGER PRIMARY KEY,

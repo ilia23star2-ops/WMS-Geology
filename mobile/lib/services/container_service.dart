@@ -3,6 +3,7 @@ library;
 
 import '../models/placement_suggestion.dart';
 import 'dart:convert';
+import 'dart:math';
 
 import '../db/container_dao.dart';
 import '../db/container_history_dao.dart';
@@ -10,6 +11,17 @@ import '../db/sync_queue_dao.dart';
 import '../models/container.dart';
 import '../models/container_history_entry.dart';
 import 'api_client.dart';
+
+/// offline-uuid-2: клиентский UUID v4 для создания тары (онлайн и офлайн одинаково).
+String newContainerUuid() {
+  final r = Random.secure();
+  final bytes = List<int>.generate(16, (_) => r.nextInt(256));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  String hex(int b) => b.toRadixString(16).padLeft(2, '0');
+  final s = bytes.map(hex).join();
+  return [s.substring(0, 8), s.substring(8, 12), s.substring(12, 16), s.substring(16, 20), s.substring(20)].join('-');
+}
 
 enum PlaceOutcome { online, queued }
 
@@ -242,8 +254,13 @@ class ContainerService {
     required String draftWorkOrderCoded,
     String draftWorkOrderIncoming = '',
   }) async {
+    final withUuid = containers.map((c) {
+      final m = Map<String, dynamic>.from(c);
+      m['uuid'] ??= newContainerUuid();
+      return m;
+    }).toList();
     final body = <String, dynamic>{
-      'containers': containers,
+      'containers': withUuid,
       if (draftSiteId != null) 'draft_site_id': draftSiteId,
       if (draftResearchTypeId != null)
         'draft_research_type_id': draftResearchTypeId,
@@ -277,11 +294,12 @@ class ContainerService {
         final id = -(now + i);
         localIds.add(id);
 
-        final typeId = containers[i]['container_type_id'];
-        final number = containers[i]['container_number'] as String?;
+        final typeId = withUuid[i]['container_type_id'];
+        final number = withUuid[i]['container_number'] as String?;
 
         final containerData = <String, dynamic>{
           'id': id,
+          'uuid': withUuid[i]['uuid'],
           'container_type': typeId,
           'container_number': number,
           'status': 'PENDING_FILLING',
