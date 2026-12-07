@@ -152,6 +152,8 @@ class _ZonesScreenState extends State<ZonesScreen> {
         onOpen: (id) { Navigator.pop(ctx); _openContainerCard(id); },
         onMove: (id) { Navigator.pop(ctx); _moveContainerCard(id); },
         onRemove: (id, label) { Navigator.pop(ctx); _removeContainerCard(id, label, p.code); },
+        onEditPlace: () { Navigator.pop(ctx); _editPlace(p); },
+        onDeletePlace: () { Navigator.pop(ctx); _deletePlace(p); },
       ),
     );
   }
@@ -194,6 +196,24 @@ class _ZonesScreenState extends State<ZonesScreen> {
       await _refreshScheme();
     } catch (_) {
       if (mounted) setState(() => _error = "Не удалось удалить ряд.");
+    }
+  }
+
+  Future<void> _editPlace(ZoneSchemePlace p) async {
+    final msg = await showDialog<String>(context: context, builder: (_) => ZoneEntityDialog(kind: "floor-place", parentId: _row?.id ?? 0, entityId: p.id, initialCode: p.code.toString(), initialDescription: p.description));
+    if (!mounted || msg == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    await _refreshScheme();
+  }
+
+  Future<void> _deletePlace(ZoneSchemePlace p) async {
+    final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(title: const Text("Удалить стопку"), content: Text("Удалить стопку «${p.code}»? Действие необратимо."), actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text("Отмена")), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text("Удалить"))]));
+    if (ok != true || !mounted) return;
+    try {
+      await _svc.deleteZoneEntity("floor-place", p.id);
+      await _refreshScheme();
+    } catch (_) {
+      if (mounted) setState(() => _error = "Не удалось удалить стопку.");
     }
   }
 
