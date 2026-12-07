@@ -618,13 +618,17 @@ void main() {
           draftWorkOrderCoded: 'TST0001',
         );
 
-        expect(client.postCalls.first.value, {
-          'containers': [
-            {'container_type_id': 5},
-          ],
-          'draft_work_order_coded': 'TST0001',
-          'draft_work_order_incoming': '',
-        });
+        // offline-uuid-2: uuid теперь добавляется всегда, поэтому проверяем
+        // смысл契约: опциональные draft-поля не отправляются.
+        final sent = client.postCalls.first.value as Map<String, dynamic>;
+        expect(sent.containsKey('draft_site_id'), isFalse);
+        expect(sent.containsKey('draft_research_type_id'), isFalse);
+        expect(sent['draft_work_order_coded'], 'TST0001');
+        expect(sent['draft_work_order_incoming'], '');
+        final cs = sent['containers'] as List;
+        expect(cs.length, 1);
+        expect((cs.first as Map)['container_type_id'], 5);
+        expect((cs.first as Map)['uuid'], isA<String>());
       },
     );
   });
