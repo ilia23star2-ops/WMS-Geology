@@ -277,3 +277,9 @@
 ## 2026-12-05 — mobile-zones-edit закрыт, очередь: zones-offline-create / zones-edit-topology
 - Закрыто: mobile-zones-edit (девайс-чек отложен). ОТКРЫТЫ/отложены до планшета: fix/3.x-mobile-tree-description, fix/3.x-mobile-create-ux.
 - Следующие пачки: zones-offline-create (офлайн-очередь создания зон) и zones-edit-topology (правка/удаление в топологии).
+
+
+## 2026-12-07 — этап 1 эпика offline-uuid закрыт, дальше этап 2
+- Закрыто: offline-uuid-container-backend (uuid тары + идемпотентность, миграция 0015 применена на рабочем ПК).
+- Очередь эпика: этап 2 мобильный local-first тары без remap (SQLite v9→v10), этап 3 единый бейдж и чистка артефактов id, этап 4 остальные сущности. zones-offline-create / zones-edit-topology — после эпика.
+- ОТКРЫТЫ/отложены до планшета: fix/3.x-mobile-tree-description, fix/3.x-mobile-create-ux; девайс-чеки закрытых мобильных пачек накоплены.
