@@ -67,10 +67,18 @@ def fill_container_with_samples(
     site_id: int | None = None,
     container_number: str | None = None,
     sample_groups: list[dict],
+    fill_op_id=None,
 ) -> list[Sample]:
     """
     Заполнить существующую тару пробами.
     """
+    # offline-uuid-4г: идемпотентность по оп-ид операции.
+    if fill_op_id is not None:
+        existing = list(
+            Sample.objects.filter(container=container, fill_op_id=fill_op_id)
+        )
+        if existing:
+            return existing
     rt = ResearchType.objects.filter(pk=research_type_id).first()
     if rt is None:
         raise ValueError(f"Тип исследования #{research_type_id} не найден.")
@@ -153,6 +161,7 @@ def fill_container_with_samples(
                 site=site,
                 container=container,
                 current_work_order=wo_coded,
+                fill_op_id=fill_op_id,
                 status=sample_status,
             )
             created.append(sample)

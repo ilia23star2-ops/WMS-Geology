@@ -529,6 +529,8 @@ class FillSamplesSerializer(serializers.Serializer):
         min_value=1, required=False, allow_null=True, default=None,
     )
     sample_groups = BulkSampleGroupSerializer(many=True, allow_empty=False)
+    # offline-uuid-4г: оп-ид операции заполнения (идемпотентность).
+    op_id = serializers.UUIDField(required=False, allow_null=True, default=None)
 
     def validate_container_number(self, value):
         if value is None:
