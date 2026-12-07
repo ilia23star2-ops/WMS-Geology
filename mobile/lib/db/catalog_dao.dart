@@ -26,6 +26,10 @@ int? catalogParentId(String kind, Map<String, dynamic> json) {
     'section' => const ['rack', 'rack_id'],
     'tier' => const ['section', 'section_id'],
     'cell' => const ['tier', 'tier_id'],
+    // offline-uuid-4д: зоны/ряды/стопки.
+    'zone' => const ['room', 'room_id'],
+    'zone_row' => const ['zone', 'zone_id'],
+    'floor_place' => const ['row', 'row_id'],
     _ => const <String>[],
   };
   for (final f in fields) {

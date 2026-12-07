@@ -75,6 +75,8 @@ Map<String, dynamic> withCatalogUuid(
     'site', 'research_type', 'laboratory', 'container_type',
     // offline-uuid-4в: топология тоже принимает uuid.
     'room', 'rack', 'section', 'tier', 'cell',
+    // offline-uuid-4д: зоны/ряды/стопки тоже принимают uuid.
+    'zone', 'zone_row', 'floor_place',
   };
   if (!supported.contains(kind)) return payload;
   final existing = payload['uuid'];
@@ -324,6 +326,12 @@ class CatalogService {
         return ('/storage/tiers/', 'tier');
       case 'cell':
         return ('/storage/cells/', 'cell');
+      case 'zone':
+        return ('/storage/zones/', 'zone');
+      case 'zone_row':
+        return ('/storage/zone-rows/', 'zone_row');
+      case 'floor_place':
+        return ('/storage/floor-places/', 'floor_place');
       default:
         throw ArgumentError(
           'create: kind "$kind" не поддерживается (только site/research_type/'
