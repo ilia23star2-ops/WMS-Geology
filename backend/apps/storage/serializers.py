@@ -6,6 +6,8 @@ from rest_framework import serializers
 
 from apps.labels.models import PrintBatchItem
 
+from apps.samples.uuid_create import UuidIdempotentCreateMixin
+
 from .catalogs import ContainerComment
 from .models import (
     Cell,
@@ -31,7 +33,9 @@ class ContainerCommentSerializer(serializers.ModelSerializer):
         fields = ["id", "text", "sort_order", "is_active"]
 
 
-class ContainerTypeSerializer(serializers.ModelSerializer):
+class ContainerTypeSerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
+    # offline-uuid-4: клиентский UUID (идемпотентное создание).
+    uuid = serializers.UUIDField(required=False, allow_null=True, default=None)
     laboratory_name = serializers.CharField(
         source="laboratory.name", read_only=True, default=None,
     )
@@ -40,6 +44,7 @@ class ContainerTypeSerializer(serializers.ModelSerializer):
         model = ContainerType
         fields = [
             "id",
+            "uuid",
             "name",
             "laboratory",
             "laboratory_name",

@@ -6,6 +6,7 @@ from rest_framework import serializers
 
 from .catalogs import Laboratory, ResearchType, Site
 from .models import Sample, SampleWorkOrder, Well
+from .uuid_create import UuidIdempotentCreateMixin
 
 
 # ============================================================
@@ -29,13 +30,16 @@ def compute_sample_location(container) -> str:
 # ============================================================
 # Справочники (ТД-38: can_delete)
 # ============================================================
-class ResearchTypeSerializer(serializers.ModelSerializer):
+class ResearchTypeSerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
+    # offline-uuid-4: клиентский UUID (идемпотентное создание).
+    uuid = serializers.UUIDField(required=False, allow_null=True, default=None)
+
     can_delete = serializers.SerializerMethodField()
 
     class Meta:
         model = ResearchType
         fields = [
-            "id", "code", "name", "description", 
+            "id", "uuid", "code", "name", "description", 
             "sort_order", "is_active", "can_delete"
         ]
 
@@ -49,13 +53,16 @@ class ResearchTypeSerializer(serializers.ModelSerializer):
         return True
 
 
-class SiteSerializer(serializers.ModelSerializer):
+class SiteSerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
+    # offline-uuid-4: клиентский UUID (идемпотентное создание).
+    uuid = serializers.UUIDField(required=False, allow_null=True, default=None)
+
     can_delete = serializers.SerializerMethodField()
 
     class Meta:
         model = Site
         fields = [
-            "id", "code", "name", "match_patterns",
+            "id", "uuid", "code", "name", "match_patterns",
             "description", "sort_order", "is_active", "can_delete"
         ]
 
@@ -75,13 +82,16 @@ class SiteSerializer(serializers.ModelSerializer):
         return True
 
 
-class LaboratorySerializer(serializers.ModelSerializer):
+class LaboratorySerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
+    # offline-uuid-4: клиентский UUID (идемпотентное создание).
+    uuid = serializers.UUIDField(required=False, allow_null=True, default=None)
+
     can_delete = serializers.SerializerMethodField()
 
     class Meta:
         model = Laboratory
         fields = [
-            "id", "code", "name", "prefixes",
+            "id", "uuid", "code", "name", "prefixes",
             "description", "sort_order", "is_active", "can_delete"
         ]
 
