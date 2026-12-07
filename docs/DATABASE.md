@@ -199,6 +199,7 @@
 | Поле | Тип | Описание |
 |---|---|---|
 | `id` | SERIAL PK | |
+| `uuid` | UUID UNIQUE | offline-uuid-1: клиентский идентификатор; повторный create с тем же UUID идемпотентен |
 | `container_number` | VARCHAR(100) NULL | NULL = заготовка без номера. **Без UNIQUE** (см. 1.61) |
 | `container_type_id` | INT FK → ContainerTypes (PROTECT) | |
 | `qr_code` | TEXT UNIQUE NULL | `WMSG:CONTAINER:<id>` |

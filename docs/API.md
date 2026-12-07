@@ -636,3 +636,8 @@ PDF «Акт приёмки». Только `Receipt.status=CONFIRMED`.
 - Поля зоны: id, room, code, name, qr_code, description. Ряд: id, zone, code, orientation, qr_code, description. Место: id, row, code, description.
 - `GET /storage/zones/{id}/scheme/` — `{ id, code, rows: [ { id, code, orientation, places: [ { id, code, count, levels: [ { container_id, level } ] } ] } ] }`; `count` — число ACTIVE-тар на месте.
 - Container: в ответах списка/детали + `floor_place_id`, `floor_level`.
+
+
+### offline-uuid-1: UUID тары
+- `POST /storage/containers/bulk-create/`: каждая тара может содержать `uuid` (UUID клиента). Повтор запроса с тем же `uuid` не создаёт дубль — возвращается существующая тара.
+- `uuid` присутствует в ответе и в `ContainerSerializer` (read-only).

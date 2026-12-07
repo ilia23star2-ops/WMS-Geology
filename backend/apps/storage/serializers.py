@@ -227,6 +227,7 @@ class ContainerSerializer(serializers.ModelSerializer):
         model = Container
         fields = [
             "id",
+            "uuid",
             "container_number",
             "container_type",
             "container_type_name",
@@ -262,6 +263,7 @@ class ContainerSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = [
+            "uuid",
             "created_at",
             "label_printed_at",
             "container_type_name",
@@ -367,6 +369,8 @@ class ContainerSerializer(serializers.ModelSerializer):
 # Bulk create — создание тары-заготовки
 # ============================================================
 class BulkContainerSerializer(serializers.Serializer):
+    # offline-uuid-1: клиентский UUID (идемпотентное создание).
+    uuid = serializers.UUIDField(required=False, allow_null=True, default=None)
     container_number = serializers.CharField(
         max_length=100,
         required=False,

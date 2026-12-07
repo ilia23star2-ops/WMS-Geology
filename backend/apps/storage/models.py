@@ -12,6 +12,8 @@
 - `Container.label_printed_at` — время последней печати этикетки.
 """
 
+import uuid
+
 from django.db import models
 from django.db.models import Q
 
@@ -343,6 +345,14 @@ class Container(models.Model):
         (STATUS_ISSUED, "Выдана"),
         (STATUS_DISPOSED, "Утилизирована"),
     ]
+
+    # offline-uuid-1: клиентский UUID для офлайн-создания без remap.
+    uuid = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False,
+        help_text="UUID тары. Клиент может задать свой при создании; повтор с тем же UUID идемпотентен.",
+    )
 
     container_number = models.CharField(
         max_length=100,
