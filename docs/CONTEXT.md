@@ -266,3 +266,9 @@
 - Закрыто: mobile-sample-registry (девайс-чек отложен). ОТКРЫТЫ/отложены до планшета: fix/3.x-mobile-tree-description, fix/3.x-mobile-create-ux.
 - Накопленные девайс-чеки при появлении планшета: zones-create, place-card, sorting-helper, smart-suggestions, sample-registry, mobile-tree-description, mobile-create-ux.
 - Следующая пачка: партии печати на планшете (паритет web PrintBatchesPage, локальный PDF-контур уже есть: label_service + label_pdf_generator).
+
+
+## 2026-12-05 — mobile-print-batches закрыт, очередь: zones-edit-mobile / zones-offline-create
+- Закрыто: mobile-print-batches (девайс-чек отложен). ОТКРЫТЫ/отложены до планшета: fix/3.x-mobile-tree-description, fix/3.x-mobile-create-ux.
+- Накопленные девайс-чеки при появлении планшета: zones-create, place-card, sorting-helper, smart-suggestions, sample-registry, print-batches, mobile-tree-description, mobile-create-ux.
+- Следующая пачка: редактирование зон/рядов/стопок на планшете и офлайн-создание зон (паритет веб диалогов зон).
