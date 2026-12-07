@@ -24,9 +24,12 @@ void main() {
     final p = withCatalogUuid('site', {'uuid': 'abc'});
     expect(p['uuid'], 'abc');
   });
-  test('топология пока без uuid', () {
+  // offline-uuid-4в: топология переведена на uuid — ожидание обновлено.
+  test('топология тоже с uuid', () {
     final p = withCatalogUuid('room', {'name': 'Комната'});
-    expect(p.containsKey('uuid'), isFalse);
+    expect(p['uuid'], isA<String>());
+    final c = withCatalogUuid('cell', {'code': '1'});
+    expect(c['uuid'], isA<String>());
   });
   test('поиск по uuid', () {
     final items = [{'id': -1, 'uuid': 'a'}, {'id': 2, 'uuid': 'b'}];

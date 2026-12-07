@@ -65,7 +65,7 @@ List<Map<String, Object>> cellQrBatchItems(List<int> cellIds) {
       .toList();
 }
 
-/// offline-uuid-4б: uuid добавляется только там, где сервер его принимает.
+/// offline-uuid-4б/4в: uuid добавляется только там, где сервер его принимает.
 /// Уже переданный uuid сохраняем — повтор запроса остаётся идемпотентным.
 Map<String, dynamic> withCatalogUuid(
   String kind,
@@ -73,6 +73,8 @@ Map<String, dynamic> withCatalogUuid(
 ) {
   const supported = <String>{
     'site', 'research_type', 'laboratory', 'container_type',
+    // offline-uuid-4в: топология тоже принимает uuid.
+    'room', 'rack', 'section', 'tier', 'cell',
   };
   if (!supported.contains(kind)) return payload;
   final existing = payload['uuid'];
