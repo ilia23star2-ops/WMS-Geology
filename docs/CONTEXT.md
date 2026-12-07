@@ -283,3 +283,9 @@
 - Закрыто: offline-uuid-container-backend (uuid тары + идемпотентность, миграция 0015 применена на рабочем ПК).
 - Очередь эпика: этап 2 мобильный local-first тары без remap (SQLite v9→v10), этап 3 единый бейдж и чистка артефактов id, этап 4 остальные сущности. zones-offline-create / zones-edit-topology — после эпика.
 - ОТКРЫТЫ/отложены до планшета: fix/3.x-mobile-tree-description, fix/3.x-mobile-create-ux; девайс-чеки закрытых мобильных пачек накоплены.
+
+
+## 2026-12-07 — этап 2 эпика offline-uuid закрыт
+- Закрыто: offline-uuid-container-mobile (uuid тары на мобилке, привязка по uuid, единый бейдж, SQLite v10).
+- Очередь: этап 3 остаток (бейдж и чистка временных id в samples_screen, print_batches_screen), этап 3б (единый контракт результата создания), этап 4 (справочники, зоны/ряды/стопки, пробы, партии печати), затем zones-offline-create / zones-edit-topology.
+- Девайс-чек миграции SQLite v9→v10 на планшете отложен (планшета нет).
