@@ -20,4 +20,11 @@ void main() {
   test('пустой субъект не даёт двоеточия', () {
     expect(syncResultMessage(done: 'Создано', subject: ''), 'Создано');
   });
+  // offline-uuid-3б-2: канонические формулировки размещения и сохранения.
+  test('размещение офлайн', () {
+    expect(syncResultMessage(done: 'Тара размещена', queued: true), 'Тара размещена · Ожидает синхронизации');
+  });
+  test('сохранение проб офлайн', () {
+    expect(syncResultMessage(done: 'Сохранено', queued: true), 'Сохранено · Ожидает синхронизации');
+  });
 }

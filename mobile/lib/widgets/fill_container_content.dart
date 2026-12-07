@@ -19,6 +19,7 @@ import 'range_edit_dialog.dart';
 import 'sample_edit_dialog.dart';
 import 'sample_status_chip.dart';
 import 'smart_suggestion_field.dart';
+import 'sync_pending_badge.dart';
 import '../models/smart_suggestions.dart';
 import '../services/suggestion_service.dart';
 import '../providers/auth_provider.dart';
@@ -471,8 +472,8 @@ class _FillContainerContentState extends State<FillContainerContent> {
       if (outcome == FillOutcome.queued) {
         _refreshSync();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Сохранено офлайн. Отправится при синхронизации.'),
+          SnackBar(
+            content: Text(syncResultMessage(done: 'Сохранено', queued: true)),
           ),
         );
         await _loadSamples();
@@ -719,37 +720,7 @@ class _FillContainerContentState extends State<FillContainerContent> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     SampleStatusChip(status: s.status),
-                    if (offline)
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.tertiaryContainer,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.cloud_off,
-                                size: 12,
-                                color: theme.colorScheme.onTertiaryContainer,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                'офлайн',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: theme.colorScheme.onTertiaryContainer,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    if (offline) const SyncPendingBadge(compact: false),
                   ],
                 ),
               ],
