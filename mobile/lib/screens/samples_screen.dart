@@ -12,6 +12,7 @@ import '../models/sample_group.dart';
 import '../providers/auth_provider.dart';
 import '../services/catalog_service.dart';
 import '../services/sample_registry_service.dart';
+import '../widgets/place_card_sheet.dart';
 
 class SamplesScreen extends StatefulWidget {
   const SamplesScreen({super.key});
@@ -391,7 +392,8 @@ class _SamplesScreenState extends State<SamplesScreen> {
 
   Widget _buildContainer(ThemeData theme, GroupedContainer c) {
     final isExpanded = _expandedContainers.contains(c.container.id);
-    final numberLabel = c.container.number ?? '#${c.container.id}';
+    // offline-uuid-3: единая подпись тары, временный id не показываем.
+    final numberLabel = placeContainerLabel(c.container.number, c.container.id);
     final statusLabel = kGroupContainerStatusLabels[c.container.status] ?? c.container.status;
     return Container(
       decoration: BoxDecoration(
