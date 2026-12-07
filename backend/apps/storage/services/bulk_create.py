@@ -34,7 +34,14 @@ def bulk_create_containers(
 
     created: list[Container] = []
     for cdata in containers_data:
-        container = Container.objects.create(
+        # offline-uuid-1: повтор с тем же UUID не создаёт дубль.
+        client_uuid = cdata.get("uuid")
+        if client_uuid is not None:
+            existing = Container.objects.filter(uuid=client_uuid).first()
+            if existing is not None:
+                created.append(existing)
+                continue
+        kwargs = dict(
             container_number=cdata.get("container_number") or None,
             container_type_id=cdata["container_type_id"],
             status=Container.STATUS_PENDING_FILLING,
@@ -43,6 +50,9 @@ def bulk_create_containers(
             draft_work_order_coded=draft_work_order_coded or "",
             draft_work_order_incoming=draft_work_order_incoming or "",
         )
+        if client_uuid is not None:
+            kwargs["uuid"] = client_uuid
+        container = Container.objects.create(**kwargs)
         created.append(container)
     return created
 
