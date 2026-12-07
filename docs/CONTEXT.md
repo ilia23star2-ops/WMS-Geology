@@ -298,3 +298,8 @@
 ## 2026-12-07 — 3б-1 закрыт, очередь: 3б-2, 3б-3, этап 4
 - Закрыто: offline-uuid-3b-create (единый текст результата создания тары и справочников).
 - Очередь: 3б-2 (container_detail_screen 1136 строк, containers_list_screen, fill_container_content 774), 3б-3 (sample_edit_dialog 651, 4 места), затем этап 4 эпика (справочники, зоны/ряды/стопки, пробы, партии печати), после — zones-offline-create / zones-edit-topology.
+
+
+## 2026-12-07 — 3б-2 закрыт, очередь: 3б-3, этап 4
+- Закрыто: offline-uuid-3b-detail (единые тексты результата и бейдж в реестре тары, заполнении проб, карточке тары).
+- Очередь: 3б-3 (sample_edit_dialog, 4 места с OnlineOutcome.queued), затем этап 4 эпика (справочники, зоны/ряды/стопки, пробы, партии печати), после — zones-offline-create / zones-edit-topology.
