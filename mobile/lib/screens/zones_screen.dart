@@ -156,6 +156,47 @@ class _ZonesScreenState extends State<ZonesScreen> {
     );
   }
 
+  Future<void> _editZone(Zone z) async {
+    final msg = await showDialog<String>(context: context, builder: (_) => ZoneEntityDialog(kind: "zone", parentId: z.room, entityId: z.id, initialCode: z.code, initialName: z.name, initialDescription: z.description));
+    if (!mounted || msg == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    await _loadZones();
+    if (_zone != null) await _openZone(_zone!);
+  }
+
+  Future<void> _deleteZone(Zone z) async {
+    final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(title: const Text("Удалить зону"), content: Text("Удалить зону «${z.code}»? Действие необратимо."), actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text("Отмена")), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text("Удалить"))]));
+    if (ok != true || !mounted) return;
+    try {
+      await _svc.deleteZoneEntity("zone", z.id);
+      if (!mounted) return;
+      setState(() { if (_zone?.id == z.id) { _zone = null; _scheme = null; _row = null; } });
+      await _loadZones();
+    } catch (_) {
+      if (mounted) setState(() => _error = "Не удалось удалить зону.");
+    }
+  }
+
+  Future<void> _editRow(ZoneSchemeRow r) async {
+    final msg = await showDialog<String>(context: context, builder: (_) => ZoneEntityDialog(kind: "zone-row", parentId: _zone!.id, entityId: r.id, initialCode: r.code, initialOrientation: r.orientation, initialDescription: r.description));
+    if (!mounted || msg == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    await _refreshScheme();
+  }
+
+  Future<void> _deleteRow(ZoneSchemeRow r) async {
+    final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(title: const Text("Удалить ряд"), content: Text("Удалить ряд «${r.code}»? Действие необратимо."), actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text("Отмена")), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text("Удалить"))]));
+    if (ok != true || !mounted) return;
+    try {
+      await _svc.deleteZoneEntity("zone-row", r.id);
+      if (!mounted) return;
+      setState(() => _row = null);
+      await _refreshScheme();
+    } catch (_) {
+      if (mounted) setState(() => _error = "Не удалось удалить ряд.");
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -165,6 +206,14 @@ class _ZonesScreenState extends State<ZonesScreen> {
         actions: [
           IconButton(onPressed: _zone == null ? _loadZones : () => _openZone(_zone!), icon: const Icon(Icons.refresh)),
           IconButton(tooltip: _zone == null ? "Создать зону" : (_row == null ? "Создать ряд" : "Создать стопку"), onPressed: _zone == null ? _pickRoomAndCreateZone : (_row == null ? () => _createEntity("zone-row", _zone!.id) : () => _createEntity("floor-place", _row!.id)), icon: const Icon(Icons.add_circle_outline)),
+          if (_zone != null && _row == null) ...[
+            IconButton(tooltip: "Правка зоны", icon: const Icon(Icons.edit_outlined), onPressed: () => _editZone(_zone!)),
+            IconButton(tooltip: "Удалить зону", icon: const Icon(Icons.delete_outline), onPressed: () => _deleteZone(_zone!)),
+          ],
+          if (_row != null) ...[
+            IconButton(tooltip: "Правка ряда", icon: const Icon(Icons.edit_outlined), onPressed: () => _editRow(_row!)),
+            IconButton(tooltip: "Удалить ряд", icon: const Icon(Icons.delete_outline), onPressed: () => _deleteRow(_row!)),
+          ],
           if (_row != null)
             IconButton(onPressed: () => setState(() => _row = null), icon: const Icon(Icons.arrow_back))
           else if (_zone != null)
@@ -176,7 +225,7 @@ class _ZonesScreenState extends State<ZonesScreen> {
           : _error != null
               ? Center(child: Text(_error!, style: TextStyle(color: theme.colorScheme.error)))
               : _zone == null
-                  ? ListView(children: _zones.map((z) => ListTile(leading: const Icon(Icons.grid_on_outlined), title: Text("${z.code}${z.name.isNotEmpty ? " · ${z.name}" : ""}"), onTap: () => _openZone(z))).toList())
+                  ? ListView(children: _zones.map((z) => ListTile(leading: const Icon(Icons.grid_on_outlined), title: Text("${z.code}${z.name.isNotEmpty ? " · ${z.name}" : ""}"), onTap: () => _openZone(z), trailing: Row(mainAxisSize: MainAxisSize.min, children: [IconButton(tooltip: "Правка", icon: const Icon(Icons.edit_outlined), onPressed: () => _editZone(z)), IconButton(tooltip: "Удалить", icon: const Icon(Icons.delete_outline), onPressed: () => _deleteZone(z))]))).toList())
                   : Padding(padding: const EdgeInsets.all(12), child: ZoneSchemeView(scheme: _scheme!, row: _row, onPickRow: (r) => setState(() => _row = r), onLevelTap: _levelTap)),
     );
   }
