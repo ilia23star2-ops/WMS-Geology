@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 47780019060
-- ветка: fix/3.x-offline-uuid-4b-mobile-catalogs
+- run: 47782253736
+- ветка: feature/3.x-migration
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Web (React) | success | — |
-| Backend (Django) | success | — |
 | Mobile (Flutter) | success | — |
+| Backend (Django) | success | — |
+| Web (React) | success | — |
 | Report (agent) | in_progress | — |
