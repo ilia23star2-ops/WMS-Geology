@@ -13,6 +13,7 @@ import '../models/print_batch.dart';
 import '../providers/auth_provider.dart';
 import '../services/container_service.dart';
 import '../services/print_batch_service.dart';
+import '../widgets/place_card_sheet.dart';
 
 class PrintBatchDetailScreen extends StatefulWidget {
   const PrintBatchDetailScreen({super.key, required this.batchId});
@@ -141,7 +142,7 @@ class _PrintBatchDetailScreenState extends State<PrintBatchDetailScreen> {
                   CheckboxListTile(
                     dense: true,
                     value: selected.contains(c.id),
-                    title: Text(c.containerNumber ?? '#${c.id}'),
+                    title: Text(placeContainerLabel(c.containerNumber, c.id)),
                     onChanged: (v) => setSt(() { if (v == true) { selected.add(c.id); } else { selected.remove(c.id); } }),
                   ),
               ])),
@@ -188,7 +189,7 @@ class _PrintBatchDetailScreenState extends State<PrintBatchDetailScreen> {
                       ListTile(
                         dense: true,
                         leading: Text('${it.position}'),
-                        title: Text(it.containerNumber),
+                        title: Text(placeContainerLabel(it.containerNumber, it.container)),
                         trailing: b.status == 'DRAFT' ? IconButton(tooltip: 'Убрать из партии', icon: const Icon(Icons.delete_outline), onPressed: _busy ? null : () => _run(() => _service.removeContainer(widget.batchId, it.container), 'Не удалось убрать тару.')) : null,
                       ),
                   ])),

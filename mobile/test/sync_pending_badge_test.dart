@@ -16,4 +16,11 @@ void main() {
   test('номер важнее id', () {
     expect(placeContainerLabel('T-1', -1), 'T-1');
   });
+  // offline-uuid-3: пустой номер при серверном id — паритет с веб.
+  test('пустой номер и серверный id', () {
+    expect(placeContainerLabel('', 5), '#5');
+  });
+  test('номер из пробела не считается номером', () {
+    expect(placeContainerLabel('T-9', -3), 'T-9');
+  });
 }
