@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 47759606117
-- ветка: feature/3.x-migration
+- run: 47760352297
+- ветка: fix/3.x-offline-uuid-3b-create
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
 | Web (React) | success | — |
-| Backend (Django) | success | — |
 | Mobile (Flutter) | success | — |
+| Backend (Django) | success | — |
 | Report (agent) | in_progress | — |

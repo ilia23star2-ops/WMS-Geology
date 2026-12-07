@@ -4,7 +4,7 @@
 /// Открывает `CatalogCreateDialog`, после успеха — перезагружает справочники
 /// и выбирает созданный элемент.
 ///
-/// c-2d-2: поддержка офлайн-создания (SnackBar зависит от `queued`).
+/// offline-uuid-3б: SnackBar — единый текст результата (syncResultMessage).
 library;
 
 import 'package:flutter/material.dart';
@@ -15,6 +15,7 @@ import '../services/catalog_service.dart';
 import '../services/container_service.dart';
 import 'catalog_create_dialog.dart';
 import 'smart_suggestion_field.dart';
+import 'sync_pending_badge.dart';
 import '../models/smart_suggestions.dart';
 import '../services/suggestion_service.dart';
 import '../providers/auth_provider.dart';
@@ -176,10 +177,12 @@ class _CreateContainersDialogState extends State<CreateContainersDialog> {
       );
       if (!mounted) return;
 
-      final msg = result.queued
-          ? 'Создано тар: ${result.count} (офлайн, синхронизация при '
-                'наличии связи)'
-          : 'Создано тар: ${result.count}';
+      // offline-uuid-3б: единый текст результата.
+      final msg = syncResultMessage(
+        done: 'Создано тар',
+        count: result.count,
+        queued: result.queued,
+      );
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
 
       Navigator.of(context).pop(result.count);
