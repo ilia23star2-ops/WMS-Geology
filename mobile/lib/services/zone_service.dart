@@ -3,6 +3,7 @@ library;
 
 import "../models/zone.dart";
 import "api_client.dart";
+import "catalog_service.dart";
 
 /// Payload создания/правки сущности зоны (паритет web ZoneEntityDialog).
 Map<String, dynamic> zoneEntityPayload({
@@ -32,9 +33,29 @@ Map<String, dynamic> zoneEntityPayload({
 /// Путь коллекции сущности зоны (паритет web zones API).
 String zoneEntityPath(String kind) => kind == "zone" ? "/storage/zones/" : kind == "zone-row" ? "/storage/zone-rows/" : "/storage/floor-places/";
 
+/// offline-uuid-4д: kind диалога → kind каталога.
+String zoneCatalogKind(String kind) => switch (kind) {
+  "zone" => "zone",
+  "zone-row" => "zone_row",
+  _ => "floor_place",
+};
+
+/// Результат создания зоны (онлайн/в очереди).
+class ZoneCreateResult {
+  const ZoneCreateResult({required this.id, required this.queued});
+  final int id;
+  final bool queued;
+}
+
+typedef ZoneCatalogCreate = Future<CreatedCatalogItem> Function(
+  String kind,
+  Map<String, dynamic> payload,
+);
+
 class ZoneService {
-  ZoneService({required this.api});
+  ZoneService({required this.api, this.createCatalog});
   final ApiClient api;
+  final ZoneCatalogCreate? createCatalog;
 
   Future<List<Zone>> fetchZones() async {
     final r = await api.get<dynamic>("/storage/zones/");
@@ -48,8 +69,11 @@ class ZoneService {
 
   String _path(String kind) => zoneEntityPath(kind);
 
-  Future<void> createZoneEntity(String kind, Map<String, dynamic> payload) async {
-    await api.post<dynamic>(_path(kind), data: payload);
+  Future<ZoneCreateResult> createZoneEntity(String kind, Map<String, dynamic> payload) async {
+    final create = createCatalog ??
+        (String k, Map<String, dynamic> p) => CatalogService(api).create(k, p);
+    final item = await create(zoneCatalogKind(kind), payload);
+    return ZoneCreateResult(id: item.id, queued: item.queued);
   }
 
   Future<void> updateZoneEntity(String kind, int id, Map<String, dynamic> payload) async {

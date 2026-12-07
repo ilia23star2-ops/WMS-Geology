@@ -570,6 +570,13 @@ class Container(models.Model):
 class Zone(models.Model):
     "Зона — место в комнате для напольного хранения тары рядами."
 
+    # offline-uuid-4д: клиентский UUID для офлайн-создания без ремэпа.
+    uuid = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False,
+        help_text="UUID записи. Клиент может задать свой при создании; повтор идемпотентен.",
+    )
     room = models.ForeignKey(
         Room, on_delete=models.CASCADE, related_name="zones",
     )
@@ -608,6 +615,13 @@ class ZoneRow(models.Model):
         (ORIENTATION_VERTICAL, "Вертикально"),
     ]
 
+    # offline-uuid-4д: клиентский UUID для офлайн-создания без ремэпа.
+    uuid = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False,
+        help_text="UUID записи. Клиент может задать свой при создании; повтор идемпотентен.",
+    )
     zone = models.ForeignKey(
         Zone, on_delete=models.CASCADE, related_name="rows",
     )
@@ -642,6 +656,13 @@ class ZoneRow(models.Model):
 class FloorPlace(models.Model):
     "Место (позиция) в ряду; тара ставится друг на друга."
 
+    # offline-uuid-4д: клиентский UUID для офлайн-создания без ремэпа.
+    uuid = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False,
+        help_text="UUID записи. Клиент может задать свой при создании; повтор идемпотентен.",
+    )
     row = models.ForeignKey(
         ZoneRow, on_delete=models.CASCADE, related_name="places",
     )

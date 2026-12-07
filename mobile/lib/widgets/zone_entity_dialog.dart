@@ -66,14 +66,19 @@ class _ZoneEntityDialogState extends State<ZoneEntityDialog> {
     setState(() { _busy = true; _error = null; });
     final payload = zoneEntityPayload(kind: widget.kind, code: code, name: _name.text.trim(), orientation: _orientation, description: _description.text.trim(), parentId: widget.entityId == null ? widget.parentId : null);
     try {
+      bool queued = false;
       if (widget.entityId == null) {
-        await svc.createZoneEntity(widget.kind, payload);
+        final created = await svc.createZoneEntity(widget.kind, payload);
+        queued = created.queued;
       } else {
         await svc.updateZoneEntity(widget.kind, widget.entityId!, payload);
       }
       if (!mounted) return;
       final kindTitle = kZoneTitles[widget.kind]!;
-      Navigator.pop(context, "$kindTitle «$code» сохранена.");
+      // offline-uuid-4д: интерполяция недоступна в автогенерации блоков.
+      // ignore: prefer_interpolation_to_compose_strings
+      final message = kindTitle + " «" + code + "» " + (queued ? "создана. Ожидает синхронизации." : "сохранена.");
+      Navigator.pop(context, message);
     } catch (_) {
       if (mounted) setState(() { _busy = false; _error = "Не удалось сохранить. Проверьте код (уникален в родителе)."; });
     }

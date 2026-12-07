@@ -604,19 +604,25 @@ class CreateInCellSerializer(serializers.Serializer):
             raise serializers.ValidationError(f"Участок #{value} не найден.")
         return value
 
-class ZoneSerializer(serializers.ModelSerializer):
+class ZoneSerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
+    # offline-uuid-4д: клиентский UUID (идемпотентное создание).
+    uuid = serializers.UUIDField(required=False, allow_null=True, default=None)
     class Meta:
         model = Zone
-        fields = ["id", "room", "code", "name", "qr_code", "description"]
+        fields = ["id", "uuid", "room", "code", "name", "qr_code", "description"]
 
 
-class ZoneRowSerializer(serializers.ModelSerializer):
+class ZoneRowSerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
+    # offline-uuid-4д: клиентский UUID (идемпотентное создание).
+    uuid = serializers.UUIDField(required=False, allow_null=True, default=None)
     class Meta:
         model = ZoneRow
-        fields = ["id", "zone", "code", "orientation", "qr_code", "description"]
+        fields = ["id", "uuid", "zone", "code", "orientation", "qr_code", "description"]
 
 
-class FloorPlaceSerializer(serializers.ModelSerializer):
+class FloorPlaceSerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
+    # offline-uuid-4д: клиентский UUID (идемпотентное создание).
+    uuid = serializers.UUIDField(required=False, allow_null=True, default=None)
     class Meta:
         model = FloorPlace
-        fields = ["id", "row", "code", "description"]
+        fields = ["id", "uuid", "row", "code", "description"]

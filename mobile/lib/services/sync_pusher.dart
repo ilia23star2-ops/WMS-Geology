@@ -227,6 +227,13 @@ class SyncPusher {
         return 'tier';
       case '/storage/cells/':
         return 'cell';
+      // offline-uuid-4д: зоны/ряды/стопки.
+      case '/storage/zones/':
+        return 'zone';
+      case '/storage/zone-rows/':
+        return 'zone_row';
+      case '/storage/floor-places/':
+        return 'floor_place';
       default:
         return null;
     }
