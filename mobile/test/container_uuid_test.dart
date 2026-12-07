@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_geology_mobile/db/container_dao.dart';
-import 'package:wms_geology_mobile/services/container_service.dart';
+import 'package:wms_geology_mobile/utils/uuid_v4.dart';
 
 void main() {
   test('uuid v4 format', () {
-    final u = newContainerUuid();
+    final u = newUuidV4();
     expect(u.length, 36);
     expect(u[8], '-');
     expect(u[13], '-');
@@ -15,7 +15,7 @@ void main() {
   });
   test('uuid unique across 200', () {
     final s = <String>{};
-    for (var i = 0; i < 200; i++) { s.add(newContainerUuid()); }
+    for (var i = 0; i < 200; i++) { s.add(newUuidV4()); }
     expect(s.length, 200);
   });
   test('rows carry uuid', () {

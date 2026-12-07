@@ -8,6 +8,8 @@ from apps.labels.models import PrintBatchItem
 
 from apps.samples.uuid_create import UuidIdempotentCreateMixin
 
+from .services.topology_address import cell_full_address
+
 from .catalogs import ContainerComment
 from .models import (
     Cell,
@@ -103,6 +105,18 @@ class TierSerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
 class CellSerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
     # offline-uuid-4в: клиентский UUID (идемпотентное создание).
     uuid = serializers.UUIDField(required=False, allow_null=True, default=None)
+    # unlock-address: адрес соберёт сервер, если клиент не прислал.
+    full_address = serializers.CharField(required=False, allow_blank=True)
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        if not attrs.get("full_address"):
+            tier = attrs.get("tier") or getattr(self.instance, "tier", None)
+            code = attrs.get("code") or getattr(self.instance, "code", "")
+            if tier is not None:
+                attrs["full_address"] = cell_full_address(tier, code)
+        return attrs
+
     # ТД-37: отдаем данные о поддоне сразу, чтобы фронтенд не делал N+1.
     pallet_id = serializers.IntegerField(
         source="pallet.id", read_only=True, default=None,
