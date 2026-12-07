@@ -1,7 +1,7 @@
 # Отчёт CI
 
-- run: 47760878762
-- ветка: feature/3.x-migration
+- run: 47762178474
+- ветка: fix/3.x-offline-uuid-3b-detail
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
