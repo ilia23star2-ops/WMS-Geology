@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 47765507141
+- run: 47777837935
 - ветка: fix/3.x-offline-uuid-4-catalogs
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Backend (Django) | success | — |
-| Web (React) | success | — |
 | Mobile (Flutter) | success | — |
+| Web (React) | success | — |
+| Backend (Django) | success | — |
 | Report (agent) | in_progress | — |
