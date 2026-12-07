@@ -40,3 +40,9 @@ def test_distinct_uuids_create_distinct(ctype):
     created = bulk_create_containers(containers_data=data)
     assert len(created) == 2
     assert created[0].pk != created[1].pk
+
+
+def test_bulk_without_uuid_generates_distinct(ctype):
+    data = [{"container_type_id": ctype.pk} for _ in range(5)]
+    created = bulk_create_containers(containers_data=data)
+    assert len({c.uuid for c in created}) == 5
