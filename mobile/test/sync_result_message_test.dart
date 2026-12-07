@@ -20,4 +20,18 @@ void main() {
   test('пустой субъект не даёт двоеточия', () {
     expect(syncResultMessage(done: 'Создано', subject: ''), 'Создано');
   });
+  // offline-uuid-3б-2: канонические формулировки размещения и сохранения.
+  test('размещение офлайн', () {
+    expect(syncResultMessage(done: 'Тара размещена', queued: true), 'Тара размещена · Ожидает синхронизации');
+  });
+  test('сохранение проб офлайн', () {
+    expect(syncResultMessage(done: 'Сохранено', queued: true), 'Сохранено · Ожидает синхронизации');
+  });
+  // offline-uuid-3б-2: карточка тары — те же формулировки.
+  test('шапка тары офлайн', () {
+    expect(syncResultMessage(done: 'Тара сохранена', queued: true), 'Тара сохранена · Ожидает синхронизации');
+  });
+  test('массовый статус проб офлайн', () {
+    expect(syncResultMessage(done: 'Пробы обновлены', count: 4, queued: true), 'Пробы обновлены: 4 · Ожидает синхронизации');
+  });
 }

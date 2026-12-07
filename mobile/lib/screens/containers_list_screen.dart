@@ -131,7 +131,8 @@ class _ContainersListScreenState extends State<ContainersListScreen> {
     );
     if (total == null || !mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Создано тар: $total. Заполните их пробами.')),
+      // результат создания уже показал диалог (3б-1) — здесь подсказка.
+      const SnackBar(content: Text('Заполните созданные тары пробами.')),
     );
     _loadPage();
   }
@@ -161,16 +162,17 @@ class _ContainersListScreenState extends State<ContainersListScreen> {
       ),
     );
     if (outcome == null || !mounted) return;
-    if (outcome == PlaceOutcome.queued) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Размещение сохранено. Отправится при синхронизации.'),
+    // offline-uuid-3б-2: один текст результата для онлайн и офлайн.
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          syncResultMessage(
+            done: 'Тара размещена',
+            queued: outcome == PlaceOutcome.queued,
+          ),
         ),
-      );
-    } else {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Тара размещена')));
-    }
+      ),
+    );
     _loadPage();
   }
 
