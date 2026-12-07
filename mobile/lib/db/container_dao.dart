@@ -28,6 +28,7 @@ List<Map<String, dynamic>> containerRowsForSave(
         (json['_pending_sync'] == true ? 1 : 0);
     rows.add(<String, dynamic>{
       'id': id,
+      'uuid': json['uuid'] as String?,
       'updated_at': (json['updated_at'] as String?) ?? '',
       'pending_sync': pending,
       'data': jsonEncode(json),
@@ -130,6 +131,16 @@ class ContainerDao {
     if (rows.isEmpty) return null;
     final data =
         jsonDecode(rows.first['data'] as String) as Map<String, dynamic>;
+    data['_pending_sync'] = (rows.first['pending_sync'] as int? ?? 0) == 1;
+    return data;
+  }
+
+  /// offline-uuid-2: поиск локальной тары по клиентскому UUID.
+  static Future<Map<String, dynamic>?> getByUuid(String uuid) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.query('containers', where: 'uuid = ?', whereArgs: [uuid], limit: 1);
+    if (rows.isEmpty) return null;
+    final data = jsonDecode(rows.first['data'] as String) as Map<String, dynamic>;
     data['_pending_sync'] = (rows.first['pending_sync'] as int? ?? 0) == 1;
     return data;
   }
