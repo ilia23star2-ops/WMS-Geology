@@ -619,7 +619,7 @@ void main() {
         );
 
         // offline-uuid-2: uuid теперь добавляется всегда, поэтому проверяем
-        // смысл契约: опциональные draft-поля не отправляются.
+        // смысл контракта: опциональные draft-поля не отправляются.
         final sent = client.postCalls.first.value as Map<String, dynamic>;
         expect(sent.containsKey('draft_site_id'), isFalse);
         expect(sent.containsKey('draft_research_type_id'), isFalse);
