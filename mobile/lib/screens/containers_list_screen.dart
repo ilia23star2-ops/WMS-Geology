@@ -14,6 +14,7 @@ import '../widgets/container_location_dialog.dart';
 import '../widgets/create_containers_dialog.dart';
 import '../widgets/place_container_dialog.dart';
 import '../widgets/suggest_placement_dialog.dart';
+import '../widgets/sync_pending_badge.dart';
 import 'container_detail_screen.dart';
 
 class ContainersListScreen extends StatefulWidget {
@@ -447,7 +448,17 @@ class _ContainersListScreenState extends State<ContainersListScreen> {
         ? c.draftWorkOrderCoded
         : '—';
     final rtText = c.draftResearchTypeName ?? '—';
-    final typeText = c.containerTypeName ?? 'Тип #${c.containerType}';
+    // offline-uuid-2: имя типа берём из справочника, id не показываем.
+    String? typeName = c.containerTypeName;
+    if (typeName == null) {
+      for (final t in _containerTypes) {
+        if (t.id == c.containerType) {
+          typeName = t.label;
+          break;
+        }
+      }
+    }
+    final typeText = typeName ?? 'Тип не указан';
     final hasCell = c.cellId != null;
 
     return InkWell(
@@ -473,17 +484,10 @@ class _ContainersListScreenState extends State<ContainersListScreen> {
                 _statusIcon(c.status),
                 const SizedBox(width: 4),
                 _printIcon(c.printBatchStatus),
-                // 2b: иконка «не синхронизировано».
+                // offline-uuid-2: единая отметка «Ожидает синхронизации».
                 if (c.pendingSync) ...[
                   const SizedBox(width: 4),
-                  const Tooltip(
-                    message: 'Есть несинхронизированные изменения',
-                    child: Icon(
-                      Icons.cloud_off,
-                      color: Colors.orange,
-                      size: 20,
-                    ),
-                  ),
+                  const SyncPendingBadge(),
                 ],
               ],
             ),

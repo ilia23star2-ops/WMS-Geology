@@ -14,7 +14,12 @@ Map<String, dynamic> placeRemovePayload() => <String, dynamic>{
 };
 
 /// Подпись тары: номер или #id (паритет web).
-String placeContainerLabel(String? number, int id) => (number == null || number.isEmpty) ? "#$id" : number;
+/// offline-uuid-2: временный (отрицательный) id не показываем человеку.
+String placeContainerLabel(String? number, int id) {
+  if (number != null && number.isNotEmpty) return number;
+  if (id < 0) return "Заготовка";
+  return "#$id";
+}
 
 class PlaceCardSheet extends StatelessWidget {
   const PlaceCardSheet({super.key, required this.address, required this.place, required this.onOpen, required this.onMove, required this.onRemove, this.busy = false, this.error, this.onEditPlace, this.onDeletePlace});
