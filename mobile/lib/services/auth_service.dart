@@ -45,6 +45,11 @@ class AuthService {
 
   ApiClient get apiClient => _client;
 
+  /// mobile-session-expired-ui: проброс сигнала истёкшей сессии в ApiClient.
+  set onSessionExpired(void Function()? callback) {
+    _client.onSessionExpired = callback;
+  }
+
   /// Логин по паролю. При успехе сохраняет токены и возвращает пользователя.
   Future<User> login(String username, String password) async {
     final response = await _client.post<Map<String, dynamic>>(

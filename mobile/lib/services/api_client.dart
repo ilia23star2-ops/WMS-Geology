@@ -54,6 +54,9 @@ class ApiClient {
   final TokenProvider? tokenProvider;
   final TokenRefresher? tokenRefresher;
 
+  /// mobile-session-expired-ui: вызывается, когда 401 не восстановлен через refresh.
+  void Function()? onSessionExpired;
+
   static final Options _jsonOptions = Options(
     contentType: Headers.jsonContentType,
     responseType: ResponseType.json,
@@ -87,6 +90,8 @@ class ApiClient {
                 return handler.next(error);
               }
             }
+            final expired = onSessionExpired;
+            if (expired != null) expired();
           }
           handler.next(error);
         },

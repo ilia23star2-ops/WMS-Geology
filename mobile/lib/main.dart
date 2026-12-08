@@ -24,6 +24,7 @@ import 'providers/network_status_provider.dart';
 import 'providers/sync_provider.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/session_expired_screen.dart';
 import 'services/catalog_service.dart';
 import 'services/container_service.dart';
 import 'services/ocr_service.dart';
@@ -218,6 +219,9 @@ class _AuthGateState extends State<AuthGate> {
           );
         }
         if (auth.isAuthenticated) {
+          if (auth.isSessionExpired) {
+            return const SessionExpiredScreen();
+          }
           return const HomeScreen();
         }
         return const LoginScreen();
