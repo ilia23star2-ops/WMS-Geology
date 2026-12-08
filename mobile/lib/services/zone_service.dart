@@ -70,17 +70,33 @@ typedef ZoneCacheRead = Future<List<Map<String, dynamic>>> Function(
   String kind,
 );
 
+/// zones-offline-read: запись JSON схемы зоны в кэш.
+typedef ZoneSchemeSave = Future<void> Function(
+  int zoneId,
+  Map<String, dynamic> json,
+);
+
+/// zones-offline-read: чтение JSON схемы зоны из кэша.
+typedef ZoneSchemeRead = Future<Map<String, dynamic>?> Function(int zoneId);
+
+/// Вид кэша для схемы зоны (отдельный вид, prune его не трогает).
+const String kZoneSchemeKind = "zone_scheme";
+
 class ZoneService {
   ZoneService({
     required this.api,
     this.createCatalog,
     this.saveCache,
     this.readCache,
+    this.saveScheme,
+    this.readScheme,
   });
   final ApiClient api;
   final ZoneCatalogCreate? createCatalog;
   final ZoneCacheSave? saveCache;
   final ZoneCacheRead? readCache;
+  final ZoneSchemeSave? saveScheme;
+  final ZoneSchemeRead? readScheme;
 
   /// zones-offline-read: онлайн кэшируем список, при сетевой ошибке читаем кэш.
   /// Ошибки не-сети (401/400) пробрасываются — кэш их не маскирует.
@@ -136,8 +152,32 @@ class ZoneService {
     await api.delete<dynamic>("${_path(kind)}$id/");
   }
 
+  /// zones-offline-read: схема зоны кэшируется целиком (вид zone_scheme).
+  /// Офлайн отдаём кэш; если кэша нет — пробрасываем ошибку, а не пустую схему.
   Future<ZoneScheme> fetchZoneScheme(int zoneId) async {
-    final r = await api.get<dynamic>("/storage/zones/$zoneId/scheme/");
-    return ZoneScheme.fromJson(r.data as Map<String, dynamic>);
+    final save = saveScheme ?? _defaultSaveScheme;
+    final read = readScheme ?? _defaultReadScheme;
+    try {
+      final r = await api.get<dynamic>("/storage/zones/$zoneId/scheme/");
+      final json = r.data as Map<String, dynamic>;
+      await save(zoneId, json);
+      return ZoneScheme.fromJson(json);
+    } on ApiException catch (e) {
+      if (!e.isNetworkError) rethrow;
+      final cached = await read(zoneId);
+      if (cached == null) rethrow;
+      return ZoneScheme.fromJson(cached);
+    }
+  }
+
+  static Future<void> _defaultSaveScheme(
+    int zoneId,
+    Map<String, dynamic> json,
+  ) {
+    return CatalogDao.saveAll(kZoneSchemeKind, [json]);
+  }
+
+  static Future<Map<String, dynamic>?> _defaultReadScheme(int zoneId) {
+    return CatalogDao.getById(kZoneSchemeKind, zoneId);
   }
 }
