@@ -482,9 +482,9 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 
 ### Принцип паритета платформ (2026-12-04)
 - Большинство функций — для web и mobile; сначала web, затем адаптация. Исключения по техвозможностям: скан/камера — mobile, OCR-review и Excel-приёмка — web.
-- [ ] mobile-sorting-helper: помощник размещения на планшете (паритет web SuggestPlacementDialog). Изменение 1.130 владельцем продукта.
+- [x] mobile-sorting-helper ✅ (закрыт 2026-12-04; чекбокс синхронизирован 2026-12-08): помощник размещения на планшете (паритет web SuggestPlacementDialog). Изменение 1.130 владельцем продукта.
 - [ ] mobile-pool: пул печати на планшете; старт после полной реализации пула на web.
-- Очередь мобильных пачек: zones-create-mobile ✅ → mobile-place-card ✅ → mobile-sorting-helper ✅ → mobile-smart-suggestions ✅ → реестр проб на планшете ✅ → партии печати ✅ → zones-edit-mobile ✅ → offline-uuid эпик: этапы 1, 2, 3б, 4а, 4б, 4в, разблокирующая, 4г, 4д ✅ → этап 4е партии печати ✅ (оценка: офлайн не нужен); zones-offline-create ✅ (оценка: реализовано в offline-uuid-4д) → zones-edit-topology ✅ (2026-12-08) → mobile-smart-suggestions → P1 реестр проб/партии печати → mobile-pool (после web-пула) → P0 полевые.
+- Очередь мобильных пачек: zones-create-mobile ✅ → mobile-place-card ✅ → mobile-sorting-helper ✅ → mobile-smart-suggestions ✅ → реестр проб на планшете ✅ → партии печати ✅ → zones-edit-mobile ✅ → offline-uuid эпик: этапы 1, 2, 3б, 4а, 4б, 4в, разблокирующая, 4г, 4д ✅ → этап 4е партии печати ✅ (оценка: офлайн не нужен); zones-offline-create ✅ (оценка: реализовано в offline-uuid-4д) → zones-edit-topology ✅ (2026-12-08) → zones-device-fixes ✅ (2026-12-08, девайс-чек отложен) → mobile-auth-refresh → zones-offline-read → пачка B карточка ячейки → P1 реестр проб → mobile-pool (после web-пула) → P0 полевые.
 - Источник: решение владельца продукта 2026-12-04, DECISIONS «Паритет платформ web и mobile».
 
 
@@ -492,14 +492,16 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - Правило: интерфейсы web и mobile максимально одинаковы (подписи/формулировки/сценарии); отступления только по техневозможности.
 - Аудит web→mobile: нет CRUD зон (zones-create-mobile), карточки стопки с действиями (mobile-place-card), помощника (mobile-sorting-helper), подсказок (mobile-smart-suggestions), реестра проб grouped (P1), партий печати (P1), пула (mobile-pool после web), отгрузок/актуализации (P0), update/delete справочников (P0), create-in-cell и PalletDialog (topology-cell-edit), переупаковки проб (mobile-repack — новый пункт), Н/З manage (web) + read-only mobile (P1).
 - [ ] mobile-repack: переупаковка проб между тарой (паритет web RepackSamplesDialog).
-- [ ] mobile-tree-stack-nodes: узлы «Стопка K» в дереве топологии mobile (паритет web zones-crud-tree); сейчас правка/удаление стопки через схему и PlaceCardSheet. Отложено 2026-12-08.
+- [ ] mobile-auth-refresh: refresh-петля при 401 в ApiClient (истёк access → молча пустые списки). Источник: девайс-чек 2026-12-08.
+- [ ] zones-offline-read: кэш серверных зон/рядов/стопок + офлайн-фолбэк чтения списков и схемы. Источник: девайс-чек 2026-12-08.
+- [x] mobile-tree-stack-nodes ✅ (2026-12-08, zones-device-fixes заход 3): узлы «Стопка K» в дереве топологии mobile с описанием и действиями (паритет web zones-crud-tree).
 - Исключения (не портируем): скан/камера mobile-only; OCR approve/review web; Excel-приёмка web; токены web; OfflineImport web.
 - Паритет уже есть: топология/схемы/QR-пачка, зоны просмотр, тара create/edit/fill/bulk/history, пробы edit/dispose/restore, офлайн/конфликты, сканер, PDF-этикетки.
 
 
 ### zones-create-mobile закрыт (2026-12-04, девайс-чек отложен)
 - Заходы 1-2: zoneEntityPayload + create/update + ZoneEntityDialog (подписи как web ZoneEntityDialog); кнопки создания в zones_screen и дереве топологии. 426 тестов, analyze 0.
-- [ ] zones-edit-mobile: правка/удаление узлов зона/ряд/стопка на планшете (паритет web). Источник: zones-create-mobile, 2026-12-04.
+- [x] zones-edit-mobile ✅ (закрыт 2026-12-05; чекбокс синхронизирован 2026-12-08): правка/удаление узлов зона/ряд/стопка на планшете (паритет web). Источник: zones-create-mobile, 2026-12-04.
 - [x] zones-offline-create ✅ (2026-12-08, оценкой без кода): реализовано в offline-uuid-4д — CatalogService/catalog + sync_queue с uuid, кейсы пушера, remap, тесты zone_offline_uuid_test. Источник: zones-create-mobile, 2026-12-04.
 - Девайс-чек отложен до планшета (см. ISSUES). Следующая пачка очереди: mobile-place-card.
 
