@@ -316,7 +316,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
     if (!mounted || msg == null) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     await _loadZonesData();
-    if (_selKind == 'zone' && _selId != null) await _loadZoneScheme(_selId!);
+    if (_zoneScheme != null) await _loadZoneScheme(_zoneScheme!.id);
   }
 
   /// Перечитать зоны и схему выбранной зоны после правки/удаления.
@@ -454,12 +454,12 @@ class _TopologyScreenState extends State<TopologyScreen> {
     final c = await _containers.fetchById(id);
     if (!mounted) return;
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ContainerDetailScreen(container: c)));
-    if (_selKind == 'zone' && _selId != null) await _loadZoneScheme(_selId!);
+    if (_zoneScheme != null) await _loadZoneScheme(_zoneScheme!.id);
   }
 
   Future<void> _moveContainerById(int id) async {
     await showDialog<void>(context: context, builder: (_) => PlaceContainerDialog(containerId: id));
-    if (_selKind == 'zone' && _selId != null) await _loadZoneScheme(_selId!);
+    if (_zoneScheme != null) await _loadZoneScheme(_zoneScheme!.id);
   }
 
   Future<void> _removeContainerById(int id, String label, int placeCode) async {
@@ -477,7 +477,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
     if (ok != true || !mounted) return;
     try {
       await _containers.update(id, placeRemovePayload());
-      if (_selKind == 'zone' && _selId != null) await _loadZoneScheme(_selId!);
+      if (_zoneScheme != null) await _loadZoneScheme(_zoneScheme!.id);
     } catch (_) {
       if (mounted) setState(() => _error = 'Не удалось убрать тару с места.');
     }

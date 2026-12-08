@@ -92,13 +92,13 @@ class _ZoneEntityDialogState extends State<ZoneEntityDialog> {
       title: Text("${widget.entityId == null ? "Создание" : "Правка"}: ${kZoneTitles[widget.kind]}"),
       content: SizedBox(
         width: 360,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: _code, onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: _codeLabel, helperText: _codeHint), keyboardType: widget.kind == "floor-place" ? TextInputType.number : TextInputType.text),
           if (widget.kind == "zone") TextField(controller: _name, decoration: const InputDecoration(labelText: "Название")),
           if (widget.kind == "zone-row") DropdownButtonFormField<String>(initialValue: _orientation, decoration: const InputDecoration(labelText: "Ориентация"), items: const [DropdownMenuItem(value: "horizontal", child: Text("Горизонтально")), DropdownMenuItem(value: "vertical", child: Text("Вертикально"))], onChanged: (v) => setState(() => _orientation = v ?? "horizontal")),
           TextField(controller: _description, decoration: const InputDecoration(labelText: "Описание"), minLines: 2, maxLines: 4),
           if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
-        ]),
+        ])),
       ),
       actions: [
         TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: const Text("Отмена")),
