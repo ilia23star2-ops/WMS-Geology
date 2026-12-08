@@ -392,7 +392,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
       depth: 1,
       selected: _selKind == 'zone' && _selId == z.id,
       onSelect: () {
-        setState(() { _selKind = 'zone'; _selId = z.id; _zoneRow = null; });
+        setState(() { _selKind = 'zone'; _selId = z.id; _zoneRow = null; _expanded.add(['zone-', z.id.toString()].join('')); });
         _loadZoneScheme(z.id);
       },
       onAdd: () => _createZoneEntity('zone-row', z.id),
@@ -404,7 +404,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
         depth: 2,
         selected: _selKind == 'row' && _selId == r.id,
         onSelect: () {
-          setState(() { _selKind = 'row'; _selId = r.id; _zoneRow = null; });
+          setState(() { _selKind = 'row'; _selId = r.id; _zoneRow = null; _expanded.add(['row-', r.id.toString()].join('')); });
           _loadZoneScheme(z.id);
         },
         onAdd: () => _createZoneEntity('floor-place', r.id),
