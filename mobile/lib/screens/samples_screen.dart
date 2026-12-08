@@ -12,6 +12,8 @@ import '../models/sample_group.dart';
 import '../providers/auth_provider.dart';
 import '../services/catalog_service.dart';
 import '../services/sample_registry_service.dart';
+import '../services/sample_service.dart';
+import '../widgets/sample_edit_dialog.dart';
 import '../widgets/place_card_sheet.dart';
 
 class SamplesScreen extends StatefulWidget {
@@ -431,20 +433,20 @@ class _SamplesScreenState extends State<SamplesScreen> {
             ),
           ),
           if (isExpanded)
-            for (final s in c.samples) _buildSample(theme, s),
+            for (final s in c.samples) _buildSample(theme, s, c.container.id),
         ],
       ),
     );
   }
 
-  Widget _buildSample(ThemeData theme, GroupedSampleBrief s) {
+  Widget _buildSample(ThemeData theme, GroupedSampleBrief s, int containerId) {
     final statusLabel = kSampleStatusLabels[s.status] ?? s.status;
     return Container(
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: theme.dividerColor)),
       ),
       child: InkWell(
-        onTap: () => _openSample(s),
+        onTap: () => _openSample(s, containerId),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
@@ -463,7 +465,7 @@ class _SamplesScreenState extends State<SamplesScreen> {
     );
   }
 
-  Future<void> _openSample(GroupedSampleBrief s) async {
+  Future<void> _openSample(GroupedSampleBrief s, int containerId) async {
     final isDisposed = s.status == 'DISPOSED';
     final action = await showDialog<String>(
       context: context,
@@ -471,6 +473,7 @@ class _SamplesScreenState extends State<SamplesScreen> {
         title: Text(s.sampleNumber),
         content: Text(kSampleStatusLabels[s.status] ?? s.status),
         actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, 'edit'), child: const Text('Редактировать')),
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Закрыть')),
           if (isDisposed)
             FilledButton(onPressed: () => Navigator.pop(ctx, 'restore'), child: const Text('Восстановить'))
@@ -479,11 +482,30 @@ class _SamplesScreenState extends State<SamplesScreen> {
         ],
       ),
     );
-    if (action == 'restore') {
+    if (action == 'edit') {
+      await _editSample(s, containerId);
+    } else if (action == 'restore') {
       await _restoreSample(s);
     } else if (action == 'dispose') {
       final reason = await _askDisposalReason();
       if (reason != null && reason.isNotEmpty) await _disposeSample(s, reason);
+    }
+  }
+
+  /// mobile-registry-p1: полное редактирование пробы из реестра (паритет web).
+  Future<void> _editSample(GroupedSampleBrief s, int containerId) async {
+    final service = context.read<SampleService>();
+    try {
+      final full = await service.fetchById(s.id);
+      if (!mounted) return;
+      final saved = await showDialog<bool>(
+        context: context,
+        builder: (_) => SampleEditDialog(initial: full, containerId: containerId),
+      );
+      if (saved == true) _loadData();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Не удалось открыть пробу.')));
     }
   }
 
