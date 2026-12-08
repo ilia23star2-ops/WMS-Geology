@@ -75,7 +75,7 @@ class ApiClient {
         },
         onError: (error, handler) async {
           final refresher = tokenRefresher;
-          if (error.response?.statusCode == 401 && refresher != null) {
+          if (error.response?.statusCode == 401 && refresher != null && error.requestOptions.extra['skipRefresh'] != true) {
             final newToken = await refresher();
             if (newToken != null && newToken.isNotEmpty) {
               final opts = error.requestOptions;
