@@ -404,8 +404,8 @@ class _TopologyScreenState extends State<TopologyScreen> {
         depth: 2,
         selected: _selKind == 'row' && _selId == r.id,
         onSelect: () {
-          final m = (_zoneScheme?.rows ?? const <ZoneSchemeRow>[]).where((x) => x.id == r.id);
-          setState(() { _selKind = 'row'; _selId = r.id; _zoneRow = m.isNotEmpty ? m.first : null; });
+          setState(() { _selKind = 'row'; _selId = r.id; _zoneRow = null; });
+          _loadZoneScheme(z.id);
         },
         onAdd: () => _createZoneEntity('floor-place', r.id),
         onEdit: () => _editRowEntity(r),
