@@ -484,7 +484,7 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - Большинство функций — для web и mobile; сначала web, затем адаптация. Исключения по техвозможностям: скан/камера — mobile, OCR-review и Excel-приёмка — web.
 - [x] mobile-sorting-helper ✅ (закрыт 2026-12-04; чекбокс синхронизирован 2026-12-08): помощник размещения на планшете (паритет web SuggestPlacementDialog). Изменение 1.130 владельцем продукта.
 - [ ] mobile-pool: пул печати на планшете; старт после полной реализации пула на web.
-- Очередь мобильных пачек: zones-create-mobile ✅ → mobile-place-card ✅ → mobile-sorting-helper ✅ → mobile-smart-suggestions ✅ → реестр проб на планшете ✅ → партии печати ✅ → zones-edit-mobile ✅ → offline-uuid эпик: этапы 1, 2, 3б, 4а, 4б, 4в, разблокирующая, 4г, 4д ✅ → этап 4е партии печати ✅ (оценка: офлайн не нужен); zones-offline-create ✅ (оценка: реализовано в offline-uuid-4д) → zones-edit-topology ✅ (2026-12-08) → zones-device-fixes ✅ (2026-12-08, девайс-чек отложен) → mobile-auth-refresh → zones-offline-read → пачка B карточка ячейки → P1 реестр проб → mobile-pool (после web-пула) → P0 полевые.
+- Очередь мобильных пачек: zones-create-mobile ✅ → mobile-place-card ✅ → mobile-sorting-helper ✅ → mobile-smart-suggestions ✅ → реестр проб на планшете ✅ → партии печати ✅ → zones-edit-mobile ✅ → offline-uuid эпик: этапы 1, 2, 3б, 4а, 4б, 4в, разблокирующая, 4г, 4д ✅ → этап 4е партии печати ✅ (оценка: офлайн не нужен); zones-offline-create ✅ (оценка: реализовано в offline-uuid-4д) → zones-edit-topology ✅ (2026-12-08) → zones-device-fixes ✅ (2026-12-08, девайс-чек отложен) → mobile-auth-refresh ✅ (2026-12-08) → zones-offline-read → пачка B карточка ячейки → P1 реестр проб → mobile-pool (после web-пула) → P0 полевые.
 - Источник: решение владельца продукта 2026-12-04, DECISIONS «Паритет платформ web и mobile».
 
 
@@ -492,8 +492,9 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - Правило: интерфейсы web и mobile максимально одинаковы (подписи/формулировки/сценарии); отступления только по техневозможности.
 - Аудит web→mobile: нет CRUD зон (zones-create-mobile), карточки стопки с действиями (mobile-place-card), помощника (mobile-sorting-helper), подсказок (mobile-smart-suggestions), реестра проб grouped (P1), партий печати (P1), пула (mobile-pool после web), отгрузок/актуализации (P0), update/delete справочников (P0), create-in-cell и PalletDialog (topology-cell-edit), переупаковки проб (mobile-repack — новый пункт), Н/З manage (web) + read-only mobile (P1).
 - [ ] mobile-repack: переупаковка проб между тарой (паритет web RepackSamplesDialog).
-- [ ] mobile-auth-refresh: refresh-петля при 401 в ApiClient (истёк access → молча пустые списки). Источник: девайс-чек 2026-12-08.
-- [ ] zones-offline-read: кэш серверных зон/рядов/стопок + офлайн-фолбэк чтения списков и схемы. Источник: девайс-чек 2026-12-08.
+- [x] mobile-auth-refresh ✅ (2026-12-08): single-flight refresh и skipRefresh — refresh-запрос не перехватывается 401-петлёй (+6 тестов). Источник: девайс-чек 2026-12-08.
+- [ ] zones-offline-read: кэш серверных зон/рядов/стопок + офлайн-фолбэк чтения списков и схемы.
+- [ ] mobile-session-expired-ui: явный сигнал «Сессия истекла, войдите заново» вместо молча пустых экранов при отказе refresh. Источник: mobile-auth-refresh, 2026-12-08. Источник: девайс-чек 2026-12-08.
 - [x] mobile-tree-stack-nodes ✅ (2026-12-08, zones-device-fixes заход 3): узлы «Стопка K» в дереве топологии mobile с описанием и действиями (паритет web zones-crud-tree).
 - Исключения (не портируем): скан/камера mobile-only; OCR approve/review web; Excel-приёмка web; токены web; OfflineImport web.
 - Паритет уже есть: топология/схемы/QR-пачка, зоны просмотр, тара create/edit/fill/bulk/history, пробы edit/dispose/restore, офлайн/конфликты, сканер, PDF-этикетки.
