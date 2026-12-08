@@ -484,7 +484,7 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - Большинство функций — для web и mobile; сначала web, затем адаптация. Исключения по техвозможностям: скан/камера — mobile, OCR-review и Excel-приёмка — web.
 - [ ] mobile-sorting-helper: помощник размещения на планшете (паритет web SuggestPlacementDialog). Изменение 1.130 владельцем продукта.
 - [ ] mobile-pool: пул печати на планшете; старт после полной реализации пула на web.
-- Очередь мобильных пачек: zones-create-mobile ✅ → mobile-place-card ✅ → mobile-sorting-helper ✅ → mobile-smart-suggestions ✅ → реестр проб на планшете ✅ → партии печати ✅ → zones-edit-mobile ✅ → offline-uuid эпик: этапы 1, 2, 3б, 4а, 4б, 4в, разблокирующая, 4г, 4д ✅ → этап 4е партии печати ✅ (оценка: офлайн не нужен); zones-offline-create / zones-edit-topology — после эпика → mobile-smart-suggestions → P1 реестр проб/партии печати → mobile-pool (после web-пула) → P0 полевые.
+- Очередь мобильных пачек: zones-create-mobile ✅ → mobile-place-card ✅ → mobile-sorting-helper ✅ → mobile-smart-suggestions ✅ → реестр проб на планшете ✅ → партии печати ✅ → zones-edit-mobile ✅ → offline-uuid эпик: этапы 1, 2, 3б, 4а, 4б, 4в, разблокирующая, 4г, 4д ✅ → этап 4е партии печати ✅ (оценка: офлайн не нужен); zones-offline-create ✅ (оценка: реализовано в offline-uuid-4д) → zones-edit-topology — следующая → mobile-smart-suggestions → P1 реестр проб/партии печати → mobile-pool (после web-пула) → P0 полевые.
 - Источник: решение владельца продукта 2026-12-04, DECISIONS «Паритет платформ web и mobile».
 
 
@@ -499,7 +499,7 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 ### zones-create-mobile закрыт (2026-12-04, девайс-чек отложен)
 - Заходы 1-2: zoneEntityPayload + create/update + ZoneEntityDialog (подписи как web ZoneEntityDialog); кнопки создания в zones_screen и дереве топологии. 426 тестов, analyze 0.
 - [ ] zones-edit-mobile: правка/удаление узлов зона/ряд/стопка на планшете (паритет web). Источник: zones-create-mobile, 2026-12-04.
-- [ ] zones-offline-create: создание зон/рядов/стопок офлайн через sync_queue (localRef=negativeId). Источник: zones-create-mobile, 2026-12-04.
+- [x] zones-offline-create ✅ (2026-12-08, оценкой без кода): реализовано в offline-uuid-4д — CatalogService/catalog + sync_queue с uuid, кейсы пушера, remap, тесты zone_offline_uuid_test. Источник: zones-create-mobile, 2026-12-04.
 - Девайс-чек отложен до планшета (см. ISSUES). Следующая пачка очереди: mobile-place-card.
 
 
@@ -544,7 +544,7 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - Заходы 1-3: deleteZoneEntity + zoneEntityPath + тесты; description в моделях Zone/ZoneRow/ZoneSchemeRow/ZoneSchemePlace + тесты; правка/удаление зоны и ряда в экране зон (иконки списка и AppBar, подтверждение удаления); правка/удаление стопки через карточку стопки (Правка/Удалить). 455 тестов, analyze 0.
 - Вынесено в отдельные пачки очереди:
 - [ ] zones-edit-topology: правка/удаление зон/рядов/стопок в экране топологии. Источник: mobile-zones-edit, 2026-12-05.
-- [ ] zones-offline-create: офлайн-очередь создания зон/рядов/стопок (паритет офлайн-создания тары). Источник: mobile-zones-edit, 2026-12-05.
+- [x] zones-offline-create ✅ (2026-12-08, оценкой без кода): паритет офлайн-создания тары достигнут в offline-uuid-4д. Источник: mobile-zones-edit, 2026-12-05.
 - Девайс-чек отложен до планшета (см. ISSUES).
 
 
