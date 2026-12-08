@@ -14,6 +14,7 @@ import '../services/catalog_service.dart';
 import '../services/sample_registry_service.dart';
 import '../services/sample_service.dart';
 import '../widgets/sample_edit_dialog.dart';
+import 'topology_screen.dart';
 import '../widgets/place_card_sheet.dart';
 
 class SamplesScreen extends StatefulWidget {
@@ -421,6 +422,8 @@ class _SamplesScreenState extends State<SamplesScreen> {
                     child: Text('Тара: $numberLabel', style: const TextStyle(fontWeight: FontWeight.w500)),
                   ),
                   Chip(label: Text(statusLabel)),
+                  if (c.container.cellId != null)
+                    IconButton(tooltip: 'К ячейке', visualDensity: VisualDensity.compact, icon: const Icon(Icons.place_outlined), onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TopologyScreen(initialCellId: c.container.cellId)))),
                 ],
               ),
             ),
