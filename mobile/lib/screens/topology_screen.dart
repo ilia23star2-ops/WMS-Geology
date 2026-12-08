@@ -25,6 +25,7 @@ import '../utils/cell_label.dart';
 import '../utils/container_search.dart';
 import '../utils/pallet_remove_payload.dart';
 import '../utils/scheme_rows.dart';
+import '../utils/topology_anchor.dart';
 import '../utils/zone_confirm_texts.dart';
 import '../widgets/topology_scheme.dart';
 import '../widgets/zone_scheme_view.dart';
@@ -38,7 +39,10 @@ import '../widgets/qr_payload_scanner.dart';
 import 'container_detail_screen.dart';
 
 class TopologyScreen extends StatefulWidget {
-  const TopologyScreen({super.key});
+  const TopologyScreen({super.key, this.initialCellId});
+
+  /// mobile-registry-p1: открыть эту ячейку при входе (якорь из реестра).
+  final int? initialCellId;
 
   @override
   State<TopologyScreen> createState() => _TopologyScreenState();
@@ -115,6 +119,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
           ..addAll(tiers);
         _initialLoading = false;
       });
+      if (widget.initialCellId != null) await _goToCell(widget.initialCellId!);
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -176,6 +181,34 @@ class _TopologyScreenState extends State<TopologyScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Скопировано')));
+  }
+
+  /// mobile-registry-p1: якорь ячейки — раскрыть путь и открыть шторку.
+  Future<void> _goToCell(int cellId) async {
+    try {
+      final cell = await _catalog.fetchCell(cellId);
+      if (!mounted) return;
+      final path = topologyAnchorPath(
+        tierId: cell.tier,
+        racksByRoom: _racks.map((k, v) => MapEntry(k, v.map((e) => e.id).toList())),
+        sectionsByRack: _sections.map((k, v) => MapEntry(k, v.map((e) => e.id).toList())),
+        tiersBySection: _tiers.map((k, v) => MapEntry(k, v.map((e) => e.id).toList())),
+      );
+      setState(() {
+        if (path != null) {
+          _expanded.add(['room-', path.room.toString()].join(''));
+          _expanded.add(['rack-', path.rack.toString()].join(''));
+          _expanded.add(['section-', path.section.toString()].join(''));
+        }
+        _tierId = cell.tier;
+        _selKind = 'tier';
+        _selId = cell.tier;
+      });
+      await _loadCells(cell.tier);
+      await _openCell(cell);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Не удалось открыть ячейку.');
+    }
   }
 
   /// Сканировать QR и перейти: ячейка → её ярус + шторка.
