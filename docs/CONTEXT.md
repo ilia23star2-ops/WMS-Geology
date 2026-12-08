@@ -347,3 +347,7 @@
 2026-12-08 — этап 4е закрыт (оценкой без кода), эпик завершён
 Закрыто: партии печати. Вердикт: офлайн не нужен — серверная сущность (batch_number серверный, статусы и PDF на сервере, container_id требует синхронизации). Эпик offline-uuid завершён.
 Следующая: zones-offline-create / zones-edit-topology.
+
+2026-12-08 — zones-offline-create закрыт (оценкой без кода)
+Закрыто: офлайн-создание зон/рядов/стопок уже реализовано в offline-uuid-4д (CatalogService/catalog + sync_queue с uuid, кейсы пушера, remap, тесты zone_offline_uuid_test); записи ПЛАНА 502/547 отмечены.
+Следующая: zones-edit-topology.
