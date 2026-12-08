@@ -484,7 +484,7 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - Большинство функций — для web и mobile; сначала web, затем адаптация. Исключения по техвозможностям: скан/камера — mobile, OCR-review и Excel-приёмка — web.
 - [x] mobile-sorting-helper ✅ (закрыт 2026-12-04; чекбокс синхронизирован 2026-12-08): помощник размещения на планшете (паритет web SuggestPlacementDialog). Изменение 1.130 владельцем продукта.
 - [ ] mobile-pool: пул печати на планшете; старт после полной реализации пула на web.
-- Очередь мобильных пачек: zones-create-mobile ✅ → mobile-place-card ✅ → mobile-sorting-helper ✅ → mobile-smart-suggestions ✅ → реестр проб на планшете ✅ → партии печати ✅ → zones-edit-mobile ✅ → offline-uuid эпик: этапы 1, 2, 3б, 4а, 4б, 4в, разблокирующая, 4г, 4д ✅ → этап 4е партии печати ✅ (оценка: офлайн не нужен); zones-offline-create ✅ (оценка: реализовано в offline-uuid-4д) → zones-edit-topology ✅ (2026-12-08) → zones-device-fixes ✅ (2026-12-08, девайс-чек отложен) → mobile-auth-refresh ✅ (2026-12-08) → zones-offline-read ✅ (2026-12-08) → пачка B карточка ячейки ✅ (2026-12-08) → mobile-registry-p1 (529/530/531) → mobile-pool (после web-пула) → P0 полевые.
+- Очередь мобильных пачек: zones-create-mobile ✅ → mobile-place-card ✅ → mobile-sorting-helper ✅ → mobile-smart-suggestions ✅ → реестр проб на планшете ✅ → партии печати ✅ → zones-edit-mobile ✅ → offline-uuid эпик: этапы 1, 2, 3б, 4а, 4б, 4в, разблокирующая, 4г, 4д ✅ → этап 4е партии печати ✅ (оценка: офлайн не нужен); zones-offline-create ✅ (оценка: реализовано в offline-uuid-4д) → zones-edit-topology ✅ (2026-12-08) → zones-device-fixes ✅ (2026-12-08, девайс-чек отложен) → mobile-auth-refresh ✅ (2026-12-08) → zones-offline-read ✅ (2026-12-08) → пачка B карточка ячейки ✅ (2026-12-08) → mobile-registry-p1 ✅ (2026-12-08) → mobile-add-containers (543) → mobile-pool (после web-пула) → P0 полевые.
 - Источник: решение владельца продукта 2026-12-04, DECISIONS «Паритет платформ web и mobile».
 
 
@@ -494,7 +494,7 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - [ ] mobile-repack: переупаковка проб между тарой (паритет web RepackSamplesDialog).
 - [x] mobile-auth-refresh ✅ (2026-12-08): single-flight refresh и skipRefresh — refresh-запрос не перехватывается 401-петлёй (+6 тестов). Источник: девайс-чек 2026-12-08.
 - [x] zones-offline-read ✅ (2026-12-08, 2 захода, +8 тестов): кэш серверных зон/рядов/стопок + офлайн-фолбэк чтения списков и схемы.
-- [ ] mobile-session-expired-ui: явный сигнал «Сессия истекла, войдите заново» вместо молча пустых экранов при отказе refresh. Источник: mobile-auth-refresh, 2026-12-08. Источник: девайс-чек 2026-12-08.
+- [ ] mobile-session-expired-ui: явный сигнал «Сессия истекла, войдите заново» вместо молча пустых экранов при отказе refresh. Источник: mobile-auth-refresh, 2026-12-08.
 - [x] mobile-cell-card-actions ✅ (2026-12-08, пачка B, 3 захода, +12 тестов): поиск и действия в шторке ячейки, снятие с поддона (паритет web CellContentsDialog). Девайс-чек отложен (пауза).
 - [x] mobile-tree-stack-nodes ✅ (2026-12-08, zones-device-fixes заход 3): узлы «Стопка K» в дереве топологии mobile с описанием и действиями (паритет web zones-crud-tree).
 - Исключения (не портируем): скан/камера mobile-only; OCR approve/review web; Excel-приёмка web; токены web; OfflineImport web.
@@ -530,9 +530,11 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - Заходы 1-3: модели группировки /samples/grouped/ + SampleRegistryService (fetchGrouped с фильтрами, dispose/restore) + тесты; экран Пробы (фильтры номер/ТИ/участок/статус/утилизированные, дерево Группа→Тара→Проба, пагинация групп по 20, подписи и чипы как в веб); действия утилизация с причиной и восстановление; пункт Пробы в меню планшета. 446 тестов, analyze 0.
 - Осознанные ограничения паритета (следующие пачки):
 - [ ] мультивыбор проб и В пул в реестре (после веб-пула, пачка mobile-pool). Источник: mobile-sample-registry, 2026-12-04.
-- [ ] переход из тары реестра к ячейке топологии (якорь ячейки в топологии). Источник: mobile-sample-registry, 2026-12-04.
-- [ ] полное редактирование пробы из реестра (паритет web SampleEditDialog). Источник: mobile-sample-registry, 2026-12-04.
-- [ ] офлайн-кэш группированного списка проб. Источник: mobile-sample-registry, 2026-12-04.
+- [x] переход из тары реестра к ячейке топологии ✅ (2026-12-08, mobile-registry-p1 заход 2) (якорь ячейки в топологии). Источник: mobile-sample-registry, 2026-12-04.
+- [x] полное редактирование пробы из реестра ✅ (2026-12-08, mobile-registry-p1 заход 1) (паритет web SampleEditDialog). Источник: mobile-sample-registry, 2026-12-04.
+- [x] офлайн-кэш группированного списка проб ✅ (2026-12-08, mobile-registry-p1 заход 3, ключ по фильтрам). Источник: mobile-sample-registry, 2026-12-04.
+- [ ] mobile-offline-banner: баннер «Офлайн-кэш» в реестре проб при чтении из кэша. Источник: mobile-registry-p1, 2026-12-08.
+- [ ] mobile-sample-location-meta: мета «Место» в шапке диалога пробы (паритет web SampleEditDialog; поле в модели и сериализаторе). Источник: mobile-registry-p1, 2026-12-08.
 - Следующая пачка очереди: партии печати на планшете (паритет web PrintBatchesPage).
 - Девайс-чек отложен до планшета (см. ISSUES).
 
