@@ -312,11 +312,11 @@ class _TopologyScreenState extends State<TopologyScreen> {
   }
 
   Future<void> _createZoneEntity(String kind, int parentId) async {
-    final msg = await showDialog<String>(context: context, builder: (_) => ZoneEntityDialog(kind: kind, parentId: parentId));
+    final msg = await showDialog<String>(context: context, builder: (_) => ZoneEntityDialog(kind: kind, parentId: parentId, initialCode: kind == 'floor-place' ? nextPlaceCode(_zoneScheme, parentId) : null));
     if (!mounted || msg == null) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     await _loadZonesData();
-    if (_selKind == 'zone' && _selId != null) await _loadZoneScheme(_selId!);
+    if (_zoneScheme != null) await _loadZoneScheme(_zoneScheme!.id);
   }
 
   /// Перечитать зоны и схему выбранной зоны после правки/удаления.
@@ -392,26 +392,38 @@ class _TopologyScreenState extends State<TopologyScreen> {
       depth: 1,
       selected: _selKind == 'zone' && _selId == z.id,
       onSelect: () {
-        setState(() { _selKind = 'zone'; _selId = z.id; _zoneRow = null; });
+        setState(() { _selKind = 'zone'; _selId = z.id; _zoneRow = null; _expanded.add(['zone-', z.id.toString()].join('')); });
         _loadZoneScheme(z.id);
       },
       onAdd: () => _createZoneEntity('zone-row', z.id),
       onEdit: () => _editZoneEntity(z),
       onDelete: () => _deleteZoneEntity(z),
-      children: _zoneRows.where((r) => r.zone == z.id).map((r) => ListTile(
-        dense: true,
-        contentPadding: const EdgeInsets.only(left: 40, right: 4),
+      children: _zoneRows.where((r) => r.zone == z.id).map((r) => _node(
+        nodeKey: ['row-', r.id.toString()].join(''),
+        label: ['Ряд', r.code].join(' · '),
+        depth: 2,
         selected: _selKind == 'row' && _selId == r.id,
-        title: Text(['Ряд', r.code].join(' · ')),
-        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-          IconButton(tooltip: 'Правка', visualDensity: VisualDensity.compact, icon: const Icon(Icons.edit_outlined), onPressed: () => _editRowEntity(r)),
-          IconButton(tooltip: 'Удалить', visualDensity: VisualDensity.compact, icon: const Icon(Icons.delete_outline), onPressed: () => _deleteRowEntity(r)),
-          IconButton(tooltip: 'Создать стопку', visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline), onPressed: () => _createZoneEntity('floor-place', r.id)),
-        ]),
-        onTap: () {
-          final m = (_zoneScheme?.rows ?? const <ZoneSchemeRow>[]).where((x) => x.id == r.id);
-          setState(() { _selKind = 'row'; _selId = r.id; _zoneRow = m.isNotEmpty ? m.first : null; });
+        onSelect: () {
+          setState(() { _selKind = 'row'; _selId = r.id; _zoneRow = null; _expanded.add(['row-', r.id.toString()].join('')); });
+          _loadZoneScheme(z.id);
         },
+        onAdd: () => _createZoneEntity('floor-place', r.id),
+        onEdit: () => _editRowEntity(r),
+        onDelete: () => _deleteRowEntity(r),
+        children: _selKind == 'row' && _selId == r.id && _zoneRow != null
+            ? _zoneRow!.places.map((p) => ListTile(
+                dense: true,
+                contentPadding: const EdgeInsets.only(left: 56, right: 4),
+                title: Text(['Стопка ', p.code.toString()].join('')),
+                subtitle: p.description.isEmpty ? null : Text(p.description, style: const TextStyle(fontSize: 11, color: Colors.black54)),
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(tooltip: 'Правка', visualDensity: VisualDensity.compact, icon: const Icon(Icons.edit_outlined), onPressed: () => _editPlaceEntity(p)),
+                  IconButton(tooltip: 'Удалить', visualDensity: VisualDensity.compact, icon: const Icon(Icons.delete_outline), onPressed: () => _deletePlaceEntity(p)),
+                  IconButton(tooltip: 'Создать стопку', visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline), onPressed: () => _createZoneEntity('floor-place', r.id)),
+                ]),
+                onTap: () => _zoneLevelInfo(p, null),
+              )).toList()
+            : const [],
       )).toList(),
     ));
   }
@@ -454,12 +466,12 @@ class _TopologyScreenState extends State<TopologyScreen> {
     final c = await _containers.fetchById(id);
     if (!mounted) return;
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ContainerDetailScreen(container: c)));
-    if (_selKind == 'zone' && _selId != null) await _loadZoneScheme(_selId!);
+    if (_zoneScheme != null) await _loadZoneScheme(_zoneScheme!.id);
   }
 
   Future<void> _moveContainerById(int id) async {
     await showDialog<void>(context: context, builder: (_) => PlaceContainerDialog(containerId: id));
-    if (_selKind == 'zone' && _selId != null) await _loadZoneScheme(_selId!);
+    if (_zoneScheme != null) await _loadZoneScheme(_zoneScheme!.id);
   }
 
   Future<void> _removeContainerById(int id, String label, int placeCode) async {
@@ -477,7 +489,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
     if (ok != true || !mounted) return;
     try {
       await _containers.update(id, placeRemovePayload());
-      if (_selKind == 'zone' && _selId != null) await _loadZoneScheme(_selId!);
+      if (_zoneScheme != null) await _loadZoneScheme(_zoneScheme!.id);
     } catch (_) {
       if (mounted) setState(() => _error = 'Не удалось убрать тару с места.');
     }
@@ -888,9 +900,9 @@ class _TopologyScreenState extends State<TopologyScreen> {
                     style: theme.textTheme.titleMedium,
                   ),
                 if (_selKind == 'row' && _zoneScheme != null && _zoneRow != null)
-                  Padding(padding: const EdgeInsets.only(top: 8), child: ZoneSchemeView(scheme: _zoneScheme!, row: _zoneRow, onPickRow: _pickZoneRow, onLevelTap: _zoneLevelInfo))
+                  Padding(padding: const EdgeInsets.only(top: 8), child: ZoneSchemeView(scheme: _zoneScheme!, row: _zoneRow, onPickRow: _pickZoneRow, onLevelTap: _zoneLevelInfo, onAddPlace: (r) => _createZoneEntity('floor-place', r.id)))
                 else if (_selKind == 'zone' && _zoneScheme != null)
-                  Padding(padding: const EdgeInsets.only(top: 8), child: ZoneSchemeView(scheme: _zoneScheme!, onPickRow: _pickZoneRow, onLevelTap: _zoneLevelInfo))
+                  Padding(padding: const EdgeInsets.only(top: 8), child: ZoneSchemeView(scheme: _zoneScheme!, onPickRow: _pickZoneRow, onLevelTap: _zoneLevelInfo, onAddPlace: (r) => _createZoneEntity('floor-place', r.id)))
                 else if (_selKind == 'section' && _schemeSection != null)
                   Padding(padding: const EdgeInsets.only(top: 8, bottom: 8), child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: _sectionScheme(_schemeSection!)))
                 else if (_selKind == 'rack' && _schemeRack != null)

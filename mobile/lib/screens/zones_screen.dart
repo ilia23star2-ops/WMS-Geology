@@ -74,7 +74,7 @@ class _ZonesScreenState extends State<ZonesScreen> {
   }
 
   Future<void> _createEntity(String kind, int parentId) async {
-    final msg = await showDialog<String>(context: context, builder: (_) => ZoneEntityDialog(kind: kind, parentId: parentId));
+    final msg = await showDialog<String>(context: context, builder: (_) => ZoneEntityDialog(kind: kind, parentId: parentId, initialCode: kind == "floor-place" ? nextPlaceCode(_scheme, parentId) : null));
     if (!mounted || msg == null) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     await _loadZones();
@@ -246,7 +246,7 @@ class _ZonesScreenState extends State<ZonesScreen> {
               ? Center(child: Text(_error!, style: TextStyle(color: theme.colorScheme.error)))
               : _zone == null
                   ? ListView(children: _zones.map((z) => ListTile(leading: const Icon(Icons.grid_on_outlined), title: Text("${z.code}${z.name.isNotEmpty ? " · ${z.name}" : ""}"), onTap: () => _openZone(z), trailing: Row(mainAxisSize: MainAxisSize.min, children: [IconButton(tooltip: "Правка", icon: const Icon(Icons.edit_outlined), onPressed: () => _editZone(z)), IconButton(tooltip: "Удалить", icon: const Icon(Icons.delete_outline), onPressed: () => _deleteZone(z))]))).toList())
-                  : Padding(padding: const EdgeInsets.all(12), child: ZoneSchemeView(scheme: _scheme!, row: _row, onPickRow: (r) => setState(() => _row = r), onLevelTap: _levelTap)),
+                  : Padding(padding: const EdgeInsets.all(12), child: ZoneSchemeView(scheme: _scheme!, row: _row, onPickRow: (r) => setState(() => _row = r), onLevelTap: _levelTap, onAddPlace: (r) => _createEntity("floor-place", r.id))),
     );
   }
 }
