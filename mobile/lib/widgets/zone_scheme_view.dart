@@ -20,6 +20,17 @@ String? nextPlaceCode(ZoneScheme? scheme, int rowId) {
   return (maxCode + 1).toString();
 }
 
+/// Верхний ярус сетки ряда: на один выше максимума занятых (паритет веб «+» над стопкой).
+int schemeTopLevel(ZoneSchemeRow row) {
+  var maxLevel = 0;
+  for (final p in row.places) {
+    for (final l in p.levels) {
+      if (l.level > maxLevel) maxLevel = l.level;
+    }
+  }
+  return maxLevel + 1;
+}
+
 class ZoneSchemeView extends StatelessWidget {
   const ZoneSchemeView({super.key, required this.scheme, this.row, required this.onPickRow, required this.onLevelTap, this.onAddPlace});
   final ZoneScheme scheme;
@@ -70,10 +81,8 @@ class ZoneSchemeView extends StatelessWidget {
   }
 
   Widget _grid(ZoneSchemeRow r) {
-    var maxLevel = 0;
-    for (final p in r.places) { for (final l in p.levels) { if (l.level > maxLevel) maxLevel = l.level; } }
     final lines = <Widget>[];
-    for (var level = maxLevel; level >= 1; level--) {
+    for (var level = schemeTopLevel(r); level >= 1; level--) {
       final cells = <Widget>[];
       var count = 0;
       for (final p in r.places) {
@@ -109,6 +118,6 @@ class ZoneSchemeView extends StatelessWidget {
       lines.add(Padding(padding: const EdgeInsets.only(bottom: 6), child: Row(children: [SizedBox(width: 64, child: Text("Ярус $level · $count", style: const TextStyle(fontSize: 12, color: Colors.black54))), ...cells])));
     }
     lines.add(Row(children: [const SizedBox(width: 64), for (final p in r.places) SizedBox(width: 138, child: Text("Стопка ${p.code}", textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: Colors.black54)))]));
-    return SingleChildScrollView(scrollDirection: Axis.horizontal, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: lines));
+    return ConstrainedBox(constraints: const BoxConstraints(maxHeight: 360), child: SingleChildScrollView(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: lines))));
   }
 }
