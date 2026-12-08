@@ -8,11 +8,10 @@ import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
-import '../models/container.dart' as model;
 import '../models/print_batch.dart';
 import '../providers/auth_provider.dart';
-import '../services/container_service.dart';
 import '../services/print_batch_service.dart';
+import '../widgets/add_containers_dialog.dart';
 import '../widgets/place_card_sheet.dart';
 
 class PrintBatchDetailScreen extends StatefulWidget {
@@ -118,46 +117,12 @@ class _PrintBatchDetailScreenState extends State<PrintBatchDetailScreen> {
     final b = _batch;
     if (b == null) return;
     final excluded = b.items.map((it) => it.container).toSet();
-    List<model.Container> items = const [];
-    try {
-      final page = await context.read<ContainerService>().fetchList(page: 1, pageSize: 50);
-      items = page.items.where((c) => !excluded.contains(c.id)).toList();
-    } catch (_) {
-      _snack('Не удалось загрузить тару.');
-      return;
-    }
-    if (!mounted) return;
-    final selected = <int>{};
-    bool force = false;
-    final ids = await showDialog<List<int>>(
+    final result = await showDialog<AddContainersResult>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx2, setSt) => AlertDialog(
-          title: const Text('Добавить тары'),
-          content: SizedBox(
-            width: 420,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Flexible(child: ListView(shrinkWrap: true, children: [
-                for (final c in items)
-                  CheckboxListTile(
-                    dense: true,
-                    value: selected.contains(c.id),
-                    title: Text(placeContainerLabel(c.containerNumber, c.id)),
-                    onChanged: (v) => setSt(() { if (v == true) { selected.add(c.id); } else { selected.remove(c.id); } }),
-                  ),
-              ])),
-              CheckboxListTile(dense: true, value: force, title: const Text('Добавить даже если в другой партии'), onChanged: (v) => setSt(() => force = v ?? false)),
-            ]),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Отмена')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, selected.toList()), child: const Text('Добавить')),
-          ],
-        ),
-      ),
+      builder: (_) => AddContainersDialog(excludedIds: excluded),
     );
-    if (ids == null || ids.isEmpty) return;
-    await _run(() => _service.addContainers(widget.batchId, ids, force: force), 'Не удалось добавить тары.');
+    if (result == null || result.ids.isEmpty) return;
+    await _run(() => _service.addContainers(widget.batchId, result.ids, force: result.force), 'Не удалось добавить тары.');
   }
 
   @override
