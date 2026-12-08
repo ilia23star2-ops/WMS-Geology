@@ -1,6 +1,7 @@
 /// Сервис напольных зон (zones-mobile заход 1, чтение).
 library;
 
+import "../db/catalog_dao.dart";
 import "../models/zone.dart";
 import "api_client.dart";
 import "catalog_service.dart";
@@ -22,7 +23,9 @@ Map<String, dynamic> zoneEntityPayload({
     payload["name"] = name;
     if (parentId != null) payload["room"] = parentId;
   } else if (kind == "zone-row") {
-    payload["orientation"] = orientation == "vertical" ? "vertical" : "horizontal";
+    payload["orientation"] = orientation == "vertical"
+        ? "vertical"
+        : "horizontal";
     if (parentId != null) payload["zone"] = parentId;
   } else if (parentId != null) {
     payload["row"] = parentId;
@@ -31,7 +34,11 @@ Map<String, dynamic> zoneEntityPayload({
 }
 
 /// Путь коллекции сущности зоны (паритет web zones API).
-String zoneEntityPath(String kind) => kind == "zone" ? "/storage/zones/" : kind == "zone-row" ? "/storage/zone-rows/" : "/storage/floor-places/";
+String zoneEntityPath(String kind) => kind == "zone"
+    ? "/storage/zones/"
+    : kind == "zone-row"
+    ? "/storage/zone-rows/"
+    : "/storage/floor-places/";
 
 /// offline-uuid-4д: kind диалога → kind каталога.
 String zoneCatalogKind(String kind) => switch (kind) {
@@ -52,31 +59,76 @@ typedef ZoneCatalogCreate = Future<CreatedCatalogItem> Function(
   Map<String, dynamic> payload,
 );
 
+/// zones-offline-read: запись списка в кэш справочников.
+typedef ZoneCacheSave = Future<void> Function(
+  String kind,
+  List<Map<String, dynamic>> items,
+);
+
+/// zones-offline-read: чтение списка из кэша справочников.
+typedef ZoneCacheRead = Future<List<Map<String, dynamic>>> Function(
+  String kind,
+);
+
 class ZoneService {
-  ZoneService({required this.api, this.createCatalog});
+  ZoneService({
+    required this.api,
+    this.createCatalog,
+    this.saveCache,
+    this.readCache,
+  });
   final ApiClient api;
   final ZoneCatalogCreate? createCatalog;
+  final ZoneCacheSave? saveCache;
+  final ZoneCacheRead? readCache;
+
+  /// zones-offline-read: онлайн кэшируем список, при сетевой ошибке читаем кэш.
+  /// Ошибки не-сети (401/400) пробрасываются — кэш их не маскирует.
+  Future<List<Map<String, dynamic>>> _fetchList(
+    String path,
+    String kind,
+  ) async {
+    final save = saveCache ?? CatalogDao.saveAll;
+    final read = readCache ?? CatalogDao.getAll;
+    try {
+      final r = await api.get<dynamic>(path);
+      final items = zoneListPayload(r.data);
+      await save(kind, items);
+      return items;
+    } on ApiException catch (e) {
+      if (!e.isNetworkError) rethrow;
+      return await read(kind);
+    }
+  }
 
   Future<List<Zone>> fetchZones() async {
-    final r = await api.get<dynamic>("/storage/zones/");
-    return zoneListPayload(r.data).map(Zone.fromJson).toList();
+    final items = await _fetchList("/storage/zones/", "zone");
+    return items.map(Zone.fromJson).toList();
   }
 
   Future<List<ZoneRow>> fetchZoneRows() async {
-    final r = await api.get<dynamic>("/storage/zone-rows/");
-    return zoneListPayload(r.data).map(ZoneRow.fromJson).toList();
+    final items = await _fetchList("/storage/zone-rows/", "zone_row");
+    return items.map(ZoneRow.fromJson).toList();
   }
 
   String _path(String kind) => zoneEntityPath(kind);
 
-  Future<ZoneCreateResult> createZoneEntity(String kind, Map<String, dynamic> payload) async {
-    final create = createCatalog ??
+  Future<ZoneCreateResult> createZoneEntity(
+    String kind,
+    Map<String, dynamic> payload,
+  ) async {
+    final create =
+        createCatalog ??
         (String k, Map<String, dynamic> p) => CatalogService(api).create(k, p);
     final item = await create(zoneCatalogKind(kind), payload);
     return ZoneCreateResult(id: item.id, queued: item.queued);
   }
 
-  Future<void> updateZoneEntity(String kind, int id, Map<String, dynamic> payload) async {
+  Future<void> updateZoneEntity(
+    String kind,
+    int id,
+    Map<String, dynamic> payload,
+  ) async {
     await api.patch<dynamic>("${_path(kind)}$id/", data: payload);
   }
 
