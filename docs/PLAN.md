@@ -484,7 +484,7 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - Большинство функций — для web и mobile; сначала web, затем адаптация. Исключения по техвозможностям: скан/камера — mobile, OCR-review и Excel-приёмка — web.
 - [ ] mobile-sorting-helper: помощник размещения на планшете (паритет web SuggestPlacementDialog). Изменение 1.130 владельцем продукта.
 - [ ] mobile-pool: пул печати на планшете; старт после полной реализации пула на web.
-- Очередь мобильных пачек: zones-create-mobile ✅ → mobile-place-card ✅ → mobile-sorting-helper ✅ → mobile-smart-suggestions ✅ → реестр проб на планшете ✅ → партии печати ✅ → zones-edit-mobile ✅ → offline-uuid эпик: этапы 1, 2, 3б, 4а, 4б, 4в, разблокирующая, 4г, 4д ✅ → этап 4е партии печати ✅ (оценка: офлайн не нужен); zones-offline-create ✅ (оценка: реализовано в offline-uuid-4д) → zones-edit-topology — следующая → mobile-smart-suggestions → P1 реестр проб/партии печати → mobile-pool (после web-пула) → P0 полевые.
+- Очередь мобильных пачек: zones-create-mobile ✅ → mobile-place-card ✅ → mobile-sorting-helper ✅ → mobile-smart-suggestions ✅ → реестр проб на планшете ✅ → партии печати ✅ → zones-edit-mobile ✅ → offline-uuid эпик: этапы 1, 2, 3б, 4а, 4б, 4в, разблокирующая, 4г, 4д ✅ → этап 4е партии печати ✅ (оценка: офлайн не нужен); zones-offline-create ✅ (оценка: реализовано в offline-uuid-4д) → zones-edit-topology ✅ (2026-12-08) → mobile-smart-suggestions → P1 реестр проб/партии печати → mobile-pool (после web-пула) → P0 полевые.
 - Источник: решение владельца продукта 2026-12-04, DECISIONS «Паритет платформ web и mobile».
 
 
@@ -492,6 +492,7 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - Правило: интерфейсы web и mobile максимально одинаковы (подписи/формулировки/сценарии); отступления только по техневозможности.
 - Аудит web→mobile: нет CRUD зон (zones-create-mobile), карточки стопки с действиями (mobile-place-card), помощника (mobile-sorting-helper), подсказок (mobile-smart-suggestions), реестра проб grouped (P1), партий печати (P1), пула (mobile-pool после web), отгрузок/актуализации (P0), update/delete справочников (P0), create-in-cell и PalletDialog (topology-cell-edit), переупаковки проб (mobile-repack — новый пункт), Н/З manage (web) + read-only mobile (P1).
 - [ ] mobile-repack: переупаковка проб между тарой (паритет web RepackSamplesDialog).
+- [ ] mobile-tree-stack-nodes: узлы «Стопка K» в дереве топологии mobile (паритет web zones-crud-tree); сейчас правка/удаление стопки через схему и PlaceCardSheet. Отложено 2026-12-08.
 - Исключения (не портируем): скан/камера mobile-only; OCR approve/review web; Excel-приёмка web; токены web; OfflineImport web.
 - Паритет уже есть: топология/схемы/QR-пачка, зоны просмотр, тара create/edit/fill/bulk/history, пробы edit/dispose/restore, офлайн/конфликты, сканер, PDF-этикетки.
 
@@ -543,7 +544,7 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 ### mobile-zones-edit закрыт (2026-12-05, девайс-чек отложен)
 - Заходы 1-3: deleteZoneEntity + zoneEntityPath + тесты; description в моделях Zone/ZoneRow/ZoneSchemeRow/ZoneSchemePlace + тесты; правка/удаление зоны и ряда в экране зон (иконки списка и AppBar, подтверждение удаления); правка/удаление стопки через карточку стопки (Правка/Удалить). 455 тестов, analyze 0.
 - Вынесено в отдельные пачки очереди:
-- [ ] zones-edit-topology: правка/удаление зон/рядов/стопок в экране топологии. Источник: mobile-zones-edit, 2026-12-05.
+- [x] zones-edit-topology ✅ (2026-12-08): правка/удаление зон/рядов/стопок в экране топологии — иконки узлов зоны/ряда, PlaceCardSheet стопки, zone_confirm_texts (+6 тестов). Источник: mobile-zones-edit, 2026-12-05.
 - [x] zones-offline-create ✅ (2026-12-08, оценкой без кода): паритет офлайн-создания тары достигнут в offline-uuid-4д. Источник: mobile-zones-edit, 2026-12-05.
 - Девайс-чек отложен до планшета (см. ISSUES).
 
