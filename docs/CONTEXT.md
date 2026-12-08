@@ -351,3 +351,7 @@
 2026-12-08 — zones-offline-create закрыт (оценкой без кода)
 Закрыто: офлайн-создание зон/рядов/стопок уже реализовано в offline-uuid-4д (CatalogService/catalog + sync_queue с uuid, кейсы пушера, remap, тесты zone_offline_uuid_test); записи ПЛАНА 502/547 отмечены.
 Следующая: zones-edit-topology.
+
+2026-12-08 — zones-edit-topology закрыт (заход 1, код)
+Закрыто: правка/удаление зон/рядов/стопок в экране топологии mobile — иконки у узлов зоны/ряда, PlaceCardSheet с правкой/удалением стопки, единые тексты zone_confirm_texts (+6 тестов, mobile 507). analyze 0.
+Отложено: узлы Стопка K в дереве mobile (паритет web) — пункт mobile-tree-stack-nodes в ПЛАНЕ; девайс-чек до планшета (ISSUES).
