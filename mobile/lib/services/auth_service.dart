@@ -37,6 +37,8 @@ class AuthService {
   late final ApiClient _client;
   final _secureStorage = const FlutterSecureStorage();
 
+  Future<String?>? _refreshInFlight;
+
   static const _pendingTokenKey = 'pending_offline_token';
   static const _pendingExpiryKey = 'pending_offline_expiry';
   static const _pendingUserKey = 'pending_offline_user_json';
@@ -172,7 +174,17 @@ class AuthService {
   }
 
   /// Обновление access-токена. Вызывается 401-перехватчиком.
-  Future<String?> refreshAccess() async {
+  Future<String?> refreshAccess() {
+    final pending = _refreshInFlight;
+    if (pending != null) return pending;
+    // Single-flight: параллельные 401 ждут один refresh, иначе ротация
+    // refresh-токена гонкой стирала бы свежие токены (mobile-auth-refresh).
+    final future = _doRefresh().whenComplete(() { _refreshInFlight = null; });
+    _refreshInFlight = future;
+    return future;
+  }
+
+  Future<String?> _doRefresh() async {
     final refresh = await _storage.getRefresh();
     if (refresh == null || refresh.isEmpty) return null;
 
@@ -180,6 +192,7 @@ class AuthService {
       final response = await _plainDio.post<Map<String, dynamic>>(
         '/auth/refresh/',
         data: {'refresh': refresh},
+        options: Options(extra: {'skipRefresh': true}),
       );
       final newAccess = response.data?['access'] as String?;
       if (newAccess == null || newAccess.isEmpty) return null;
