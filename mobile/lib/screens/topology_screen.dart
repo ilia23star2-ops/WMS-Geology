@@ -312,7 +312,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
   }
 
   Future<void> _createZoneEntity(String kind, int parentId) async {
-    final msg = await showDialog<String>(context: context, builder: (_) => ZoneEntityDialog(kind: kind, parentId: parentId));
+    final msg = await showDialog<String>(context: context, builder: (_) => ZoneEntityDialog(kind: kind, parentId: parentId, initialCode: kind == 'floor-place' ? nextPlaceCode(_zoneScheme, parentId) : null));
     if (!mounted || msg == null) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     await _loadZonesData();
@@ -888,9 +888,9 @@ class _TopologyScreenState extends State<TopologyScreen> {
                     style: theme.textTheme.titleMedium,
                   ),
                 if (_selKind == 'row' && _zoneScheme != null && _zoneRow != null)
-                  Padding(padding: const EdgeInsets.only(top: 8), child: ZoneSchemeView(scheme: _zoneScheme!, row: _zoneRow, onPickRow: _pickZoneRow, onLevelTap: _zoneLevelInfo))
+                  Padding(padding: const EdgeInsets.only(top: 8), child: ZoneSchemeView(scheme: _zoneScheme!, row: _zoneRow, onPickRow: _pickZoneRow, onLevelTap: _zoneLevelInfo, onAddPlace: (r) => _createZoneEntity('floor-place', r.id)))
                 else if (_selKind == 'zone' && _zoneScheme != null)
-                  Padding(padding: const EdgeInsets.only(top: 8), child: ZoneSchemeView(scheme: _zoneScheme!, onPickRow: _pickZoneRow, onLevelTap: _zoneLevelInfo))
+                  Padding(padding: const EdgeInsets.only(top: 8), child: ZoneSchemeView(scheme: _zoneScheme!, onPickRow: _pickZoneRow, onLevelTap: _zoneLevelInfo, onAddPlace: (r) => _createZoneEntity('floor-place', r.id)))
                 else if (_selKind == 'section' && _schemeSection != null)
                   Padding(padding: const EdgeInsets.only(top: 8, bottom: 8), child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: _sectionScheme(_schemeSection!)))
                 else if (_selKind == 'rack' && _schemeRack != null)

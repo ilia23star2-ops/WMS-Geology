@@ -5,12 +5,28 @@ import "package:flutter/material.dart";
 
 import "../models/zone.dart";
 
+/// Следующий свободный номер стопки в ряду (паритет веб «+ стопка»).
+String? nextPlaceCode(ZoneScheme? scheme, int rowId) {
+  if (scheme == null) return null;
+  ZoneSchemeRow? row;
+  for (final r in scheme.rows) {
+    if (r.id == rowId) row = r;
+  }
+  if (row == null) return null;
+  var maxCode = 0;
+  for (final p in row.places) {
+    if (p.code > maxCode) maxCode = p.code;
+  }
+  return (maxCode + 1).toString();
+}
+
 class ZoneSchemeView extends StatelessWidget {
-  const ZoneSchemeView({super.key, required this.scheme, this.row, required this.onPickRow, required this.onLevelTap});
+  const ZoneSchemeView({super.key, required this.scheme, this.row, required this.onPickRow, required this.onLevelTap, this.onAddPlace});
   final ZoneScheme scheme;
   final ZoneSchemeRow? row;
   final void Function(ZoneSchemeRow row) onPickRow;
   final void Function(ZoneSchemePlace place, ZoneSchemeLevel? level) onLevelTap;
+  final void Function(ZoneSchemeRow row)? onAddPlace;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +37,7 @@ class ZoneSchemeView extends StatelessWidget {
         Padding(padding: const EdgeInsets.only(bottom: 12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text("Ряд ${rr.code}", style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 4),
-          Wrap(children: [for (final p in rr.places) _square(rr, p)]),
+          Wrap(children: [for (final p in rr.places) _square(rr, p), if (onAddPlace != null) _plusSquare(rr)]),
         ])),
     ]);
   }
@@ -35,6 +51,20 @@ class ZoneSchemeView extends StatelessWidget {
         decoration: BoxDecoration(color: p.count > 0 ? const Color(0xFF2EB84C) : const Color(0xFFBDBDBD), borderRadius: BorderRadius.circular(4)),
         alignment: Alignment.center,
         child: Text(p.count > 0 ? p.count.toString() : "", style: const TextStyle(color: Colors.white, fontSize: 12)),
+      ),
+    );
+  }
+
+  Widget _plusSquare(ZoneSchemeRow r) {
+    final add = onAddPlace;
+    return GestureDetector(
+      onTap: add == null ? null : () => add(r),
+      child: Container(
+        width: 26, height: 26,
+        margin: const EdgeInsets.only(right: 6, bottom: 6),
+        decoration: BoxDecoration(color: const Color(0xFFE3F2FD), borderRadius: BorderRadius.circular(4)),
+        alignment: Alignment.center,
+        child: const Text("+", style: TextStyle(fontSize: 12, color: Colors.black54)),
       ),
     );
   }
@@ -60,6 +90,19 @@ class ZoneSchemeView extends StatelessWidget {
             decoration: BoxDecoration(color: l != null ? const Color(0xFF2EB84C) : (isNext ? const Color(0xFFE3F2FD) : const Color(0xFFBDBDBD)), borderRadius: BorderRadius.circular(4)),
             alignment: Alignment.center,
             child: Text(l != null ? "${l.nz ?? "Без Н/З"} · ${l.research ?? "Без ТИ"} · ${l.number ?? ""}" : (isNext ? "+" : ""), style: TextStyle(fontSize: 11, color: l != null ? Colors.white : Colors.black54), overflow: TextOverflow.ellipsis),
+          ),
+        ));
+      }
+      final add = onAddPlace;
+      if (add != null) {
+        cells.add(GestureDetector(
+          onTap: level == 1 ? () => add(r) : null,
+          child: Container(
+            width: 132, height: 34,
+            margin: const EdgeInsets.only(right: 6),
+            decoration: BoxDecoration(color: level == 1 ? const Color(0xFFE3F2FD) : const Color(0xFFBDBDBD), borderRadius: BorderRadius.circular(4)),
+            alignment: Alignment.center,
+            child: Text(level == 1 ? "+" : "", style: const TextStyle(fontSize: 11, color: Colors.black54)),
           ),
         ));
       }
