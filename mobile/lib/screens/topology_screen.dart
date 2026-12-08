@@ -23,6 +23,7 @@ import '../widgets/cell_widgets.dart';
 import '../services/qr_parser.dart';
 import '../utils/cell_label.dart';
 import '../utils/scheme_rows.dart';
+import '../utils/zone_confirm_texts.dart';
 import '../widgets/topology_scheme.dart';
 import '../widgets/zone_scheme_view.dart';
 import '../widgets/zone_entity_dialog.dart';
@@ -318,6 +319,72 @@ class _TopologyScreenState extends State<TopologyScreen> {
     if (_selKind == 'zone' && _selId != null) await _loadZoneScheme(_selId!);
   }
 
+  /// Перечитать зоны и схему выбранной зоны после правки/удаления.
+  Future<void> _reloadZoneViews() async {
+    await _loadZonesData();
+    final zid = _zoneScheme?.id;
+    if (zid != null) await _loadZoneScheme(zid);
+  }
+
+  Future<void> _editZoneEntity(Zone z) async {
+    final msg = await showDialog<String>(context: context, builder: (_) => ZoneEntityDialog(kind: 'zone', parentId: z.room, entityId: z.id, initialCode: z.code, initialName: z.name, initialDescription: z.description));
+    if (!mounted || msg == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    await _reloadZoneViews();
+  }
+
+  Future<void> _deleteZoneEntity(Zone z) async {
+    final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(title: Text(zoneDeleteTitle('zone')), content: Text(zoneDeleteContent('zone', z.code)), actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Удалить'))]));
+    if (ok != true || !mounted) return;
+    try {
+      await ZoneService(api: context.read<AuthProvider>().service.apiClient).deleteZoneEntity('zone', z.id);
+      if (!mounted) return;
+      if (_selKind == 'zone' && _selId == z.id) setState(() { _zoneScheme = null; _zoneRow = null; });
+      await _reloadZoneViews();
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Не удалось удалить зону.');
+    }
+  }
+
+  Future<void> _editRowEntity(ZoneRow r) async {
+    final msg = await showDialog<String>(context: context, builder: (_) => ZoneEntityDialog(kind: 'zone-row', parentId: r.zone, entityId: r.id, initialCode: r.code, initialOrientation: r.orientation, initialDescription: r.description));
+    if (!mounted || msg == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    await _reloadZoneViews();
+  }
+
+  Future<void> _deleteRowEntity(ZoneRow r) async {
+    final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(title: Text(zoneDeleteTitle('zone-row')), content: Text(zoneDeleteContent('zone-row', r.code)), actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Удалить'))]));
+    if (ok != true || !mounted) return;
+    try {
+      await ZoneService(api: context.read<AuthProvider>().service.apiClient).deleteZoneEntity('zone-row', r.id);
+      if (!mounted) return;
+      if (_selKind == 'row' && _selId == r.id) setState(() { _zoneRow = null; });
+      await _reloadZoneViews();
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Не удалось удалить ряд.');
+    }
+  }
+
+  Future<void> _editPlaceEntity(ZoneSchemePlace p) async {
+    final msg = await showDialog<String>(context: context, builder: (_) => ZoneEntityDialog(kind: 'floor-place', parentId: _zoneRow?.id ?? 0, entityId: p.id, initialCode: p.code.toString(), initialDescription: p.description));
+    if (!mounted || msg == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    await _reloadZoneViews();
+  }
+
+  Future<void> _deletePlaceEntity(ZoneSchemePlace p) async {
+    final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(title: Text(zoneDeleteTitle('floor-place')), content: Text(zoneDeleteContent('floor-place', p.code.toString())), actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Удалить'))]));
+    if (ok != true || !mounted) return;
+    try {
+      await ZoneService(api: context.read<AuthProvider>().service.apiClient).deleteZoneEntity('floor-place', p.id);
+      if (!mounted) return;
+      await _reloadZoneViews();
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Не удалось удалить стопку.');
+    }
+  }
+
   Iterable<Widget> _zoneNodes(int roomId) {
     return _zones.where((z) => z.room == roomId).map((z) => _node(
       nodeKey: 'zone-${z.id}',
@@ -329,12 +396,18 @@ class _TopologyScreenState extends State<TopologyScreen> {
         _loadZoneScheme(z.id);
       },
       onAdd: () => _createZoneEntity('zone-row', z.id),
+      onEdit: () => _editZoneEntity(z),
+      onDelete: () => _deleteZoneEntity(z),
       children: _zoneRows.where((r) => r.zone == z.id).map((r) => ListTile(
         dense: true,
         contentPadding: const EdgeInsets.only(left: 40, right: 4),
         selected: _selKind == 'row' && _selId == r.id,
         title: Text(['Ряд', r.code].join(' · ')),
-        trailing: IconButton(tooltip: 'Создать стопку', visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline), onPressed: () => _createZoneEntity('floor-place', r.id)),
+        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+          IconButton(tooltip: 'Правка', visualDensity: VisualDensity.compact, icon: const Icon(Icons.edit_outlined), onPressed: () => _editRowEntity(r)),
+          IconButton(tooltip: 'Удалить', visualDensity: VisualDensity.compact, icon: const Icon(Icons.delete_outline), onPressed: () => _deleteRowEntity(r)),
+          IconButton(tooltip: 'Создать стопку', visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline), onPressed: () => _createZoneEntity('floor-place', r.id)),
+        ]),
         onTap: () {
           final m = (_zoneScheme?.rows ?? const <ZoneSchemeRow>[]).where((x) => x.id == r.id);
           setState(() { _selKind = 'row'; _selId = r.id; _zoneRow = m.isNotEmpty ? m.first : null; });
@@ -344,7 +417,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
   }
 
   /// Узел дерева: тап = выделение уровня, шеврон справа = раскрытие.
-  Widget _node({required String nodeKey, required String label, required int depth, required bool selected, required VoidCallback onSelect, VoidCallback? onAdd, List<Widget> children = const []}) {
+  Widget _node({required String nodeKey, required String label, required int depth, required bool selected, required VoidCallback onSelect, VoidCallback? onAdd, VoidCallback? onEdit, VoidCallback? onDelete, List<Widget> children = const []}) {
     final open = _expanded.contains(nodeKey);
     return Column(children: [
       ListTile(
@@ -355,6 +428,8 @@ class _TopologyScreenState extends State<TopologyScreen> {
         title: Text(label, overflow: TextOverflow.ellipsis),
         onTap: onSelect,
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (onEdit != null) IconButton(tooltip: 'Правка', visualDensity: VisualDensity.compact, icon: const Icon(Icons.edit_outlined), onPressed: onEdit),
+          if (onDelete != null) IconButton(tooltip: 'Удалить', visualDensity: VisualDensity.compact, icon: const Icon(Icons.delete_outline), onPressed: onDelete),
           if (onAdd != null) IconButton(tooltip: 'Создать', visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline), onPressed: onAdd),
           if (children.isNotEmpty) IconButton(tooltip: open ? 'Свернуть' : 'Раскрыть', visualDensity: VisualDensity.compact, icon: Icon(open ? Icons.expand_less : Icons.expand_more), onPressed: () => setState(() { if (open) { _expanded.remove(nodeKey); } else { _expanded.add(nodeKey); } })),
         ]),
@@ -420,6 +495,8 @@ class _TopologyScreenState extends State<TopologyScreen> {
         onOpen: (id) { Navigator.pop(ctx); _openContainerById(id); },
         onMove: (id) { Navigator.pop(ctx); _moveContainerById(id); },
         onRemove: (id, label) { Navigator.pop(ctx); _removeContainerById(id, label, p.code); },
+        onEditPlace: () { Navigator.pop(ctx); _editPlaceEntity(p); },
+        onDeletePlace: () { Navigator.pop(ctx); _deletePlaceEntity(p); },
       ),
     );
   }
