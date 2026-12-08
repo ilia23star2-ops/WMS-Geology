@@ -398,20 +398,32 @@ class _TopologyScreenState extends State<TopologyScreen> {
       onAdd: () => _createZoneEntity('zone-row', z.id),
       onEdit: () => _editZoneEntity(z),
       onDelete: () => _deleteZoneEntity(z),
-      children: _zoneRows.where((r) => r.zone == z.id).map((r) => ListTile(
-        dense: true,
-        contentPadding: const EdgeInsets.only(left: 40, right: 4),
+      children: _zoneRows.where((r) => r.zone == z.id).map((r) => _node(
+        nodeKey: ['row-', r.id.toString()].join(''),
+        label: ['Ряд', r.code].join(' · '),
+        depth: 2,
         selected: _selKind == 'row' && _selId == r.id,
-        title: Text(['Ряд', r.code].join(' · ')),
-        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-          IconButton(tooltip: 'Правка', visualDensity: VisualDensity.compact, icon: const Icon(Icons.edit_outlined), onPressed: () => _editRowEntity(r)),
-          IconButton(tooltip: 'Удалить', visualDensity: VisualDensity.compact, icon: const Icon(Icons.delete_outline), onPressed: () => _deleteRowEntity(r)),
-          IconButton(tooltip: 'Создать стопку', visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline), onPressed: () => _createZoneEntity('floor-place', r.id)),
-        ]),
-        onTap: () {
+        onSelect: () {
           final m = (_zoneScheme?.rows ?? const <ZoneSchemeRow>[]).where((x) => x.id == r.id);
           setState(() { _selKind = 'row'; _selId = r.id; _zoneRow = m.isNotEmpty ? m.first : null; });
         },
+        onAdd: () => _createZoneEntity('floor-place', r.id),
+        onEdit: () => _editRowEntity(r),
+        onDelete: () => _deleteRowEntity(r),
+        children: _selKind == 'row' && _selId == r.id && _zoneRow != null
+            ? _zoneRow!.places.map((p) => ListTile(
+                dense: true,
+                contentPadding: const EdgeInsets.only(left: 56, right: 4),
+                title: Text(['Стопка ', p.code.toString()].join('')),
+                subtitle: p.description.isEmpty ? null : Text(p.description, style: const TextStyle(fontSize: 11, color: Colors.black54)),
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(tooltip: 'Правка', visualDensity: VisualDensity.compact, icon: const Icon(Icons.edit_outlined), onPressed: () => _editPlaceEntity(p)),
+                  IconButton(tooltip: 'Удалить', visualDensity: VisualDensity.compact, icon: const Icon(Icons.delete_outline), onPressed: () => _deletePlaceEntity(p)),
+                  IconButton(tooltip: 'Создать стопку', visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline), onPressed: () => _createZoneEntity('floor-place', r.id)),
+                ]),
+                onTap: () => _zoneLevelInfo(p, null),
+              )).toList()
+            : const [],
       )).toList(),
     ));
   }
