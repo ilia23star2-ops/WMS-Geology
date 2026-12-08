@@ -64,7 +64,7 @@ Widget cellMeta(CellInfo cell, ThemeData theme) {
 }
 
 /// Строка тары с цветным чипом статуса (шторка).
-Widget containerRow(model.Container c) {
+Widget containerRow(model.Container c, {VoidCallback? onOpen, VoidCallback? onMove, VoidCallback? onRemove}) {
   final n = c.status.name;
   final bg = n == 'active' || n == 'placed'
       ? Colors.green.shade50
@@ -89,6 +89,7 @@ Widget containerRow(model.Container c) {
     child: ListTile(
       leading: const Icon(Icons.inventory_2_outlined),
       title: Text(parts.join(' ')),
+      trailing: (onOpen == null && onMove == null && onRemove == null) ? null : Row(mainAxisSize: MainAxisSize.min, children: [if (onOpen != null) IconButton(tooltip: 'Открыть', visualDensity: VisualDensity.compact, icon: const Icon(Icons.open_in_new), onPressed: onOpen), if (onMove != null) IconButton(tooltip: 'Переместить', visualDensity: VisualDensity.compact, icon: const Icon(Icons.drive_file_move_outlined), onPressed: onMove), if (onRemove != null) IconButton(tooltip: 'Убрать с поддона', visualDensity: VisualDensity.compact, icon: const Icon(Icons.remove_circle_outline), onPressed: onRemove)]),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 4),
         child: Align(

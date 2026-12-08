@@ -22,6 +22,8 @@ import '../widgets/catalog_create_dialog.dart';
 import '../widgets/cell_widgets.dart';
 import '../services/qr_parser.dart';
 import '../utils/cell_label.dart';
+import '../utils/container_search.dart';
+import '../utils/pallet_remove_payload.dart';
 import '../utils/scheme_rows.dart';
 import '../utils/zone_confirm_texts.dart';
 import '../widgets/topology_scheme.dart';
@@ -256,7 +258,8 @@ class _TopologyScreenState extends State<TopologyScreen> {
         maxChildSize: 0.9,
         builder: (ctx2, scroll) {
           final t = Theme.of(ctx2);
-          return ListView(
+          var query = '';
+          return StatefulBuilder(builder: (ctx3, setSheet) => ListView(
             controller: scroll,
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
@@ -280,17 +283,45 @@ class _TopologyScreenState extends State<TopologyScreen> {
               const SizedBox(height: 16),
               Text('Тара в ячейке', style: t.textTheme.titleMedium),
               const SizedBox(height: 8),
+              TextField(decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Поиск по номеру, Н/З или ТИ...'), onChanged: (v) => setSheet(() => query = v)),
+              const SizedBox(height: 8),
               if (_cellContainers.isEmpty)
                 Text('Ячейка пуста.', style: t.textTheme.bodySmall)
+              else if (_cellContainers.where((c) => containerSearchMatch(query, number: c.containerNumber, workOrder: c.draftWorkOrderCoded, research: c.draftResearchTypeName)).isEmpty)
+                Text('Ничего не найдено.', style: t.textTheme.bodySmall)
               else
-                ..._cellContainers.map(
-                  (c) => InkWell(onTap: () => _openContainer(c), child: containerRow(c)),
+                ..._cellContainers.where((c) => containerSearchMatch(query, number: c.containerNumber, workOrder: c.draftWorkOrderCoded, research: c.draftResearchTypeName)).map(
+                  (c) => containerRow(c, onOpen: () { Navigator.pop(ctx); _openContainer(c); }, onMove: () { Navigator.pop(ctx); _moveContainerById(c.id); }, onRemove: () { Navigator.pop(ctx); _removeFromPallet(c); }),
                 ),
             ],
-          );
+          ));
         },
       ),
     );
+  }
+
+  /// пачка B: снять тару с поддона (паритет web CellContentsDialog).
+  Future<void> _removeFromPallet(model.Container c) async {
+    final label = placeContainerLabel(c.containerNumber, c.id);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Убрать с поддона'),
+        content: Text(palletRemoveConfirm(label)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Убрать')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      await _containers.update(c.id, palletRemovePayload());
+      final id = _cellId;
+      if (id != null) await _loadCellContainers(id);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Не удалось убрать тару с поддона.');
+    }
   }
 
   /// mobile-cell-container-view: тап по таре из ячейки → карточка с содержимым.
