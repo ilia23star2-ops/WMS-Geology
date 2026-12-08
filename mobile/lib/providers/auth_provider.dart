@@ -13,7 +13,9 @@ import '../services/auth_service.dart';
 import '../services/device_id_service.dart';
 
 class AuthProvider extends ChangeNotifier {
-  AuthProvider({AuthService? service}) : _service = service ?? AuthService();
+  AuthProvider({AuthService? service}) : _service = service ?? AuthService() {
+    _service.onSessionExpired = _markSessionExpired;
+  }
 
   final AuthService _service;
   final _storage = const FlutterSecureStorage();
@@ -25,6 +27,7 @@ class AuthProvider extends ChangeNotifier {
   bool _isOffline = false;
   bool _isPendingOffline = false;
   String? _error;
+  bool _isSessionExpired = false;
 
   User? get user => _user;
   bool get isInitializing => _isInitializing;
@@ -33,6 +36,7 @@ class AuthProvider extends ChangeNotifier {
   bool get isOffline => _isOffline;
   bool get isPendingOffline => _isPendingOffline;
   String? get error => _error;
+  bool get isSessionExpired => _isSessionExpired;
 
   AuthService get service => _service;
 
@@ -103,6 +107,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       _user = await _service.offlineLogin(payload.token, deviceId);
       await _cacheUser(_user!);
+      _isSessionExpired = false;
       _isPendingOffline = false;
       _isOffline = false;
     } catch (e) {
@@ -126,6 +131,7 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
     try {
       _user = await _service.login(username, password);
+      _isSessionExpired = false;
       await _cacheUser(_user!);
       _isOffline = false;
       _isPendingOffline = false;
@@ -150,6 +156,7 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
     await _service.logout();
     await _storage.delete(key: _userCacheKey);
+    _isSessionExpired = false;
     _user = null;
     _isOffline = false;
     _isPendingOffline = false;
@@ -204,6 +211,13 @@ class AuthProvider extends ChangeNotifier {
     } catch (_) {
       return null;
     }
+  }
+
+  /// mobile-session-expired-ui: фиксация истёкшей сессии (зовёт интерцептор).
+  void _markSessionExpired() {
+    if (_isSessionExpired) return;
+    _isSessionExpired = true;
+    notifyListeners();
   }
 
   /// Является ли ошибка сетевой (нет связи с сервером).
