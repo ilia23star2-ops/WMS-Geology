@@ -58,3 +58,12 @@ export function clampRackLevel(
     const fallbackIdx = LEVEL_ORDER.indexOf(fallback);
     return LEVEL_ORDER[Math.min(requestedIdx, fallbackIdx)];
 }
+/// Состояние выбора после клика по названию секции на схеме.
+export function sectionPickState(sectionId: number): { sectionId: number; tierId: null; level: RackSchemeLevel } {
+    return { sectionId, tierId: null, level: "section" };
+}
+
+/// Состояние выбора после клика по метке яруса на схеме.
+export function tierPickState(tierId: number, sectionId: number): { sectionId: number; tierId: number; level: RackSchemeLevel } {
+    return { sectionId, tierId, level: "tier" };
+}

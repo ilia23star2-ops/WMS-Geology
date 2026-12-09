@@ -6,6 +6,8 @@ import {
     availableRackLevels,
     clampRackLevel,
     defaultRackLevel,
+    sectionPickState,
+    tierPickState,
     type RackSelection,
 } from "./schemeLevel";
 
@@ -56,5 +58,22 @@ describe("clampRackLevel", () => {
     });
     it("ничего не выбрано — null при любом запросе", () => {
         expect(clampRackLevel("section", sel(null, null, null))).toBeNull();
+    });
+});
+describe("sectionPickState", () => {
+    it("клик по секции выбирает её и сбрасывает ярус", () => {
+        expect(sectionPickState(7)).toEqual({ sectionId: 7, tierId: null, level: "section" });
+    });
+    it("уровень после клика по секции — секция", () => {
+        expect(sectionPickState(7).level).toBe("section");
+    });
+});
+
+describe("tierPickState", () => {
+    it("клик по ярусу выбирает ярус и его секцию", () => {
+        expect(tierPickState(9, 7)).toEqual({ sectionId: 7, tierId: 9, level: "tier" });
+    });
+    it("уровень после клика по ярусу — ярус", () => {
+        expect(tierPickState(9, 7).level).toBe("tier");
     });
 });
