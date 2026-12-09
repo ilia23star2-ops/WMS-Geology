@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 48221086449
-- ветка: fix/3.x-topology-locate-levels
+- run: 48235444221
+- ветка: feature/3.x-migration
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Mobile (Flutter) | success | — |
 | Backend (Django) | success | — |
+| Mobile (Flutter) | success | — |
 | Web (React) | success | — |
 | Report (agent) | in_progress | — |
