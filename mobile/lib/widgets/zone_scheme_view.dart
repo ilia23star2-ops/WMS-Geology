@@ -32,21 +32,31 @@ int schemeTopLevel(ZoneSchemeRow row) {
 }
 
 class ZoneSchemeView extends StatelessWidget {
-  const ZoneSchemeView({super.key, required this.scheme, this.row, required this.onPickRow, required this.onLevelTap, this.onAddPlace});
+  const ZoneSchemeView({super.key, required this.scheme, this.row, this.place, required this.onPickRow, required this.onLevelTap, this.onAddPlace, this.onPickPlace, this.currentRowId, this.currentPlaceId});
   final ZoneScheme scheme;
   final ZoneSchemeRow? row;
   final void Function(ZoneSchemeRow row) onPickRow;
   final void Function(ZoneSchemePlace place, ZoneSchemeLevel? level) onLevelTap;
   final void Function(ZoneSchemeRow row)? onAddPlace;
+  final ZoneSchemePlace? place;
+  final void Function(ZoneSchemePlace place)? onPickPlace;
+  final int? currentRowId;
+  final int? currentPlaceId;
 
   @override
   Widget build(BuildContext context) {
     final r = row;
-    if (r != null) return _grid(r);
+    if (r != null) {
+      final single = place;
+      if (single != null) {
+        return _grid(ZoneSchemeRow(id: r.id, code: r.code, orientation: r.orientation, places: [single]));
+      }
+      return _grid(r);
+    }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       for (final rr in scheme.rows)
         Padding(padding: const EdgeInsets.only(bottom: 12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text("Ряд ${rr.code}", style: Theme.of(context).textTheme.titleSmall),
+          GestureDetector(onTap: () => onPickRow(rr), child: Text("Ряд ${rr.code}", style: Theme.of(context).textTheme.titleSmall?.copyWith(color: rr.id == currentRowId ? const Color(0xFF1976D2) : null, fontWeight: rr.id == currentRowId ? FontWeight.w700 : null))),
           const SizedBox(height: 4),
           Wrap(children: [for (final p in rr.places) _square(rr, p), if (onAddPlace != null) _plusSquare(rr)]),
         ])),
@@ -117,7 +127,7 @@ class ZoneSchemeView extends StatelessWidget {
       }
       lines.add(Padding(padding: const EdgeInsets.only(bottom: 6), child: Row(children: [SizedBox(width: 64, child: Text("Ярус $level · $count", style: const TextStyle(fontSize: 12, color: Colors.black54))), ...cells])));
     }
-    lines.add(Row(children: [const SizedBox(width: 64), for (final p in r.places) SizedBox(width: 138, child: Text("Стопка ${p.code}", textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: Colors.black54)))]));
+    lines.add(Row(children: [const SizedBox(width: 64), for (final p in r.places) SizedBox(width: 138, child: GestureDetector(onTap: onPickPlace == null ? null : () => onPickPlace!(p), child: Text("Стопка ${p.code}", textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: p.id == currentPlaceId ? const Color(0xFF1976D2) : Colors.black54, fontWeight: p.id == currentPlaceId ? FontWeight.w700 : null))))]));
     return ConstrainedBox(constraints: const BoxConstraints(maxHeight: 360), child: SingleChildScrollView(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: lines))));
   }
 }
