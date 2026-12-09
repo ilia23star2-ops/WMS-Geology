@@ -8,6 +8,7 @@ import { parseWmsg } from "../utils/wmsgParse";
 import { resolveCellChain, resolveSectionChain } from "../api";
 import TopologyScheme from "../components/topology/TopologyScheme";
 import { buildSchemeRows } from "../utils/schemeRows";
+import { availableRackLevels, clampRackLevel, RACK_SCHEME_LEVEL_LABELS, type RackSchemeLevel } from "../utils/schemeLevel";
 import { sortCatalog, sortTiers } from "../utils/topologyOrder";
 import { useCellsForTiers, useAllTiers } from "../api";
 import { useSearchParams } from "react-router-dom";
@@ -15,6 +16,8 @@ import {
     Alert,
     Box,
     Button,
+    ToggleButton,
+    ToggleButtonGroup,
     Card,
     TextField,
     CardContent,
@@ -122,6 +125,7 @@ export default function TopologyPage() {
     const [selectedRack, setSelectedRack] = useState<number | null>(null);
     const [selectedSection, setSelectedSection] = useState<number | null>(null);
     const [selectedTier, setSelectedTier] = useState<number | null>(null);
+    const [schemeLevel, setSchemeLevel] = useState<RackSchemeLevel | null>(null);
     const [selectedZone, setSelectedZone] = useState<number | null>(null);
     const [selectedZoneRow, setSelectedZoneRow] = useState<number | null>(null);
     const zoneRows = useZoneRows();
@@ -234,6 +238,12 @@ export default function TopologyPage() {
             setScanError("Не найдено по коду.");
         }
     }
+    const rackSelection = useMemo(
+        () => ({ rackId: selectedRack, sectionId: selectedSection, tierId: selectedTier }),
+        [selectedRack, selectedSection, selectedTier],
+    );
+    const schemeLevels = useMemo(() => availableRackLevels(rackSelection), [rackSelection]);
+    const effectiveLevel = clampRackLevel(schemeLevel, rackSelection);
     const allTiers = useAllTiers();
     const tierIds = useMemo(
         () => (tiers.data ?? []).map((t) => t.id),
@@ -255,18 +265,18 @@ export default function TopologyPage() {
 
     const rackTierIds = useMemo(
         () => {
-            if (selectedRack === null || selectedSection !== null) return [];
+            if (selectedRack === null || effectiveLevel !== "rack") return [];
             const secs = sortCatalog(sections.data ?? []);
             return (allTiers.data ?? [])
                 .filter((t) => secs.some((s) => s.id === t.section))
                 .map((t) => t.id);
         },
-        [selectedRack, selectedSection, sections.data, allTiers.data],
+        [selectedRack, effectiveLevel, sections.data, allTiers.data],
     );
     const rackCells = useCellsForTiers(rackTierIds);
     const rackGroups = useMemo(
         () => {
-            if (selectedRack === null || selectedSection !== null) return [];
+            if (selectedRack === null || effectiveLevel !== "rack") return [];
             const secs = sortCatalog(sections.data ?? []);
             const tset = sortTiers((allTiers.data ?? []).filter((t) => secs.some((s) => s.id === t.section)));
             return secs.map((sec) => ({
@@ -277,7 +287,7 @@ export default function TopologyPage() {
                 ),
             }));
         },
-        [selectedRack, selectedSection, sections.data, allTiers.data, rackCells.data],
+        [selectedRack, effectiveLevel, sections.data, allTiers.data, rackCells.data],
     );
 
     function handlePickCell(cell: Cell) {
@@ -609,7 +619,18 @@ export default function TopologyPage() {
                                     <ZoneSchemeView zoneId={selectedZone} selectedRowId={selectedZoneRow} onPlaceAt={(placeId, level, placeCode) => setFloorTarget({ placeId, level, placeCode })} onOpenContainer={(id) => setDetailContainerId(id)} onAddPlace={() => setZoneDialog({ kind: "floor-place", parentId: selectedZoneRow as number, initial: null })} onCreateRow={() => setZoneDialog({ kind: "zone-row", parentId: selectedZone, initial: null })} onCreatePlace={(rowId) => setZoneDialog({ kind: "floor-place", parentId: rowId, initial: null })} onOpenPlace={(placeId) => { if (selectedZone !== null) setPlaceCard({ zoneId: selectedZone, placeId }); }} />
                                 ) : (
                                     <Alert severity="info">Выберите стеллаж, секцию или ярус в дереве, чтобы увидеть схему.</Alert>
-                                )) : (<TopologyScheme groups={selectedSection === null ? rackGroups : schemeGroups} currentCellId={viewCell ? viewCell.id : null} onPickCell={handlePickCell} />)
+                                )) : (
+                            <>
+                                <ToggleButtonGroup size="small" exclusive value={effectiveLevel} onChange={(_, v) => { if (v !== null) setSchemeLevel(v as RackSchemeLevel); }} sx={{ mb: 1 }}>
+                                    {(["rack", "section", "tier"] as RackSchemeLevel[]).map((lvl) => (
+                                        <ToggleButton key={lvl} value={lvl} disabled={!schemeLevels.includes(lvl)}>
+                                            {RACK_SCHEME_LEVEL_LABELS[lvl]}
+                                        </ToggleButton>
+                                    ))}
+                                </ToggleButtonGroup>
+                                <TopologyScheme groups={effectiveLevel === "rack" ? rackGroups : schemeGroups} currentCellId={viewCell ? viewCell.id : null} onPickCell={handlePickCell} />
+                            </>
+                        )
                         ) : (
                             <>
                                 <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end", alignItems: "center", mb: 1, flexWrap: "wrap", rowGap: 1 }}>
