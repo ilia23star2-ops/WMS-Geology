@@ -336,7 +336,19 @@ export function detectZones(
                 if (pairHit) break;
             }
         }
-        const numeric = free()
+        // Цифра между колонками проб — номер тары (рукописная «4» на 81).
+        const cols = clusterColumns(sampleItems, medianW * 0.5)
+            .map((g) => unionRect(g))
+            .sort((p, q) => p.x - q.x);
+        let between: Item | undefined;
+        for (let i = 0; i + 1 < cols.length && !between; i++) {
+            const lo = cols[i].x + cols[i].w;
+            const hi = cols[i + 1].x;
+            between = free().find(
+                (it) => /^\d{1,6}$/.test(it.norm) && it.cx > lo && it.cx < hi,
+            );
+        }
+        const numeric = between ?? free()
             .filter((i) => /^\d{1,6}$/.test(i.norm) && i.rect.y + i.rect.h <= sampleTop)
             .sort((a, b) => a.rect.y - b.rect.y)[0];
         if (pairHit) claim("container_number", pairHit);

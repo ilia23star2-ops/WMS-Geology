@@ -24,7 +24,12 @@ import type { RangeEntry } from "../components/ocr/RangesTable";
 import { parseSampleInput } from "../utils/parseSampleInput";
 import { makeAllSeqs, newRangeId } from "../utils/ocrRangeHelpers";
 import { rangeNumberSet } from "../utils/ocrSampleAudit";
-import { extractFromZones, type ZoneExtracted } from "../utils/zoneExtract";
+import {
+    extractFromZones,
+    joinZoneText,
+    wordsInZone,
+    type ZoneExtracted,
+} from "../utils/zoneExtract";
 import { detectZones, matchResearchCode, researchFromParen, siteFromSamplePrefix } from "../utils/zoneAutoDetect";
 
 interface CatalogSite {
@@ -210,7 +215,9 @@ export function useZoneDrawing({
             setResearchTypeName(rt ? `${rt.code} — ${rt.name}` : ex.research_type);
             filled.push("ТИ");
         } else {
-            const pc = researchFromParen(ex.work_order_coded ?? "", researchTypes ?? []);
+            const wz = zones.find((z) => z.type === "work_order_coded");
+            const wtext = wz ? joinZoneText(wordsInZone(words, wz.bbox)) : "";
+            const pc = researchFromParen(wtext, researchTypes ?? []);
             if (pc) {
                 const rt = researchTypes?.find((x) => x.code === pc);
                 setResearchTypeName(rt ? rt.code + " — " + rt.name : pc);
