@@ -150,6 +150,10 @@ export function parseContainerLabel(
     const t = upper(raw);
     if (!t) return { containerType: null, containerNumber: null };
 
+    // №4/2 — тара 2 из 4: номер этой тары после дроби.
+    const pair = t.match(/^[№N]?[\s.,–—:-]*(\d{1,6})\/(\d{1,6})$/);
+    if (pair) return { containerType: null, containerNumber: pair[2] };
+
     const typeFirst = t.match(/^([A-ZА-Я]{1,10})[\s.,\-–—№:]*(\d{1,6})$/);
     if (typeFirst) {
         return {

@@ -201,8 +201,16 @@ export function detectZones(
     for (const label of items) {
         const kind = labelKind(label.norm, label.text);
         if (!kind) continue;
+        // № слева от Н-з — разделитель, а не метка тары.
+        if ((label.norm === "№" || label.norm === "N") &&
+            items.some((i) => i.id !== label.id && i.cx < label.cx && sameRow(label, i) &&
+                labelKind(i.norm, i.text) === "work_order_coded")) continue;
         const values = valuesFor(label, items, medianW, kind).filter((i) => !used.has(i.id));
-        if (values.length === 0) continue;
+        if (values.length === 0) {
+            // Значение внутри метки: №4/2 — зона из одного слова.
+            if (kind === "container_number" && /\d/.test(label.norm)) claim(kind, [label]);
+            continue;
+        }
         claim(kind, [label, ...values]);
     }
 
