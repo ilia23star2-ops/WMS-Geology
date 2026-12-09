@@ -28,6 +28,7 @@ import '../utils/scheme_level.dart';
 import '../utils/scheme_rows.dart';
 import '../utils/topology_anchor.dart';
 import '../utils/zone_confirm_texts.dart';
+import '../utils/zone_view_level.dart';
 import '../widgets/topology_scheme.dart';
 import '../widgets/zone_scheme_view.dart';
 import '../widgets/zone_entity_dialog.dart';
@@ -457,7 +458,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
       depth: 1,
       selected: _selKind == 'zone' && _selId == z.id,
       onSelect: () {
-        setState(() { _selKind = 'zone'; _selId = z.id; _zoneRow = null; _expanded.add(['zone-', z.id.toString()].join('')); });
+        setState(() { _selKind = 'zone'; _selId = z.id; _zoneRow = null; _zonePlace = null; _expanded.add(['zone-', z.id.toString()].join('')); });
         _loadZoneScheme(z.id);
       },
       onAdd: () => _createZoneEntity('zone-row', z.id),
@@ -524,7 +525,8 @@ class _TopologyScreenState extends State<TopologyScreen> {
   }
 
   void _pickZoneRow(ZoneSchemeRow r) {
-    setState(() { _zoneRow = r; _selKind = 'row'; _selId = r.id; });
+    final pick = rowPick(r.id);
+    setState(() { _zoneRow = r; _selKind = 'row'; _selId = r.id; _zonePlace = null; _zoneLevel = pick.level; });
   }
 
   Future<void> _openContainerById(int id) async {
@@ -643,6 +645,8 @@ class _TopologyScreenState extends State<TopologyScreen> {
   int? _selId;
   ZoneScheme? _zoneScheme;
   ZoneSchemeRow? _zoneRow;
+  ZoneSchemePlace? _zonePlace;
+  ZoneViewLevel? _zoneLevel;
 
   Future<void> _loadSchemeSection(int sectionId) async {
     if (_schemeCells.containsKey(sectionId)) return;
@@ -873,6 +877,29 @@ class _TopologyScreenState extends State<TopologyScreen> {
         onPickTier: _pickTierFromScheme,
       ),
     );
+  }
+
+  /// Выбор уровня зонной схемы (mobile-scheme-levels).
+  ZoneSelection get _zoneSelection => ZoneSelection(zoneId: _zoneScheme?.id, rowId: _zoneRow?.id, placeId: _zonePlace?.id);
+
+  ZoneViewLevel? get _effectiveZoneLevel => clampZoneLevel(_zoneLevel, _zoneSelection);
+
+  /// Переключатель Зона|Ряд|Стопка.
+  Widget _zoneLevelSwitcher() {
+    final avail = availableZoneLevels(_zoneSelection);
+    if (avail.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Wrap(spacing: 8, children: ZoneViewLevel.values.map((l) => ChoiceChip(label: Text(kZoneViewLevelLabels[l]!), selected: _effectiveZoneLevel == l, onSelected: avail.contains(l) ? (_) => setState(() { _zoneLevel = l; if (l != ZoneViewLevel.place) _zonePlace = null; }) : null)).toList()),
+    );
+  }
+
+  /// Клик по подписи стопки: уровень Стопка.
+  void _pickZonePlace(ZoneSchemePlace p) {
+    final r = _zoneRow;
+    if (r == null) return;
+    final pick = placePick(p.id, r.id);
+    setState(() { _zonePlace = p; _zoneLevel = pick.level; });
   }
 
   /// Плитка ячейки в паритете с веб-карточкой + выделение.
@@ -1145,10 +1172,17 @@ class _TopologyScreenState extends State<TopologyScreen> {
                     _selKind == 'tier' ? 'Ячейки яруса' : 'Схема выбранного уровня',
                     style: theme.textTheme.titleMedium,
                   ),
-                if (_selKind == 'row' && _zoneScheme != null && _zoneRow != null)
-                  Padding(padding: const EdgeInsets.only(top: 8), child: ZoneSchemeView(scheme: _zoneScheme!, row: _zoneRow, onPickRow: _pickZoneRow, onLevelTap: _zoneLevelInfo, onAddPlace: (r) => _createZoneEntity('floor-place', r.id)))
-                else if (_selKind == 'zone' && _zoneScheme != null)
-                  Padding(padding: const EdgeInsets.only(top: 8), child: ZoneSchemeView(scheme: _zoneScheme!, onPickRow: _pickZoneRow, onLevelTap: _zoneLevelInfo, onAddPlace: (r) => _createZoneEntity('floor-place', r.id)))
+                if ((_selKind == 'row' || _selKind == 'zone') && _zoneScheme != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _zoneLevelSwitcher(),
+                        ZoneSchemeView(scheme: _zoneScheme!, row: _effectiveZoneLevel == ZoneViewLevel.zone ? null : _zoneRow, place: _effectiveZoneLevel == ZoneViewLevel.place ? _zonePlace : null, onPickRow: _pickZoneRow, onLevelTap: _zoneLevelInfo, onAddPlace: (r) => _createZoneEntity('floor-place', r.id), onPickPlace: _pickZonePlace, currentRowId: _zoneRow?.id, currentPlaceId: _zonePlace?.id),
+                      ],
+                    ),
+                  )
                 else if (_selKind == 'section' || _selKind == 'rack' || _selKind == 'tier')
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
