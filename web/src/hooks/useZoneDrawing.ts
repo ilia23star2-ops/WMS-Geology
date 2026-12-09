@@ -24,8 +24,13 @@ import type { RangeEntry } from "../components/ocr/RangesTable";
 import { parseSampleInput } from "../utils/parseSampleInput";
 import { makeAllSeqs, newRangeId } from "../utils/ocrRangeHelpers";
 import { rangeNumberSet } from "../utils/ocrSampleAudit";
-import { extractFromZones, type ZoneExtracted } from "../utils/zoneExtract";
-import { detectZones, matchResearchCode } from "../utils/zoneAutoDetect";
+import {
+    extractFromZones,
+    joinZoneText,
+    wordsInZone,
+    type ZoneExtracted,
+} from "../utils/zoneExtract";
+import { detectZones, matchResearchCode, matchSiteCode, researchFromParen, siteFromSamplePrefix } from "../utils/zoneAutoDetect";
 
 interface CatalogSite {
     id: number;
@@ -209,11 +214,28 @@ export function useZoneDrawing({
             const rt = researchTypes?.find((x) => x.code === code);
             setResearchTypeName(rt ? `${rt.code} — ${rt.name}` : ex.research_type);
             filled.push("ТИ");
+        } else {
+            const wz = zones.find((z) => z.type === "work_order_coded");
+            const wtext = wz ? joinZoneText(wordsInZone(words, wz.bbox)) : "";
+            const pc = researchFromParen(wtext, researchTypes ?? []);
+            if (pc) {
+                const rt = researchTypes?.find((x) => x.code === pc);
+                setResearchTypeName(rt ? rt.code + " — " + rt.name : pc);
+                filled.push("ТИ");
+            }
         }
         if (ex.site) {
-            const s = sites?.find((x) => x.code === ex.site || x.name === ex.site);
+            const code = matchSiteCode(ex.site, sites ?? []);
+            const s = sites?.find((x) => x.code === code);
             setSiteName(s ? `${s.code} — ${s.name}` : ex.site);
             filled.push("участок");
+        } else {
+            const sc = siteFromSamplePrefix(ex.samples, sites ?? []);
+            if (sc) {
+                const s = sites?.find((x) => x.code === sc);
+                setSiteName(s ? s.code + " — " + s.name : sc);
+                filled.push("участок");
+            }
         }
 
         const existing = new Set([...rangeNumberSet(ranges)].map(canon));

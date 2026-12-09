@@ -78,7 +78,8 @@ export function isSampleToken(raw: string): boolean {
 /** Н/З по формату: буквы + 2..5 цифр (у пробы цифр больше). */
 function isWorkOrderToken(raw: string): boolean {
     if (isSampleToken(raw)) return false;
-    return /^(?:\d{1,3}-)?[A-ZА-Я]{2,6}-?\d{2,6}$/.test(normText(raw));
+    const cleaned = normText(raw).replace(/\([^)]*\)/g, "");
+    return /^(?:\d{1,3}-)?[A-ZА-Я]{2,6}-?\d{2,6}$/.test(cleaned);
 }
 
 function sameRow(a: Item, b: Item): boolean {
@@ -161,6 +162,56 @@ export function matchResearchCode(
         .map((r) => r.code)
         .sort();
     return hits[0] ?? null;
+}
+
+/** Тип исследования из скобок внутри Н/З: «24-КРУТ 00740 (ДА)» → код. */
+export function researchFromParen(
+    text: string,
+    types: { code: string; name: string }[],
+): string | null {
+    const groups = (text ?? "").match(/\(([^)]{1,10})\)/g) ?? [];
+    for (const g of groups) {
+        const code = matchResearchCode(g.slice(1, -1), types);
+        if (code) return code;
+    }
+    return null;
+}
+
+/** Участок по префиксу проб: KBS114012119 → KBS, если код есть в справочнике. */
+export function siteFromSamplePrefix(
+    samples: string[],
+    sites: { code: string; name: string }[],
+): string | null {
+    const counts = new Map<string, number>();
+    for (const s of samples ?? []) {
+        const m = (s ?? "").match(/^[A-ZА-Я]{2,6}/);
+        if (!m) continue;
+        counts.set(m[0], (counts.get(m[0]) ?? 0) + 1);
+    }
+    let best: string | null = null;
+    let bestN = 0;
+    for (const [pref, n] of counts) {
+        if (n > bestN) {
+            best = pref;
+            bestN = n;
+        }
+    }
+    if (!best) return null;
+    const hit = sites.find((x) => sq(x.code) === best);
+    return hit ? hit.code : null;
+}
+
+/** Участок из текста зоны: точный код/имя или имя внутри текста. */
+export function matchSiteCode(
+    text: string,
+    sites: { code: string; name: string }[],
+): string | null {
+    const t = sq(text);
+    if (!t) return null;
+    const exact = sites.find((s) => sq(s.code) === t || sq(s.name) === t);
+    if (exact) return exact.code;
+    const inner = sites.find((s) => sq(s.name).length >= 4 && t.includes(sq(s.name)));
+    return inner ? inner.code : null;
 }
 
 /** Черновик разметки по словам OCR и справочникам. */
@@ -258,7 +309,7 @@ export function detectZones(
         } else {
             for (const row of rowsOf(free())) {
                 const values = row.filter((i) => !labelKind(i.norm, i.text));
-                if (values.length < 2) continue;
+                if (values.length < 1) continue;
                 const joined = sq(values.map((i) => i.text).join(""));
                 if (!names.some((n) => joined.includes(n))) continue;
                 claim("site", values);
@@ -298,7 +349,19 @@ export function detectZones(
                 if (pairHit) break;
             }
         }
-        const numeric = free()
+        // Цифра между колонками проб — номер тары (рукописная «4» на 81).
+        const cols = clusterColumns(sampleItems, medianW * 0.5)
+            .map((g) => unionRect(g))
+            .sort((p, q) => p.x - q.x);
+        let between: Item | undefined;
+        for (let i = 0; i + 1 < cols.length && !between; i++) {
+            const lo = cols[i].x + cols[i].w;
+            const hi = cols[i + 1].x;
+            between = free().find(
+                (it) => /^\d{1,6}$/.test(it.norm) && it.cx > lo && it.cx < hi,
+            );
+        }
+        const numeric = between ?? free()
             .filter((i) => /^\d{1,6}$/.test(i.norm) && i.rect.y + i.rect.h <= sampleTop)
             .sort((a, b) => a.rect.y - b.rect.y)[0];
         if (pairHit) claim("container_number", pairHit);

@@ -1,7 +1,7 @@
 # Отчёт CI
 
-- run: 48279609101
-- ветка: feature/3.x-migration
+- run: 48285870738
+- ветка: fix/3.x-ocr-workorder-split
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
