@@ -1,7 +1,7 @@
 # Отчёт CI
 
-- run: 48267511487
-- ветка: feature/3.x-migration
+- run: 48269385940
+- ветка: fix/3.x-ocr-autozones-header
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
