@@ -8,6 +8,7 @@ import {
     defaultRackLevel,
     sectionPickState,
     tierPickState,
+    tierSliceTierIds,
     type RackSelection,
 } from "./schemeLevel";
 
@@ -75,5 +76,26 @@ describe("tierPickState", () => {
     });
     it("уровень после клика по ярусу — ярус", () => {
         expect(tierPickState(9, 7).level).toBe("tier");
+    });
+});
+
+describe("tierSliceTierIds", () => {
+    const tiers = [
+        { id: 1, section: 10, code: "A" },
+        { id: 2, section: 10, code: "B" },
+        { id: 3, section: 20, code: "B" },
+        { id: 4, section: 30, code: "B" },
+    ];
+    it("отбирает одноимённые ярусы во всех секциях стеллажа", () => {
+        expect(tierSliceTierIds(tiers, [10, 20], "B")).toEqual([2, 3]);
+    });
+    it("игнорирует секции вне стеллажа", () => {
+        expect(tierSliceTierIds(tiers, [10], "B")).toEqual([2]);
+    });
+    it("игнорирует другой код яруса", () => {
+        expect(tierSliceTierIds(tiers, [10, 20], "A")).toEqual([1]);
+    });
+    it("пусто, если такого кода нет", () => {
+        expect(tierSliceTierIds(tiers, [10, 20], "D")).toEqual([]);
     });
 });

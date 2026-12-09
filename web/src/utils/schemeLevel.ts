@@ -67,3 +67,15 @@ export function sectionPickState(sectionId: number): { sectionId: number; tierId
 export function tierPickState(tierId: number, sectionId: number): { sectionId: number; tierId: number; level: RackSchemeLevel } {
     return { sectionId, tierId, level: "tier" };
 }
+
+/// Ярус для среза: минимум полей.
+export interface TierRef {
+    id: number;
+    section: number;
+    code: string;
+}
+
+/// Одноимённые ярусы всех секций стеллажа (срез по ярусу).
+export function tierSliceTierIds(tiers: TierRef[], sectionIds: number[], code: string): number[] {
+    return tiers.filter((t) => sectionIds.includes(t.section) && t.code === code).map((t) => t.id);
+}

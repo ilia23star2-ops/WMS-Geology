@@ -8,7 +8,7 @@ import { parseWmsg } from "../utils/wmsgParse";
 import { resolveCellChain, resolveSectionChain } from "../api";
 import TopologyScheme from "../components/topology/TopologyScheme";
 import { buildSchemeRows } from "../utils/schemeRows";
-import { availableRackLevels, clampRackLevel, sectionPickState, tierPickState, RACK_SCHEME_LEVEL_LABELS, type RackSchemeLevel } from "../utils/schemeLevel";
+import { availableRackLevels, clampRackLevel, sectionPickState, tierPickState, tierSliceTierIds, RACK_SCHEME_LEVEL_LABELS, type RackSchemeLevel } from "../utils/schemeLevel";
 import { sortCatalog, sortTiers } from "../utils/topologyOrder";
 import { useCellsForTiers, useAllTiers } from "../api";
 import { useSearchParams } from "react-router-dom";
@@ -264,18 +264,39 @@ export default function TopologyPage() {
         [selectedSection, tiers.data, multiCells.data],
     );
 
+    const tierSliceCode = useMemo(
+        () => (allTiers.data ?? []).find((t) => t.id === selectedTier)?.code ?? null,
+        [allTiers.data, selectedTier],
+    );
+    const tierSliceIds = useMemo(
+        () => {
+            if (effectiveLevel !== "tier" || tierSliceCode === null) return [];
+            return tierSliceTierIds(allTiers.data ?? [], (sections.data ?? []).map((s) => s.id), tierSliceCode);
+        },
+        [effectiveLevel, tierSliceCode, allTiers.data, sections.data],
+    );
+    const tierSliceCells = useCellsForTiers(tierSliceIds);
     const tierGroups = useMemo(
-        () =>
-            selectedTier === null
-                ? []
-                : [
-                      {
-                          sectionId: selectedSection,
-                          label: "",
-                          rows: buildSchemeRows(sortTiers((tiers.data ?? []).filter((t) => t.id === selectedTier)), cells.data ?? []),
-                      },
-                  ],
-        [selectedTier, tiers.data, cells.data],
+        () => {
+            if (effectiveLevel !== "tier" || tierSliceCode === null) return [];
+            const secs = sortCatalog(sections.data ?? []);
+            if (secs.length === 0) {
+                return [
+                    {
+                        sectionId: selectedSection,
+                        label: "",
+                        rows: buildSchemeRows(sortTiers((tiers.data ?? []).filter((t) => t.id === selectedTier)), cells.data ?? []),
+                    },
+                ];
+            }
+            const tset = sortTiers((allTiers.data ?? []).filter((t) => secs.some((s) => s.id === t.section) && t.code === tierSliceCode));
+            return secs.map((sec) => ({
+                sectionId: sec.id,
+                label: "Секция " + sec.code,
+                rows: buildSchemeRows(tset.filter((t) => t.section === sec.id), tierSliceCells.data ?? []),
+            }));
+        },
+        [effectiveLevel, tierSliceCode, sections.data, allTiers.data, tierSliceCells.data, selectedSection, selectedTier, tiers.data, cells.data],
     );
 
     const rackTierIds = useMemo(
