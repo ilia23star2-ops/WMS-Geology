@@ -8,7 +8,7 @@
  * Чистая логика, без UI — покрыта тестами.
  */
 import type { OcrWord, OcrZone, OcrZoneType } from "../api/ocr";
-import { looksLikeSample, parseContainerLabel } from "./zoneExtract";
+import { looksLikeSample, parseContainerLabel, normalizeWorkOrder } from "./zoneExtract";
 import {
     bboxToRect,
     clampRect,
@@ -79,7 +79,8 @@ export function isSampleToken(raw: string): boolean {
 function isWorkOrderToken(raw: string): boolean {
     if (isSampleToken(raw)) return false;
     const cleaned = normText(raw).replace(/\([^)]*\)/g, "");
-    return /^(?:\d{1,3}-)?[A-ZА-Я]{2,6}-?\d{2,6}$/.test(cleaned);
+    if (/^(?:\d{1,3}-)?[A-ZА-Я]{2,6}-?\d{2,6}$/.test(cleaned)) return true;
+    return normalizeWorkOrder(cleaned) !== null;
 }
 
 function sameRow(a: Item, b: Item): boolean {
