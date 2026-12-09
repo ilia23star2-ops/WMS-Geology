@@ -354,7 +354,9 @@ export function detectZones(
             .map((g) => unionRect(g))
             .sort((p, q) => p.x - q.x);
         let between: Item | undefined;
-        for (let i = 0; i + 1 < cols.length && !between; i++) {
+        // Зазор работает только на старых двухколоночных этикетках (81);
+        // на новых многоколоночных (74) там лежит нумерация п/п.
+        for (let i = 0; cols.length === 2 && i + 1 < cols.length && !between; i++) {
             const lo = cols[i].x + cols[i].w;
             const hi = cols[i + 1].x;
             const cands = free().filter(
