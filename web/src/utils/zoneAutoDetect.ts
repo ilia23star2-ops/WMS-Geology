@@ -357,9 +357,11 @@ export function detectZones(
         for (let i = 0; i + 1 < cols.length && !between; i++) {
             const lo = cols[i].x + cols[i].w;
             const hi = cols[i + 1].x;
-            between = free().find(
+            const cands = free().filter(
                 (it) => /^\d{1,6}$/.test(it.norm) && it.cx > lo && it.cx < hi,
             );
+            // Одиночная цифра в зазоре — тара; вертикальный ряд — нумерация строк.
+            if (cands.length === 1) between = cands[0];
         }
         const numeric = between ?? free()
             .filter((i) => /^\d{1,6}$/.test(i.norm) && i.rect.y + i.rect.h <= sampleTop)
