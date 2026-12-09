@@ -39,7 +39,7 @@ describe("шапка #77 целиком", () => {
 
     it("Н/З извлекается из токена", () => {
         const ex = extractFromZones(words, detectZones(words, DIMS, {}).zones);
-        expect(ex.work_order_coded).toBe("02-КОПТО0098");
+        expect(ex.work_order_coded).toBe("02-КОПТ00098");
     });
 });
 
