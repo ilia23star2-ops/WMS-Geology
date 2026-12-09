@@ -431,7 +431,9 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - [x] zones-stack-ui-backend: уровни scheme + данные тары (номер, Н/З, ТИ), тесты.
 - [x] zones-stack-ui-web: дерево зона→ряд; схема ряда: стопки колонками, ярусы строками снизу вверх, клетка = тара (подпись Н/З+ТИ+номер), плюс на вершине стопки, тулбар, карточка тары.
 - [x] topology-locate: сворачиваемая мини-схема яруса в карточке ячейки, обводка искомой чёрная 3px + белое кольцо, Tooltip, строка адреса.
-- [ ] topology-locate-levels: переключатель уровней мини-схемы (Стеллаж|Секция|Ярус / Зона|Ряд|Стопка). Источник: topology-locate, 2026-12-02.
+- [x] topology-locate-levels ✅ (2026-12-09, 7 заходов, веб): переключатель Стеллаж|Секция|Ярус, срез яруса по всем секциям, пересечение секция×ярус в обе стороны, клик по секции/ярусу на схеме выбирает узел в дереве; web 302 теста. Источник: topology-locate, 2026-12-02.
+- [ ] topology-locate-levels-zones: переключатель Зона|Ряд|Стопка для напольных зон (веб). Источник: topology-locate-levels, 2026-12-09.
+- [ ] mobile-scheme-levels: порт переключателя уровней и интерактивной схемы на планшет (паритет веб). Источник: topology-locate-levels, 2026-12-09.
 - [x] zones-web-crud: CRUD зон/рядов/мест через ZoneEntityDialog (закрыто 2026-11-27).
 Бэклог: интерактивная карта комнаты (ряды как в реальности) — отложено до карты.
 
@@ -481,7 +483,7 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - Большинство функций — для web и mobile; сначала web, затем адаптация. Исключения по техвозможностям: скан/камера — mobile, OCR-review и Excel-приёмка — web.
 - [x] mobile-sorting-helper ✅ (закрыт 2026-12-04; чекбокс синхронизирован 2026-12-08): помощник размещения на планшете (паритет web SuggestPlacementDialog). Изменение 1.130 владельцем продукта.
 - [ ] mobile-pool: пул печати на планшете; старт после полной реализации пула на web.
-- Очередь мобильных пачек: zones-create-mobile ✅ → mobile-place-card ✅ → mobile-sorting-helper ✅ → mobile-smart-suggestions ✅ → реестр проб на планшете ✅ → партии печати ✅ → zones-edit-mobile ✅ → offline-uuid эпик: этапы 1, 2, 3б, 4а, 4б, 4в, разблокирующая, 4г, 4д ✅ → этап 4е партии печати ✅ (оценка: офлайн не нужен); zones-offline-create ✅ (оценка: реализовано в offline-uuid-4д) → zones-edit-topology ✅ (2026-12-08) → zones-device-fixes ✅ (2026-12-08, девайс-чек отложен) → mobile-auth-refresh ✅ (2026-12-08) → zones-offline-read ✅ (2026-12-08) → пачка B карточка ячейки ✅ (2026-12-08) → mobile-registry-p1 ✅ (2026-12-08) → mobile-add-containers ✅ (2026-12-08) → mobile-repack (494, заблокирован) → mobile-session-expired-ui ✅ (2026-12-08) → topology-locate-levels (435) → mobile-pool (после web-пула) → P0 полевые.
+- Очередь мобильных пачек: zones-create-mobile ✅ → mobile-place-card ✅ → mobile-sorting-helper ✅ → mobile-smart-suggestions ✅ → реестр проб на планшете ✅ → партии печати ✅ → zones-edit-mobile ✅ → offline-uuid эпик: этапы 1, 2, 3б, 4а, 4б, 4в, разблокирующая, 4г, 4д ✅ → этап 4е партии печати ✅ (оценка: офлайн не нужен); zones-offline-create ✅ (оценка: реализовано в offline-uuid-4д) → zones-edit-topology ✅ (2026-12-08) → zones-device-fixes ✅ (2026-12-08, девайс-чек отложен) → mobile-auth-refresh ✅ (2026-12-08) → zones-offline-read ✅ (2026-12-08) → пачка B карточка ячейки ✅ (2026-12-08) → mobile-registry-p1 ✅ (2026-12-08) → mobile-add-containers ✅ (2026-12-08) → mobile-repack (494, заблокирован) → mobile-session-expired-ui ✅ (2026-12-08) → topology-locate-levels ✅ (2026-12-09, веб) → mobile-scheme-levels → mobile-pool (после web-пула) → P0 полевые.
 - Источник: решение владельца продукта 2026-12-04, DECISIONS «Паритет платформ web и mobile».
 
 
