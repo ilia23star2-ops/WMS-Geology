@@ -1,7 +1,7 @@
 # Отчёт CI
 
-- run: 48289232081
-- ветка: fix/3.x-ocr-container-gap-guard
+- run: 48291070247
+- ветка: feature/3.x-migration
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
