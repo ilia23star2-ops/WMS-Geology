@@ -74,7 +74,7 @@ import CellContentsDialog from "../components/CellContentsDialog";
 import CellCard from "../components/topology/CellCard";
 import ZoneScheme from "../components/topology/ZoneScheme";
 import RowStackGrid from "../components/topology/RowStackGrid";
-import { availableZoneLevels, clampZoneLevel, ZONE_VIEW_LEVEL_LABELS, type ZoneViewLevel } from "../utils/zoneViewLevel";
+import { availableZoneLevels, clampZoneLevel, rowPickState, placePickState, ZONE_VIEW_LEVEL_LABELS, type ZoneViewLevel } from "../utils/zoneViewLevel";
 import CreateInCellDialog from "../components/CreateInCellDialog";
 import ContainerDetailDialog from "../components/ContainerDetailDialog";
 import { useZones, useZoneRows, useZoneScheme, useDeleteZone, useDeleteZoneRow, useDeleteFloorPlace } from "../api/zones";
@@ -93,7 +93,7 @@ function extractError(err: unknown): string | null {
     );
 }
 
-function ZoneSchemeView({ zoneId, selectedRowId, level, selectedPlaceId, onPlaceAt, onOpenContainer, onAddPlace, onCreateRow, onCreatePlace, onOpenPlace }: { zoneId: number; selectedRowId: number | null; level: ZoneViewLevel | null; selectedPlaceId: number | null; onPlaceAt: (placeId: number, level: number, placeCode: number) => void; onOpenContainer: (id: number) => void; onAddPlace: () => void; onCreateRow: () => void; onCreatePlace: (rowId: number) => void; onOpenPlace: (placeId: number) => void }) {
+function ZoneSchemeView({ zoneId, selectedRowId, level, selectedPlaceId, onPickRow, onPickPlace, onPlaceAt, onOpenContainer, onAddPlace, onCreateRow, onCreatePlace, onOpenPlace }: { zoneId: number; selectedRowId: number | null; level: ZoneViewLevel | null; selectedPlaceId: number | null; onPickRow: (rowId: number) => void; onPickPlace: (placeId: number) => void; onPlaceAt: (placeId: number, level: number, placeCode: number) => void; onOpenContainer: (id: number) => void; onAddPlace: () => void; onCreateRow: () => void; onCreatePlace: (rowId: number) => void; onOpenPlace: (placeId: number) => void }) {
     const scheme = useZoneScheme(zoneId);
     if (scheme.isLoading) {
         return <Typography color="text.secondary">Загрузка схемы зоны…</Typography>;
@@ -115,13 +115,13 @@ function ZoneSchemeView({ zoneId, selectedRowId, level, selectedPlaceId, onPlace
     if (activeRow && level === "place" && selectedPlaceId !== null) {
         const place = activeRow.places.find((pl) => pl.id === selectedPlaceId) ?? null;
         if (place) {
-            return <RowStackGrid row={{ ...activeRow, places: [place] }} onPlaceAt={onPlaceAt} onOpenContainer={onOpenContainer} onAddPlace={onAddPlace} onOpenPlace={onOpenPlace} />;
+            return <RowStackGrid row={{ ...activeRow, places: [place] }} onPlaceAt={onPlaceAt} onOpenContainer={onOpenContainer} onAddPlace={onAddPlace} onOpenPlace={onOpenPlace} onPickPlace={onPickPlace} currentPlaceId={selectedPlaceId} />;
         }
     }
     if (activeRow && level !== "zone") {
-        return <RowStackGrid row={activeRow} onPlaceAt={onPlaceAt} onOpenContainer={onOpenContainer} onAddPlace={onAddPlace} onOpenPlace={onOpenPlace} />;
+        return <RowStackGrid row={activeRow} onPlaceAt={onPlaceAt} onOpenContainer={onOpenContainer} onAddPlace={onAddPlace} onOpenPlace={onOpenPlace} onPickPlace={onPickPlace} currentPlaceId={selectedPlaceId} />;
     }
-    return <ZoneScheme scheme={scheme.data} onCreateRow={onCreateRow} onCreatePlace={onCreatePlace} />;
+    return <ZoneScheme scheme={scheme.data} onCreateRow={onCreateRow} onCreatePlace={onCreatePlace} onPickRow={onPickRow} currentRowId={selectedRowId} />;
 }
 
 export default function TopologyPage() {
@@ -384,6 +384,21 @@ export default function TopologyPage() {
         setSelectedTier(next.tierId);
         setTierSlice(true);
         setSchemeLevel(next.level);
+    }
+
+    function handlePickRow(rowId: number) {
+        const next = rowPickState(rowId);
+        setSelectedZoneRow(next.rowId);
+        setSelectedPlaceId(next.placeId);
+        setZoneLevel(next.level);
+    }
+
+    function handlePickPlace(placeId: number) {
+        if (selectedZoneRow === null) return;
+        const next = placePickState(placeId, selectedZoneRow);
+        setSelectedZoneRow(next.rowId);
+        setSelectedPlaceId(next.placeId);
+        setZoneLevel(next.level);
     }
 
     const delRoom = useDeleteRoom();
@@ -721,7 +736,7 @@ export default function TopologyPage() {
                                                 </ToggleButton>
                                             ))}
                                         </ToggleButtonGroup>
-                                        <ZoneSchemeView zoneId={selectedZone} selectedRowId={selectedZoneRow} level={effectiveZoneLevel} selectedPlaceId={selectedPlaceId} onPlaceAt={(placeId, level, placeCode) => setFloorTarget({ placeId, level, placeCode })} onOpenContainer={(id) => setDetailContainerId(id)} onAddPlace={() => setZoneDialog({ kind: "floor-place", parentId: selectedZoneRow as number, initial: null })} onCreateRow={() => setZoneDialog({ kind: "zone-row", parentId: selectedZone, initial: null })} onCreatePlace={(rowId) => setZoneDialog({ kind: "floor-place", parentId: rowId, initial: null })} onOpenPlace={(placeId) => { if (selectedZone !== null) setPlaceCard({ zoneId: selectedZone, placeId }); }} />
+                                        <ZoneSchemeView zoneId={selectedZone} selectedRowId={selectedZoneRow} level={effectiveZoneLevel} selectedPlaceId={selectedPlaceId} onPickRow={handlePickRow} onPickPlace={handlePickPlace} onPlaceAt={(placeId, level, placeCode) => setFloorTarget({ placeId, level, placeCode })} onOpenContainer={(id) => setDetailContainerId(id)} onAddPlace={() => setZoneDialog({ kind: "floor-place", parentId: selectedZoneRow as number, initial: null })} onCreateRow={() => setZoneDialog({ kind: "zone-row", parentId: selectedZone, initial: null })} onCreatePlace={(rowId) => setZoneDialog({ kind: "floor-place", parentId: rowId, initial: null })} onOpenPlace={(placeId) => { if (selectedZone !== null) setPlaceCard({ zoneId: selectedZone, placeId }); }} />
                                     </>
                                 ) : (
                                     <Alert severity="info">Выберите стеллаж, секцию или ярус в дереве, чтобы увидеть схему.</Alert>

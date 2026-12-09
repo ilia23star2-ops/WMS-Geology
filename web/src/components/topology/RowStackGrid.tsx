@@ -17,12 +17,16 @@ export default function RowStackGrid({
     onOpenContainer,
     onAddPlace,
     onOpenPlace,
+    onPickPlace,
+    currentPlaceId = null,
 }: {
     row: StackRowInput;
     onPlaceAt?: (placeId: number, level: number, placeCode: number) => void;
     onOpenContainer?: (containerId: number) => void;
     onAddPlace?: () => void;
     onOpenPlace?: (placeId: number) => void;
+    onPickPlace?: (placeId: number) => void;
+    currentPlaceId?: number | null;
 }) {
     const lines = stackGridRows(row);
     if (lines.length === 0) {
@@ -109,14 +113,15 @@ export default function RowStackGrid({
                 {row.places.map((p) => (
                     <Box
                         key={p.id}
-                        onClick={onOpenPlace ? () => onOpenPlace(p.id) : undefined}
+                        onClick={() => { if (onPickPlace) onPickPlace(p.id); if (onOpenPlace) onOpenPlace(p.id); }}
                         title={onOpenPlace ? "Открыть карточку стопки" : undefined}
                         sx={{
                             width: CELL_W,
                             fontSize: 11,
-                            color: "text.secondary",
+                            color: p.id === currentPlaceId ? "primary.main" : "text.secondary",
+                            fontWeight: p.id === currentPlaceId ? 700 : undefined,
                             textAlign: "center",
-                            cursor: onOpenPlace ? "pointer" : "default",
+                            cursor: onOpenPlace || onPickPlace ? "pointer" : "default",
                             textDecoration: onOpenPlace ? "underline" : "none",
                         }}
                     >
