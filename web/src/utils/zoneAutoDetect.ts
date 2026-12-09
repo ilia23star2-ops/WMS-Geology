@@ -201,6 +201,19 @@ export function siteFromSamplePrefix(
     return hit ? hit.code : null;
 }
 
+/** Участок из текста зоны: точный код/имя или имя внутри текста. */
+export function matchSiteCode(
+    text: string,
+    sites: { code: string; name: string }[],
+): string | null {
+    const t = sq(text);
+    if (!t) return null;
+    const exact = sites.find((s) => sq(s.code) === t || sq(s.name) === t);
+    if (exact) return exact.code;
+    const inner = sites.find((s) => sq(s.name).length >= 4 && t.includes(sq(s.name)));
+    return inner ? inner.code : null;
+}
+
 /** Черновик разметки по словам OCR и справочникам. */
 export function detectZones(
     words: OcrWord[],
@@ -296,7 +309,7 @@ export function detectZones(
         } else {
             for (const row of rowsOf(free())) {
                 const values = row.filter((i) => !labelKind(i.norm, i.text));
-                if (values.length < 2) continue;
+                if (values.length < 1) continue;
                 const joined = sq(values.map((i) => i.text).join(""));
                 if (!names.some((n) => joined.includes(n))) continue;
                 claim("site", values);

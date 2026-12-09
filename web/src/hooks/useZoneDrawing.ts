@@ -30,7 +30,7 @@ import {
     wordsInZone,
     type ZoneExtracted,
 } from "../utils/zoneExtract";
-import { detectZones, matchResearchCode, researchFromParen, siteFromSamplePrefix } from "../utils/zoneAutoDetect";
+import { detectZones, matchResearchCode, matchSiteCode, researchFromParen, siteFromSamplePrefix } from "../utils/zoneAutoDetect";
 
 interface CatalogSite {
     id: number;
@@ -225,7 +225,8 @@ export function useZoneDrawing({
             }
         }
         if (ex.site) {
-            const s = sites?.find((x) => x.code === ex.site || x.name === ex.site);
+            const code = matchSiteCode(ex.site, sites ?? []);
+            const s = sites?.find((x) => x.code === code);
             setSiteName(s ? `${s.code} — ${s.name}` : ex.site);
             filled.push("участок");
         } else {
