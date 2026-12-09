@@ -78,7 +78,8 @@ export function isSampleToken(raw: string): boolean {
 /** Н/З по формату: буквы + 2..5 цифр (у пробы цифр больше). */
 function isWorkOrderToken(raw: string): boolean {
     if (isSampleToken(raw)) return false;
-    return /^(?:\d{1,3}-)?[A-ZА-Я]{2,6}-?\d{2,6}$/.test(normText(raw));
+    const cleaned = normText(raw).replace(/\([^)]*\)/g, "");
+    return /^(?:\d{1,3}-)?[A-ZА-Я]{2,6}-?\d{2,6}$/.test(cleaned);
 }
 
 function sameRow(a: Item, b: Item): boolean {
