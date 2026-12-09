@@ -64,6 +64,8 @@ export function labelKind(norm: string, raw?: string): OcrZoneType | null {
     if (/^Н[-\/]?З/.test(norm) || /^ЗАКАЗ/.test(norm)) return "work_order_coded";
     if ((/^ИСП/.test(norm) && (marked || norm.length <= 5)) || (/^ТИП/.test(norm) && (marked || norm.length <= 4))) return "research_type";
     if (/^№/.test(norm) || /^НОМЕР/.test(norm) || norm === "N") return "container_number";
+    // № на этикетке OCR читает как Jg/Ng: маркер с цифрой сразу за ним.
+    if (/^(JG|NG|N9|NO)[0-9]/.test(norm)) return "container_number";
     return null;
 }
 
@@ -209,6 +211,8 @@ export function detectZones(
         if (values.length === 0) {
             // Значение внутри метки: №4/2 — зона из одного слова.
             if (kind === "container_number" && /\d/.test(label.norm)) claim(kind, [label]);
+            else if (kind === "work_order_coded" &&
+                label.text.split(/\s+/).some((t) => isWorkOrderToken(t))) claim(kind, [label]);
             continue;
         }
         claim(kind, [label, ...values]);
