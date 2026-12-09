@@ -638,6 +638,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
   NamedCatalog? _schemeRack;
   NamedCatalog? _schemeSection;
   RackSchemeLevel? _schemeLevel;
+  bool _tierSlice = false;
   String? _selKind;
   int? _selId;
   ZoneScheme? _zoneScheme;
@@ -712,7 +713,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Wrap(
         spacing: 8,
-        children: RackSchemeLevel.values.map((l) => ChoiceChip(label: Text(kRackSchemeLevelLabels[l]!), selected: _effectiveLevel == l, onSelected: avail.contains(l) ? (_) => setState(() => _schemeLevel = l) : null)).toList(),
+        children: RackSchemeLevel.values.map((l) => ChoiceChip(label: Text(kRackSchemeLevelLabels[l]!), selected: _effectiveLevel == l, onSelected: avail.contains(l) ? (_) => setState(() { _schemeLevel = l; if (l != RackSchemeLevel.tier) _tierSlice = false; }) : null)).toList(),
       ),
     );
   }
@@ -722,6 +723,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
     final level = _effectiveLevel;
     if (level == RackSchemeLevel.rack && _schemeRack != null) return _rackScheme(_schemeRack!);
     if (level == RackSchemeLevel.section && _schemeSection != null) return _sectionScheme(_schemeSection!);
+    if (level == RackSchemeLevel.tier) return _tierScheme();
     return const SizedBox.shrink();
   }
 
@@ -735,6 +737,22 @@ class _TopologyScreenState extends State<TopologyScreen> {
     }
     final section = found;
     if (section == null) return;
+    if (_tierSlice && _tierId != null) {
+      final code = _codeOfTier(_tierId!);
+      final target = code == null ? null : sameTierInSection(_rackTierRefs, sectionId, code);
+      setState(() {
+        _selKind = target == null ? 'section' : 'tier';
+        _selId = target ?? sectionId;
+        _schemeSection = section;
+        _tierId = target;
+        _schemeLevel = target == null ? RackSchemeLevel.section : RackSchemeLevel.tier;
+        _tierSlice = false;
+        _expanded.add(['section-', sectionId.toString()].join(''));
+      });
+      _loadSchemeSection(sectionId);
+      if (target != null) _loadCells(target);
+      return;
+    }
     setState(() {
       _selKind = 'section';
       _selId = sectionId;
@@ -756,6 +774,22 @@ class _TopologyScreenState extends State<TopologyScreen> {
     }
     final sectionId = foundSection;
     if (sectionId == null) return;
+    final current = _schemeSection;
+    if (current != null && !_tierSlice) {
+      final code = _codeOfTier(tierId);
+      final target = code == null ? null : sameTierInSection(_rackTierRefs, current.id, code);
+      final chosen = target ?? tierId;
+      setState(() {
+        _tierId = chosen;
+        _selKind = 'tier';
+        _selId = chosen;
+        _schemeLevel = RackSchemeLevel.tier;
+        _tierSlice = false;
+        _expanded.add(['section-', current.id.toString()].join(''));
+      });
+      _loadCells(chosen);
+      return;
+    }
     NamedCatalog? found;
     for (final list in _sections.values) {
       for (final s in list) {
@@ -769,9 +803,76 @@ class _TopologyScreenState extends State<TopologyScreen> {
       _selId = tierId;
       if (section != null) _schemeSection = section;
       _schemeLevel = RackSchemeLevel.tier;
+      _tierSlice = true;
       _expanded.add(['section-', sectionId.toString()].join(''));
     });
     _loadCells(tierId);
+    final rack = _schemeRack;
+    if (rack != null) _loadSchemeRack(rack.id);
+  }
+
+  /// Код яруса по id (для среза и пересечения).
+  String? _codeOfTier(int tierId) {
+    for (final list in _tiers.values) {
+      for (final t in list) {
+        if (t.id == tierId) return t.label;
+      }
+    }
+    return null;
+  }
+
+  /// Ярусы стеллажа в виде TierRef.
+  List<TierRef> get _rackTierRefs {
+    final rack = _schemeRack;
+    if (rack == null) return const [];
+    final out = <TierRef>[];
+    for (final s in (_sections[rack.id] ?? const <NamedCatalog>[])) {
+      for (final t in (_tiers[s.id] ?? const <NamedCatalog>[])) {
+        out.add(TierRef(id: t.id, section: s.id, code: t.label));
+      }
+    }
+    return out;
+  }
+
+  /// Схема яруса: срез по всем секциям либо пересечение с выбранной.
+  Widget _tierScheme() {
+    final tierId = _tierId;
+    if (tierId == null) return const SizedBox.shrink();
+    final code = _codeOfTier(tierId);
+    if (code == null) return const SizedBox.shrink();
+    final rack = _schemeRack;
+    final section = _schemeSection;
+    final groups = <SchemeGroup>[];
+    if (_tierSlice && rack != null) {
+      for (final s in (_sections[rack.id] ?? const <NamedCatalog>[])) {
+        final byTier = _schemeCells[s.id];
+        if (byTier == null) continue;
+        final same = sameTierInSection(_rackTierRefs, s.id, code);
+        if (same == null) continue;
+        final tiers = (_tiers[s.id] ?? const <NamedCatalog>[]).where((x) => x.id == same).toList();
+        groups.add(SchemeGroup(sectionId: s.id, label: ['Секция', s.label].join(' · '), rows: buildSchemeRows(tiers, byTier)));
+      }
+    } else if (section != null) {
+      final tiers = (_tiers[section.id] ?? const <NamedCatalog>[]).where((x) => x.id == tierId).toList();
+      groups.add(SchemeGroup(sectionId: section.id, label: '', rows: buildSchemeRows(tiers, {tierId: _cells})));
+    }
+    if (groups.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: TopologyScheme(
+        groups: groups,
+        currentCellId: _cellId,
+        currentSectionId: section?.id,
+        currentTierId: tierId,
+        onPickCell: (c) {
+          setState(() { _tierId = c.tier; _selKind = 'tier'; _selId = c.tier; _tierSlice = false; });
+          _loadCells(c.tier);
+          _openCell(c);
+        },
+        onPickSection: _pickSectionFromScheme,
+        onPickTier: _pickTierFromScheme,
+      ),
+    );
   }
 
   /// Плитка ячейки в паритете с веб-карточкой + выделение.
@@ -1001,7 +1102,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                                       title: Text(['Ярус', tier.label].join(' · ')),
                                       trailing: IconButton(tooltip: 'Создать ячейку', visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline), onPressed: () => _create('cell', [tier])),
                                       onTap: () {
-                                        setState(() { _tierId = tier.id; _selKind = 'tier'; _selId = tier.id; });
+                                        setState(() { _tierId = tier.id; _selKind = 'tier'; _selId = tier.id; _tierSlice = false; });
                                         _loadCells(tier.id);
                                       },
                                     ),
