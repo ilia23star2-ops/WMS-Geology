@@ -61,9 +61,11 @@ export function labelKind(norm: string, raw?: string): OcrZoneType | null {
     const marked = raw !== undefined && raw.trim().endsWith(":");
     if (norm.includes("ВХОД")) return "work_order_incoming";
     if (/^УЧ/.test(norm) && (marked || norm.length <= 3)) return "site";
-    if (/^Н\/?З/.test(norm) || /^ЗАКАЗ/.test(norm)) return "work_order_coded";
+    if (/^Н[-\/]?З/.test(norm) || /^ЗАКАЗ/.test(norm)) return "work_order_coded";
     if ((/^ИСП/.test(norm) && (marked || norm.length <= 5)) || (/^ТИП/.test(norm) && (marked || norm.length <= 4))) return "research_type";
     if (/^№/.test(norm) || /^НОМЕР/.test(norm) || norm === "N") return "container_number";
+    // № на этикетке OCR читает как Jg/Ng: маркер с цифрой сразу за ним.
+    if (/^(JG|NG|N9|NO|NЁ)[0-9]/.test(norm)) return "container_number";
     return null;
 }
 
@@ -76,7 +78,7 @@ export function isSampleToken(raw: string): boolean {
 /** Н/З по формату: буквы + 2..5 цифр (у пробы цифр больше). */
 function isWorkOrderToken(raw: string): boolean {
     if (isSampleToken(raw)) return false;
-    return /^[A-ZА-Я]{2,5}-?\d{2,5}$/.test(normText(raw));
+    return /^(?:\d{1,3}-)?[A-ZА-Я]{2,6}-?\d{2,6}$/.test(normText(raw));
 }
 
 function sameRow(a: Item, b: Item): boolean {
@@ -95,7 +97,7 @@ function padRect(r: Rect, pad: number): Rect {
     return { x: r.x - pad, y: r.y - pad, w: r.w + pad * 2, h: r.h + pad * 2 };
 }
 
-function valuesFor(label: Item, items: Item[], medianW: number): Item[] {
+function valuesFor(label: Item, items: Item[], medianW: number, kind: OcrZoneType): Item[] {
     const candidates = items
         .filter(
             (i) => i.id !== label.id && i.cx > label.rect.x + label.rect.w * 0.8 && sameRow(label, i),
@@ -104,7 +106,11 @@ function valuesFor(label: Item, items: Item[], medianW: number): Item[] {
     const out: Item[] = [];
     let prevRight = label.rect.x + label.rect.w;
     for (const c of candidates) {
-        if (labelKind(c.norm, c.text)) break;
+        const ck = labelKind(c.norm, c.text);
+        if (ck) {
+            if (kind === "work_order_coded" && (c.norm === "№" || c.norm === "N")) continue;
+            break;
+        }
         if (c.rect.x - prevRight > medianW * 3) break;
         out.push(c);
         prevRight = c.rect.x + c.rect.w;
@@ -137,6 +143,24 @@ function rowsOf(items: Item[]): Item[][] {
 /** Сравнительный вид: регистр, ё, пробелы и разделители долой. */
 function sq(s: string): string {
     return (s ?? "").toUpperCase().replace(/Ё/g, "Е").replace(/[\s.,\-–—]/g, "");
+}
+
+/** Код типа исследования: точное совпадение, затем перестановка букв (ДГ и ГД). */
+export function matchResearchCode(
+    raw: string,
+    types: { code: string; name: string }[],
+): string | null {
+    const t = sq(raw);
+    if (!t) return null;
+    const exact = types.find((r) => sq(r.code) === t || sq(r.name) === t);
+    if (exact) return exact.code;
+    if (t.length < 2 || t.length > 4) return null;
+    const key = [...t].sort().join("");
+    const hits = types
+        .filter((r) => sq(r.code).length === t.length && [...sq(r.code)].sort().join("") === key)
+        .map((r) => r.code)
+        .sort();
+    return hits[0] ?? null;
 }
 
 /** Черновик разметки по словам OCR и справочникам. */
@@ -195,10 +219,21 @@ export function detectZones(
 
     // 1. Метки этикетки — самый надёжный путь.
     for (const label of items) {
+        if (used.has(label.id)) continue;
         const kind = labelKind(label.norm, label.text);
         if (!kind) continue;
-        const values = valuesFor(label, items, medianW).filter((i) => !used.has(i.id));
-        if (values.length === 0) continue;
+        // № слева от Н-з — разделитель, а не метка тары.
+        if ((label.norm === "№" || label.norm === "N") &&
+            items.some((i) => i.id !== label.id && i.cx < label.cx && sameRow(label, i) &&
+                labelKind(i.norm, i.text) === "work_order_coded")) continue;
+        const values = valuesFor(label, items, medianW, kind).filter((i) => !used.has(i.id));
+        if (values.length === 0) {
+            // Значение внутри метки: №4/2 — зона из одного слова.
+            if (kind === "container_number" && /\d/.test(label.norm)) claim(kind, [label]);
+            else if (kind === "work_order_coded" &&
+                label.text.split(/\s+/).some((t) => isWorkOrderToken(t))) claim(kind, [label]);
+            continue;
+        }
         claim(kind, [label, ...values]);
     }
 
@@ -206,10 +241,8 @@ export function detectZones(
 
     // 2. Тип исследования по справочнику: код или имя целым токеном.
     if (!taken.has("research_type")) {
-        const codes = (ctx.researchTypes ?? [])
-            .flatMap((r) => [sq(r.code), sq(r.name)])
-            .filter((c) => c.length >= 2);
-        const hit = free().find((i) => codes.includes(sq(i.text)));
+        const types = ctx.researchTypes ?? [];
+        const hit = free().find((i) => matchResearchCode(i.text, types) !== null);
         if (hit) claim("research_type", [hit]);
     }
 
@@ -249,11 +282,30 @@ export function detectZones(
         const withType = free().find(
             (i) => parseContainerLabel(i.text, types).containerType !== null,
         );
+        // 6 ящ. — тип и номер в соседних словах: склеиваем пару.
+        let pairHit: Item[] | null = null;
+        if (!withType) {
+            const fr = free();
+            for (const x of fr) {
+                for (const y of fr) {
+                    if (x.id === y.id || y.rect.x < x.rect.x || !sameRow(x, y)) continue;
+                    if (y.rect.x - (x.rect.x + x.rect.w) > medianW * 2) continue;
+                    if (parseContainerLabel(x.text + " " + y.text, types).containerType !== null) {
+                        pairHit = [x, y];
+                        break;
+                    }
+                }
+                if (pairHit) break;
+            }
+        }
         const numeric = free()
             .filter((i) => /^\d{1,6}$/.test(i.norm) && i.rect.y + i.rect.h <= sampleTop)
             .sort((a, b) => a.rect.y - b.rect.y)[0];
-        const hit = withType ?? numeric;
-        if (hit) claim("container_number", [hit]);
+        if (pairHit) claim("container_number", pairHit);
+        else {
+            const hit = withType ?? numeric;
+            if (hit) claim("container_number", [hit]);
+        }
     }
 
     // 6. Зоны проб по колонкам таблицы.

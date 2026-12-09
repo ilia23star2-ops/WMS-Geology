@@ -25,7 +25,7 @@ import { parseSampleInput } from "../utils/parseSampleInput";
 import { makeAllSeqs, newRangeId } from "../utils/ocrRangeHelpers";
 import { rangeNumberSet } from "../utils/ocrSampleAudit";
 import { extractFromZones, type ZoneExtracted } from "../utils/zoneExtract";
-import { detectZones } from "../utils/zoneAutoDetect";
+import { detectZones, matchResearchCode } from "../utils/zoneAutoDetect";
 
 interface CatalogSite {
     id: number;
@@ -205,9 +205,8 @@ export function useZoneDrawing({
             filled.push("тип тары");
         }
         if (ex.research_type) {
-            const rt = researchTypes?.find(
-                (x) => x.code === ex.research_type || x.name === ex.research_type,
-            );
+            const code = matchResearchCode(ex.research_type, researchTypes ?? []);
+            const rt = researchTypes?.find((x) => x.code === code);
             setResearchTypeName(rt ? `${rt.code} — ${rt.name}` : ex.research_type);
             filled.push("ТИ");
         }

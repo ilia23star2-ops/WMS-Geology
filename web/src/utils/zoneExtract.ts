@@ -107,9 +107,15 @@ export function pickScalar(text: string, kind: ScalarKind): string | null {
         return digits || null;
     }
     if (kind === "order") {
-        return tokens.find((t) => /^[A-ZА-Я]{2,5}-?\d{2,8}$/.test(t.toUpperCase())) ?? null;
+        const hit = tokens.find((t) => /^(?:\d{1,3}-)?[A-ZА-Я]{2,6}-?\d{2,8}$/.test(t.toUpperCase()));
+        return hit ? fixOrderZeros(hit) : null;
     }
     return tokens.find((t) => /^[A-ZА-Я]{2,6}$/.test(t.toUpperCase())) ?? null;
+}
+
+/** Н/З: OCR читает ноль как O/О перед цифрами — возвращаем ноль. */
+function fixOrderZeros(token: string): string {
+    return token.replace(/[OОoо](?=\d)/g, "0");
 }
 
 function upper(s: string): string {
@@ -147,8 +153,13 @@ export function parseContainerLabel(
     raw: string,
     containerTypes: string[] = [],
 ): ContainerLabel {
-    const t = upper(raw);
+    const t = upper(raw).replace(/\.+$/, "")
+        .replace(/^(JG|NG|N9|NO|N[ЁЕ]|N)(?=[\s.,–—:-]*\d)/, "№");
     if (!t) return { containerType: null, containerNumber: null };
+
+    // №4/2 — тара 2 из 4: номер этой тары после дроби.
+    const pair = t.match(/^[№N]?[\s.,–—:-]*(\d{1,6})\/(\d{1,6})$/);
+    if (pair) return { containerType: null, containerNumber: pair[2] };
 
     const typeFirst = t.match(/^([A-ZА-Я]{1,10})[\s.,\-–—№:]*(\d{1,6})$/);
     if (typeFirst) {
