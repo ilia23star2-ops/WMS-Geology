@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 48273738325
+- run: 48276182070
 - ветка: fix/3.x-ocr-autozones-header
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
 | Mobile (Flutter) | success | — |
-| Web (React) | success | — |
 | Backend (Django) | success | — |
+| Web (React) | success | — |
 | Report (agent) | in_progress | — |
