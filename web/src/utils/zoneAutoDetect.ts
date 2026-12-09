@@ -145,6 +145,24 @@ function sq(s: string): string {
     return (s ?? "").toUpperCase().replace(/Ё/g, "Е").replace(/[\s.,\-–—]/g, "");
 }
 
+/** Код типа исследования: точное совпадение, затем перестановка букв (ДГ и ГД). */
+export function matchResearchCode(
+    raw: string,
+    types: { code: string; name: string }[],
+): string | null {
+    const t = sq(raw);
+    if (!t) return null;
+    const exact = types.find((r) => sq(r.code) === t || sq(r.name) === t);
+    if (exact) return exact.code;
+    if (t.length < 2 || t.length > 4) return null;
+    const key = [...t].sort().join("");
+    const hits = types
+        .filter((r) => sq(r.code).length === t.length && [...sq(r.code)].sort().join("") === key)
+        .map((r) => r.code)
+        .sort();
+    return hits[0] ?? null;
+}
+
 /** Черновик разметки по словам OCR и справочникам. */
 export function detectZones(
     words: OcrWord[],
@@ -223,10 +241,8 @@ export function detectZones(
 
     // 2. Тип исследования по справочнику: код или имя целым токеном.
     if (!taken.has("research_type")) {
-        const codes = (ctx.researchTypes ?? [])
-            .flatMap((r) => [sq(r.code), sq(r.name)])
-            .filter((c) => c.length >= 2);
-        const hit = free().find((i) => codes.includes(sq(i.text)));
+        const types = ctx.researchTypes ?? [];
+        const hit = free().find((i) => matchResearchCode(i.text, types) !== null);
         if (hit) claim("research_type", [hit]);
     }
 
