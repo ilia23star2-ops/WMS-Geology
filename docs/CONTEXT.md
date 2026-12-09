@@ -411,3 +411,10 @@ Docs: убраны устаревшие дубли чекбоксов web-zone-c
 Реальная очередь по именам: techdebt-zonescheme-test-types → mobile-create-ux (ветка есть, не влита) → mobile-tree-description (ветка есть, не влита) → topology-data-audit → topology-ocr-floor → mobile-pool после веб-пула → P0 полевые.
 Отложено: mobile-scheme-levels-device-check (нет планшета), mobile-repack (нет эндпоинта repack-samples), mobile-pool (ждёт веб-пул).
 Чистка: 11 влитых локальных веток fix/3.x-* удалены; mobile-create-ux и mobile-tree-description оставлены — работа не завершена.
+
+2026-12-09 — ocr-quality-a закрыт (3 захода, бэкенд)
+Закрыто: канонизация OCR-кодов проб и дедуп. Главная боль по 6 реальным фото — авто-разметка шапки (поля пустые во всех задачах), вынесена отдельными пунктами.
+Авто-зоны живут на вебе: useZoneDrawing.autoDetect вызывает клиентскую detectZones. Бэкендовый auto_detector.py мёртв: нет вызовов, нет synonyms.json, формат bbox несовместим с mapping.
+Грабля шелла: bash внутри двойных кавычек схлопывает удвоенный обратный слэш — в node-патчах строить его через String.fromCharCode(92), иначе якорь с регуляркой не совпадёт.
+Грабля CI: коммит-блок обязан делать pull перед push, иначе отчёт CI отклоняет push и блок уезжает дальше с локальным мержом.
+Очередь OCR: ocr-autozones-header → ocr-well-split → ocr-site-prefix-list → ocr-review-bulk-fix.
