@@ -8,7 +8,7 @@ import { parseWmsg } from "../utils/wmsgParse";
 import { resolveCellChain, resolveSectionChain } from "../api";
 import TopologyScheme from "../components/topology/TopologyScheme";
 import { buildSchemeRows } from "../utils/schemeRows";
-import { availableRackLevels, clampRackLevel, RACK_SCHEME_LEVEL_LABELS, type RackSchemeLevel } from "../utils/schemeLevel";
+import { availableRackLevels, clampRackLevel, sectionPickState, tierPickState, RACK_SCHEME_LEVEL_LABELS, type RackSchemeLevel } from "../utils/schemeLevel";
 import { sortCatalog, sortTiers } from "../utils/topologyOrder";
 import { useCellsForTiers, useAllTiers } from "../api";
 import { useSearchParams } from "react-router-dom";
@@ -256,6 +256,7 @@ export default function TopologyPage() {
                 ? []
                 : [
                       {
+                          sectionId: selectedSection,
                           label: "",
                           rows: buildSchemeRows(sortTiers(tiers.data ?? []), multiCells.data ?? []),
                       },
@@ -269,6 +270,7 @@ export default function TopologyPage() {
                 ? []
                 : [
                       {
+                          sectionId: selectedSection,
                           label: "",
                           rows: buildSchemeRows(sortTiers((tiers.data ?? []).filter((t) => t.id === selectedTier)), cells.data ?? []),
                       },
@@ -293,6 +295,7 @@ export default function TopologyPage() {
             const secs = sortCatalog(sections.data ?? []);
             const tset = sortTiers((allTiers.data ?? []).filter((t) => secs.some((s) => s.id === t.section)));
             return secs.map((sec) => ({
+                sectionId: sec.id,
                 label: "Секция " + sec.code,
                 rows: buildSchemeRows(
                     tset.filter((t) => t.section === sec.id),
@@ -311,6 +314,22 @@ export default function TopologyPage() {
             setViewCell(cell);
             setViewPalletId(cell.pallet_id);
         }
+    }
+
+    function handlePickSection(sectionId: number) {
+        const next = sectionPickState(sectionId);
+        setSelectedSection(next.sectionId);
+        setSelectedTier(next.tierId);
+        setSchemeLevel(next.level);
+    }
+
+    function handlePickTier(tierId: number) {
+        const t = (allTiers.data ?? []).find((x) => x.id === tierId);
+        if (!t) return;
+        const next = tierPickState(tierId, t.section);
+        setSelectedSection(next.sectionId);
+        setSelectedTier(next.tierId);
+        setSchemeLevel(next.level);
     }
 
     const delRoom = useDeleteRoom();
@@ -643,11 +662,11 @@ export default function TopologyPage() {
                                 ) : (
                                     <Alert severity="info">Выберите стеллаж, секцию или ярус в дереве, чтобы увидеть схему.</Alert>
                                 )) : (
-                            <TopologyScheme groups={effectiveLevel === "rack" ? rackGroups : effectiveLevel === "section" ? schemeGroups : tierGroups} currentCellId={viewCell ? viewCell.id : null} onPickCell={handlePickCell} />
+                            <TopologyScheme groups={effectiveLevel === "rack" ? rackGroups : effectiveLevel === "section" ? schemeGroups : tierGroups} currentCellId={viewCell ? viewCell.id : null} onPickCell={handlePickCell} currentSectionId={selectedSection} currentTierId={selectedTier} onPickSection={handlePickSection} onPickTier={handlePickTier} />
                         )
                         ) : (
                             <>
-                                <TopologyScheme groups={effectiveLevel === "rack" ? rackGroups : effectiveLevel === "section" ? schemeGroups : tierGroups} currentCellId={viewCell ? viewCell.id : null} onPickCell={handlePickCell} />
+                                <TopologyScheme groups={effectiveLevel === "rack" ? rackGroups : effectiveLevel === "section" ? schemeGroups : tierGroups} currentCellId={viewCell ? viewCell.id : null} onPickCell={handlePickCell} currentSectionId={selectedSection} currentTierId={selectedTier} onPickSection={handlePickSection} onPickTier={handlePickTier} />
                                 <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end", alignItems: "center", mb: 1, flexWrap: "wrap", rowGap: 1 }}>
                                     {selectedCellIds.length > 0 && (
                                         <>
