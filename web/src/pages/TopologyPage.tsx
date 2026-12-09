@@ -74,6 +74,7 @@ import CellContentsDialog from "../components/CellContentsDialog";
 import CellCard from "../components/topology/CellCard";
 import ZoneScheme from "../components/topology/ZoneScheme";
 import RowStackGrid from "../components/topology/RowStackGrid";
+import { availableZoneLevels, clampZoneLevel, ZONE_VIEW_LEVEL_LABELS, type ZoneViewLevel } from "../utils/zoneViewLevel";
 import CreateInCellDialog from "../components/CreateInCellDialog";
 import ContainerDetailDialog from "../components/ContainerDetailDialog";
 import { useZones, useZoneRows, useZoneScheme, useDeleteZone, useDeleteZoneRow, useDeleteFloorPlace } from "../api/zones";
@@ -92,7 +93,7 @@ function extractError(err: unknown): string | null {
     );
 }
 
-function ZoneSchemeView({ zoneId, selectedRowId, onPlaceAt, onOpenContainer, onAddPlace, onCreateRow, onCreatePlace, onOpenPlace }: { zoneId: number; selectedRowId: number | null; onPlaceAt: (placeId: number, level: number, placeCode: number) => void; onOpenContainer: (id: number) => void; onAddPlace: () => void; onCreateRow: () => void; onCreatePlace: (rowId: number) => void; onOpenPlace: (placeId: number) => void }) {
+function ZoneSchemeView({ zoneId, selectedRowId, level, selectedPlaceId, onPlaceAt, onOpenContainer, onAddPlace, onCreateRow, onCreatePlace, onOpenPlace }: { zoneId: number; selectedRowId: number | null; level: ZoneViewLevel | null; selectedPlaceId: number | null; onPlaceAt: (placeId: number, level: number, placeCode: number) => void; onOpenContainer: (id: number) => void; onAddPlace: () => void; onCreateRow: () => void; onCreatePlace: (rowId: number) => void; onOpenPlace: (placeId: number) => void }) {
     const scheme = useZoneScheme(zoneId);
     if (scheme.isLoading) {
         return <Typography color="text.secondary">Загрузка схемы зоны…</Typography>;
@@ -111,7 +112,13 @@ function ZoneSchemeView({ zoneId, selectedRowId, onPlaceAt, onOpenContainer, onA
         );
     }
     const activeRow = selectedRowId === null ? null : scheme.data.rows.find((r) => r.id === selectedRowId) ?? null;
-    if (activeRow) {
+    if (activeRow && level === "place" && selectedPlaceId !== null) {
+        const place = activeRow.places.find((pl) => pl.id === selectedPlaceId) ?? null;
+        if (place) {
+            return <RowStackGrid row={{ ...activeRow, places: [place] }} onPlaceAt={onPlaceAt} onOpenContainer={onOpenContainer} onAddPlace={onAddPlace} onOpenPlace={onOpenPlace} />;
+        }
+    }
+    if (activeRow && level !== "zone") {
         return <RowStackGrid row={activeRow} onPlaceAt={onPlaceAt} onOpenContainer={onOpenContainer} onAddPlace={onAddPlace} onOpenPlace={onOpenPlace} />;
     }
     return <ZoneScheme scheme={scheme.data} onCreateRow={onCreateRow} onCreatePlace={onCreatePlace} />;
@@ -129,6 +136,8 @@ export default function TopologyPage() {
     const [tierSlice, setTierSlice] = useState(false);
     const [selectedZone, setSelectedZone] = useState<number | null>(null);
     const [selectedZoneRow, setSelectedZoneRow] = useState<number | null>(null);
+    const [selectedPlaceId, setSelectedPlaceId] = useState<number | null>(null);
+    const [zoneLevel, setZoneLevel] = useState<ZoneViewLevel | null>(null);
     const zoneRows = useZoneRows();
     const [floorTarget, setFloorTarget] = useState<{ placeId: number; level: number; placeCode: number } | null>(null);
     const [detailContainerId, setDetailContainerId] = useState<number | null>(null);
@@ -140,6 +149,12 @@ export default function TopologyPage() {
     const deleteRow = useDeleteZoneRow();
     const deletePlace = useDeleteFloorPlace();
     const zoneScheme = useZoneScheme(selectedZone);
+    const zoneSelection = useMemo(
+        () => ({ zoneId: selectedZone, rowId: selectedZoneRow, placeId: selectedPlaceId }),
+        [selectedZone, selectedZoneRow, selectedPlaceId],
+    );
+    const zoneLevels = useMemo(() => availableZoneLevels(zoneSelection), [zoneSelection]);
+    const effectiveZoneLevel = clampZoneLevel(zoneLevel, zoneSelection);
     const handleZoneDelete = (id: number, code: string) => {
         if (!window.confirm(`Удалить зону ${code}?`)) return;
         deleteZone.mutate(id, { onSuccess: () => setMessage(`Зона ${code} удалена.`) });
@@ -535,7 +550,7 @@ export default function TopologyPage() {
                                             onSelect={() => {
                                                 setSelectedRoom(room.id);
                                                 setSelectedZone(null);
-                                                setSelectedZoneRow(null);
+                                                setSelectedZoneRow(null); setSelectedPlaceId(null);
                                                 setSelectedRack(null);
                                                 setSelectedSection(null);
                                                 setSelectedTier(null);
@@ -558,7 +573,7 @@ export default function TopologyPage() {
                                                         onSelect={() => {
                                                             setSelectedRack(rack.id);
                                                             setSelectedZone(null);
-                                                            setSelectedZoneRow(null);
+                                                            setSelectedZoneRow(null); setSelectedPlaceId(null);
                                                             setSelectedSection(null);
                                                             setSelectedTier(null);
                                                         }}
@@ -580,7 +595,7 @@ export default function TopologyPage() {
                                                                     onSelect={() => {
                                                                         setSelectedSection(section.id);
                                                                         setSelectedZone(null);
-                                                                        setSelectedZoneRow(null);
+                                                                        setSelectedZoneRow(null); setSelectedPlaceId(null);
                                                                         setSelectedTier(null);
                                                                     }}
                                                                     onAdd={() => openCreate("tier", section.id)}
@@ -602,7 +617,7 @@ export default function TopologyPage() {
                                                                                 setSelectedTier(tier.id);
                                                                                 setTierSlice(false);
                                                                                 setSelectedZone(null);
-                                                                                setSelectedZoneRow(null);
+                                                                                setSelectedZoneRow(null); setSelectedPlaceId(null);
                                                                                 setCellSelection(new Set());
                                                                             }}
                                                                             onAdd={() => openCreate("cell", tier.id, `${room.name} / ${rack.code} / ${section.code} / ${tier.code}`)}
@@ -630,7 +645,7 @@ export default function TopologyPage() {
                                                         selected={zoneSelected}
                                                         onSelect={() => {
                                                             setSelectedZone(zone.id);
-                                                            setSelectedZoneRow(null);
+                                                            setSelectedZoneRow(null); setSelectedPlaceId(null);
                                                             setSelectedRack(null);
                                                             setSelectedSection(null);
                                                             setSelectedTier(null);
@@ -647,7 +662,7 @@ export default function TopologyPage() {
                                                                 depth={2}
                                                                 hasChildren={true}
                                                                 selected={selectedZoneRow === zr.id}
-                                                                onSelect={() => setSelectedZoneRow(zr.id)}
+                                                                onSelect={() => { setSelectedZoneRow(zr.id); setSelectedPlaceId(null); setZoneLevel("row"); }}
                                                                 onAdd={() => setZoneDialog({ kind: "floor-place", parentId: zr.id, initial: null })}
                                                                 onEdit={() => setZoneDialog({ kind: "zone-row", parentId: zone.id, initial: { id: zr.id, code: zr.code, orientation: zr.orientation, description: zr.description } })}
                                                                 onDelete={() => handleRowDelete(zr.id, zr.code)}
@@ -659,7 +674,7 @@ export default function TopologyPage() {
                                                                     secondary={pl.description || undefined}
                                                                     depth={3}
                                                                     hasChildren={false}
-                                                                    onSelect={() => setPlaceCard({ zoneId: zone.id, placeId: pl.id })}
+                                                                    onSelect={() => { setSelectedPlaceId(pl.id); setZoneLevel("place"); setPlaceCard({ zoneId: zone.id, placeId: pl.id }); }}
                                                                     onAdd={() => setZoneDialog({ kind: "floor-place", parentId: zr.id, initial: null })}
                                                                     onEdit={() => setZoneDialog({ kind: "floor-place", parentId: zr.id, initial: { id: pl.id, code: String(pl.code), description: pl.description } })}
                                                                     onDelete={() => handlePlaceDelete(pl.id, pl.code)}
@@ -698,7 +713,16 @@ export default function TopologyPage() {
 
                         {selectedTier === null ? (
                             selectedRack === null ? (selectedZone !== null ? (
-                                    <ZoneSchemeView zoneId={selectedZone} selectedRowId={selectedZoneRow} onPlaceAt={(placeId, level, placeCode) => setFloorTarget({ placeId, level, placeCode })} onOpenContainer={(id) => setDetailContainerId(id)} onAddPlace={() => setZoneDialog({ kind: "floor-place", parentId: selectedZoneRow as number, initial: null })} onCreateRow={() => setZoneDialog({ kind: "zone-row", parentId: selectedZone, initial: null })} onCreatePlace={(rowId) => setZoneDialog({ kind: "floor-place", parentId: rowId, initial: null })} onOpenPlace={(placeId) => { if (selectedZone !== null) setPlaceCard({ zoneId: selectedZone, placeId }); }} />
+                                    <>
+                                        <ToggleButtonGroup size="small" exclusive value={effectiveZoneLevel} onChange={(_, v) => { if (v !== null) setZoneLevel(v as ZoneViewLevel); }} sx={{ mb: 1 }}>
+                                            {(["zone", "row", "place"] as ZoneViewLevel[]).map((lvl) => (
+                                                <ToggleButton key={lvl} value={lvl} disabled={!zoneLevels.includes(lvl)}>
+                                                    {ZONE_VIEW_LEVEL_LABELS[lvl]}
+                                                </ToggleButton>
+                                            ))}
+                                        </ToggleButtonGroup>
+                                        <ZoneSchemeView zoneId={selectedZone} selectedRowId={selectedZoneRow} level={effectiveZoneLevel} selectedPlaceId={selectedPlaceId} onPlaceAt={(placeId, level, placeCode) => setFloorTarget({ placeId, level, placeCode })} onOpenContainer={(id) => setDetailContainerId(id)} onAddPlace={() => setZoneDialog({ kind: "floor-place", parentId: selectedZoneRow as number, initial: null })} onCreateRow={() => setZoneDialog({ kind: "zone-row", parentId: selectedZone, initial: null })} onCreatePlace={(rowId) => setZoneDialog({ kind: "floor-place", parentId: rowId, initial: null })} onOpenPlace={(placeId) => { if (selectedZone !== null) setPlaceCard({ zoneId: selectedZone, placeId }); }} />
+                                    </>
                                 ) : (
                                     <Alert severity="info">Выберите стеллаж, секцию или ярус в дереве, чтобы увидеть схему.</Alert>
                                 )) : (
