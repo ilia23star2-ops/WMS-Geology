@@ -249,7 +249,7 @@ export default function TopologyPage() {
         () => (tiers.data ?? []).map((t) => t.id),
         [tiers.data],
     );
-    const multiCells = useCellsForTiers(selectedTier === null ? tierIds : []);
+    const multiCells = useCellsForTiers(effectiveLevel === "section" ? tierIds : []);
     const schemeGroups = useMemo(
         () =>
             selectedSection === null
@@ -261,6 +261,19 @@ export default function TopologyPage() {
                       },
                   ],
         [selectedSection, tiers.data, multiCells.data],
+    );
+
+    const tierGroups = useMemo(
+        () =>
+            selectedTier === null
+                ? []
+                : [
+                      {
+                          label: "",
+                          rows: buildSchemeRows(sortTiers((tiers.data ?? []).filter((t) => t.id === selectedTier)), cells.data ?? []),
+                      },
+                  ],
+        [selectedTier, tiers.data, cells.data],
     );
 
     const rackTierIds = useMemo(
@@ -614,25 +627,27 @@ export default function TopologyPage() {
                     <CardContent>
                         <Typography variant="h3" sx={{ mb: 1 }}>Ячейки {selectedTier !== null && `яруса #${selectedTier}`}</Typography>
 
+                        {selectedRack !== null && (
+                            <ToggleButtonGroup size="small" exclusive value={effectiveLevel} onChange={(_, v) => { if (v !== null) setSchemeLevel(v as RackSchemeLevel); }} sx={{ mb: 1 }}>
+                                {(["rack", "section", "tier"] as RackSchemeLevel[]).map((lvl) => (
+                                    <ToggleButton key={lvl} value={lvl} disabled={!schemeLevels.includes(lvl)}>
+                                        {RACK_SCHEME_LEVEL_LABELS[lvl]}
+                                    </ToggleButton>
+                                ))}
+                            </ToggleButtonGroup>
+                        )}
+
                         {selectedTier === null ? (
                             selectedRack === null ? (selectedZone !== null ? (
                                     <ZoneSchemeView zoneId={selectedZone} selectedRowId={selectedZoneRow} onPlaceAt={(placeId, level, placeCode) => setFloorTarget({ placeId, level, placeCode })} onOpenContainer={(id) => setDetailContainerId(id)} onAddPlace={() => setZoneDialog({ kind: "floor-place", parentId: selectedZoneRow as number, initial: null })} onCreateRow={() => setZoneDialog({ kind: "zone-row", parentId: selectedZone, initial: null })} onCreatePlace={(rowId) => setZoneDialog({ kind: "floor-place", parentId: rowId, initial: null })} onOpenPlace={(placeId) => { if (selectedZone !== null) setPlaceCard({ zoneId: selectedZone, placeId }); }} />
                                 ) : (
                                     <Alert severity="info">Выберите стеллаж, секцию или ярус в дереве, чтобы увидеть схему.</Alert>
                                 )) : (
-                            <>
-                                <ToggleButtonGroup size="small" exclusive value={effectiveLevel} onChange={(_, v) => { if (v !== null) setSchemeLevel(v as RackSchemeLevel); }} sx={{ mb: 1 }}>
-                                    {(["rack", "section", "tier"] as RackSchemeLevel[]).map((lvl) => (
-                                        <ToggleButton key={lvl} value={lvl} disabled={!schemeLevels.includes(lvl)}>
-                                            {RACK_SCHEME_LEVEL_LABELS[lvl]}
-                                        </ToggleButton>
-                                    ))}
-                                </ToggleButtonGroup>
-                                <TopologyScheme groups={effectiveLevel === "rack" ? rackGroups : schemeGroups} currentCellId={viewCell ? viewCell.id : null} onPickCell={handlePickCell} />
-                            </>
+                            <TopologyScheme groups={effectiveLevel === "rack" ? rackGroups : effectiveLevel === "section" ? schemeGroups : tierGroups} currentCellId={viewCell ? viewCell.id : null} onPickCell={handlePickCell} />
                         )
                         ) : (
                             <>
+                                <TopologyScheme groups={effectiveLevel === "rack" ? rackGroups : effectiveLevel === "section" ? schemeGroups : tierGroups} currentCellId={viewCell ? viewCell.id : null} onPickCell={handlePickCell} />
                                 <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end", alignItems: "center", mb: 1, flexWrap: "wrap", rowGap: 1 }}>
                                     {selectedCellIds.length > 0 && (
                                         <>
@@ -656,7 +671,7 @@ export default function TopologyPage() {
                                         </IconButton>
                                     </Tooltip>
                                 </Stack>
-                                {cells.isLoading ? (
+                                {effectiveLevel !== "tier" ? null : cells.isLoading ? (
                                     <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}><CircularProgress /></Box>
                                 ) : (cells.data?.length ?? 0) === 0 ? (
                                     <Alert severity="info">В этом ярусе пока нет ячеек. Создайте кнопкой «+».</Alert>
