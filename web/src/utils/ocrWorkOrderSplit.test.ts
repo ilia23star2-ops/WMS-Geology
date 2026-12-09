@@ -15,8 +15,8 @@ function w(text: string, x: number, y: number, width = 200): OcrWord {
 const DIMS = { w: 600, h: 500 };
 
 describe("pickScalar order: скобки и несколько слов", () => {
-    it("24-КРУТ 00740 (ДА) даёт Н/З с печатным пробелом", () => {
-        expect(pickScalar("24-КРУТ 00740 (ДА)", "order")).toBe("24-КРУТ 00740");
+    it("24-КРУТ 00740 (ДА) даёт Н/З без пробела", () => {
+        expect(pickScalar("24-КРУТ 00740 (ДА)", "order")).toBe("24-КРУТ00740");
     });
 
     it("однословный Н/З не меняется", () => {
@@ -41,6 +41,6 @@ describe("этикетка 81 целиком", () => {
 
     it("Н/З извлекается как 24-КРУТ 00740", () => {
         const ex = extractFromZones(words, detectZones(words, DIMS, {}).zones);
-        expect(ex.work_order_coded).toBe("24-КРУТ 00740");
+        expect(ex.work_order_coded).toBe("24-КРУТ00740");
     });
 });

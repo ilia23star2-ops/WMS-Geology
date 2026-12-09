@@ -110,7 +110,7 @@ export function pickScalar(text: string, kind: ScalarKind): string | null {
         const clean = tokens.filter((t) => !/^\(.*\)$/.test(t));
         for (let n = clean.length; n >= 1; n--) {
             for (let i = 0; i + n <= clean.length; i++) {
-                const part = clean.slice(i, i + n).join(" ");
+                const part = clean.slice(i, i + n).join("");
                 const norm = part.toUpperCase().replace(/\s+/g, "");
                 if (/^(?:\d{1,3}-)?[A-ZА-Я]{2,6}-?\d{2,8}$/.test(norm)) {
                     return fixOrderZeros(part);
