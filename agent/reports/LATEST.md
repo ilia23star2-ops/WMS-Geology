@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 48281834284
+- run: 48283183930
 - ветка: fix/3.x-ocr-workorder-split
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Web (React) | success | — |
 | Backend (Django) | success | — |
+| Web (React) | success | — |
 | Mobile (Flutter) | success | — |
 | Report (agent) | in_progress | — |
