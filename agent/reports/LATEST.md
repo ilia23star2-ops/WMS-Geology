@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 48289232081
-- ветка: fix/3.x-ocr-container-gap-guard
+- run: 48294356930
+- ветка: fix/3.x-ocr-autodetect-after-ocr
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
 | Web (React) | success | — |
-| Mobile (Flutter) | success | — |
 | Backend (Django) | success | — |
+| Mobile (Flutter) | success | — |
 | Report (agent) | in_progress | — |
