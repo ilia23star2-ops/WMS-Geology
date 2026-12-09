@@ -25,7 +25,7 @@ import { parseSampleInput } from "../utils/parseSampleInput";
 import { makeAllSeqs, newRangeId } from "../utils/ocrRangeHelpers";
 import { rangeNumberSet } from "../utils/ocrSampleAudit";
 import { extractFromZones, type ZoneExtracted } from "../utils/zoneExtract";
-import { detectZones, matchResearchCode } from "../utils/zoneAutoDetect";
+import { detectZones, matchResearchCode, researchFromParen, siteFromSamplePrefix } from "../utils/zoneAutoDetect";
 
 interface CatalogSite {
     id: number;
@@ -209,11 +209,25 @@ export function useZoneDrawing({
             const rt = researchTypes?.find((x) => x.code === code);
             setResearchTypeName(rt ? `${rt.code} — ${rt.name}` : ex.research_type);
             filled.push("ТИ");
+        } else {
+            const pc = researchFromParen(ex.work_order_coded ?? "", researchTypes ?? []);
+            if (pc) {
+                const rt = researchTypes?.find((x) => x.code === pc);
+                setResearchTypeName(rt ? rt.code + " — " + rt.name : pc);
+                filled.push("ТИ");
+            }
         }
         if (ex.site) {
             const s = sites?.find((x) => x.code === ex.site || x.name === ex.site);
             setSiteName(s ? `${s.code} — ${s.name}` : ex.site);
             filled.push("участок");
+        } else {
+            const sc = siteFromSamplePrefix(ex.samples, sites ?? []);
+            if (sc) {
+                const s = sites?.find((x) => x.code === sc);
+                setSiteName(s ? s.code + " — " + s.name : sc);
+                filled.push("участок");
+            }
         }
 
         const existing = new Set([...rangeNumberSet(ranges)].map(canon));

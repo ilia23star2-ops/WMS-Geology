@@ -164,6 +164,43 @@ export function matchResearchCode(
     return hits[0] ?? null;
 }
 
+/** Тип исследования из скобок внутри Н/З: «24-КРУТ 00740 (ДА)» → код. */
+export function researchFromParen(
+    text: string,
+    types: { code: string; name: string }[],
+): string | null {
+    const groups = (text ?? "").match(/\(([^)]{1,10})\)/g) ?? [];
+    for (const g of groups) {
+        const code = matchResearchCode(g.slice(1, -1), types);
+        if (code) return code;
+    }
+    return null;
+}
+
+/** Участок по префиксу проб: KBS114012119 → KBS, если код есть в справочнике. */
+export function siteFromSamplePrefix(
+    samples: string[],
+    sites: { code: string; name: string }[],
+): string | null {
+    const counts = new Map<string, number>();
+    for (const s of samples ?? []) {
+        const m = (s ?? "").match(/^[A-ZА-Я]{2,6}/);
+        if (!m) continue;
+        counts.set(m[0], (counts.get(m[0]) ?? 0) + 1);
+    }
+    let best: string | null = null;
+    let bestN = 0;
+    for (const [pref, n] of counts) {
+        if (n > bestN) {
+            best = pref;
+            bestN = n;
+        }
+    }
+    if (!best) return null;
+    const hit = sites.find((x) => sq(x.code) === best);
+    return hit ? hit.code : null;
+}
+
 /** Черновик разметки по словам OCR и справочникам. */
 export function detectZones(
     words: OcrWord[],
