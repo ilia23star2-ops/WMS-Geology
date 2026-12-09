@@ -441,3 +441,10 @@ OCR читает № как Jg/Ng/Nё, з как з/3, ноль как O — в�
 Запрошено пользователем и записано: авто-зоны сразу после OCR; самоисправление проб по известным данным; обучение правил исправлений (требует дизайна).
 Payload QR новых этикеток всё ещё не подтверждён — ocr-new-label-layout ждёт ответа А/Б/В.
 Очередь OCR: ocr-autodetect-after-ocr → ocr-new-label-layout → ocr-sample-autocorrect → ocr-sample-rules-learn → ocr-well-split → ocr-site-prefix-list → ocr-review-bulk-fix.
+
+2026-12-09 — ocr-autodetect-after-ocr закрыт (2 захода, web)
+Закрыто: авто-зоны без кнопки при открытии задачи; Н/З с хвостом из букв-двойников.
+Грабля: файл захода (useZoneDrawing.ts) остался незакоммиченным — перед коммитом сверять git status со списком файлов захода.
+Грабля: якорь импорта по закрывающей скобке вместе с from съедает её на однострочном импорте — менять span от начала import до конца from-фрагмента.
+Грабля: push может быть отклонён отчётом CI на удалёнке — fetch + merge --theirs LATEST.md + push.
+Очередь OCR: ocr-new-label-layout (ждёт payload QR: А/Б/В) → ocr-sample-autocorrect → ocr-sample-rules-learn → ocr-well-split → ocr-site-prefix-list → ocr-review-bulk-fix.
