@@ -9,6 +9,7 @@ c-6j: OCR-нормализация (O→0, I/l→1) в trailing; Latin↔Cyrilli
 import re
 from typing import Optional
 
+from .canon import canon_sample_code
 from .zone_samples import sample_tokens
 
 
@@ -288,15 +289,26 @@ def extract_fields(
                     site_from_zone = True
 
     # 2. Samples
+    # ocr-quality-a: канонизатор спасает токены с Б/З/пробелами в хвосте,
+    # дедуп по каноническому ключу схлопывает TST-1234501 и TST1234501.
     samples_set: set = set()
+    samples_keys: set = set()
+    vp_tuple = tuple(sorted(vp))
     for m in sample_tokens(zones, words, full_text, result):
         fixed = _fix_leading_confusion(_fix_ocr_digits(m), vp)
         if not re.match(r"^[A-ZА-ЯЁ]{2,}(?:-[A-ZА-ЯЁ])?-?\d+$", fixed, re.IGNORECASE):
-            continue
+            fixed = canon_sample_code(m, vp_tuple)
+            if not re.match(r"^[A-Z]{2,}(?:-[A-Z])?-?\d+$", fixed):
+                continue
         fixed = _fix_prefix(fixed, vp)
         if vp and not _has_valid_prefix(fixed, vp):
             continue
-        samples_set.add(fixed.upper())
+        code = fixed.upper()
+        key = canon_sample_code(code, vp_tuple) or code
+        if key in samples_keys:
+            continue
+        samples_keys.add(key)
+        samples_set.add(code)
     result["samples"] = sorted(samples_set)
 
     # 3. Wells
