@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 48294356930
-- ветка: fix/3.x-ocr-autodetect-after-ocr
+- run: 48296038630
+- ветка: feature/3.x-migration
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Web (React) | success | — |
 | Backend (Django) | success | — |
+| Web (React) | success | — |
 | Mobile (Flutter) | success | — |
 | Report (agent) | in_progress | — |
