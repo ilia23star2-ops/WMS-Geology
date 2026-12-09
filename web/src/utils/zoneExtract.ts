@@ -148,7 +148,7 @@ export function parseContainerLabel(
     containerTypes: string[] = [],
 ): ContainerLabel {
     const t = upper(raw).replace(/\.+$/, "")
-        .replace(/^(JG|NG|N9|NO|N)(?=[\s.,–—:-]*\d)/, "№");
+        .replace(/^(JG|NG|N9|NO|N[ЁЕ]|N)(?=[\s.,–—:-]*\d)/, "№");
     if (!t) return { containerType: null, containerNumber: null };
 
     // №4/2 — тара 2 из 4: номер этой тары после дроби.

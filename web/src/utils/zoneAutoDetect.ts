@@ -65,7 +65,7 @@ export function labelKind(norm: string, raw?: string): OcrZoneType | null {
     if ((/^ИСП/.test(norm) && (marked || norm.length <= 5)) || (/^ТИП/.test(norm) && (marked || norm.length <= 4))) return "research_type";
     if (/^№/.test(norm) || /^НОМЕР/.test(norm) || norm === "N") return "container_number";
     // № на этикетке OCR читает как Jg/Ng: маркер с цифрой сразу за ним.
-    if (/^(JG|NG|N9|NO)[0-9]/.test(norm)) return "container_number";
+    if (/^(JG|NG|N9|NO|NЁ)[0-9]/.test(norm)) return "container_number";
     return null;
 }
 
@@ -201,6 +201,7 @@ export function detectZones(
 
     // 1. Метки этикетки — самый надёжный путь.
     for (const label of items) {
+        if (used.has(label.id)) continue;
         const kind = labelKind(label.norm, label.text);
         if (!kind) continue;
         // № слева от Н-з — разделитель, а не метка тары.
