@@ -14,10 +14,14 @@ export default function ZoneScheme({
     scheme,
     onCreateRow,
     onCreatePlace,
+    onPickRow,
+    currentRowId = null,
 }: {
     scheme: ZoneSchemeType;
     onCreateRow?: () => void;
     onCreatePlace?: (rowId: number) => void;
+    onPickRow?: (rowId: number) => void;
+    currentRowId?: number | null;
 }) {
     const allPlaces = scheme.rows.flatMap((r) => r.places);
     return (
@@ -34,7 +38,15 @@ export default function ZoneScheme({
                 {scheme.rows.map((row) => (
                     <Box key={row.id}>
                         <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-                            <Typography variant="subtitle2">{`Ряд ${row.code}`}</Typography>
+                            <Typography
+                                variant="subtitle2"
+                                onClick={() => { if (onPickRow) onPickRow(row.id); }}
+                                sx={{
+                                    cursor: onPickRow ? "pointer" : "default",
+                                    color: row.id === currentRowId ? "primary.main" : undefined,
+                                    fontWeight: row.id === currentRowId ? 700 : undefined,
+                                }}
+                            >{`Ряд ${row.code}`}</Typography>
                             {onCreatePlace && (
                                 <Button size="small" onClick={() => onCreatePlace(row.id)}>+ стопка</Button>
                             )}
