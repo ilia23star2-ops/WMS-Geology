@@ -61,7 +61,7 @@ export function labelKind(norm: string, raw?: string): OcrZoneType | null {
     const marked = raw !== undefined && raw.trim().endsWith(":");
     if (norm.includes("ВХОД")) return "work_order_incoming";
     if (/^УЧ/.test(norm) && (marked || norm.length <= 3)) return "site";
-    if (/^Н\/?З/.test(norm) || /^ЗАКАЗ/.test(norm)) return "work_order_coded";
+    if (/^Н[-\/]?З/.test(norm) || /^ЗАКАЗ/.test(norm)) return "work_order_coded";
     if ((/^ИСП/.test(norm) && (marked || norm.length <= 5)) || (/^ТИП/.test(norm) && (marked || norm.length <= 4))) return "research_type";
     if (/^№/.test(norm) || /^НОМЕР/.test(norm) || norm === "N") return "container_number";
     return null;
@@ -76,7 +76,7 @@ export function isSampleToken(raw: string): boolean {
 /** Н/З по формату: буквы + 2..5 цифр (у пробы цифр больше). */
 function isWorkOrderToken(raw: string): boolean {
     if (isSampleToken(raw)) return false;
-    return /^[A-ZА-Я]{2,5}-?\d{2,5}$/.test(normText(raw));
+    return /^(?:\d{1,3}-)?[A-ZА-Я]{2,6}-?\d{2,6}$/.test(normText(raw));
 }
 
 function sameRow(a: Item, b: Item): boolean {
@@ -95,7 +95,7 @@ function padRect(r: Rect, pad: number): Rect {
     return { x: r.x - pad, y: r.y - pad, w: r.w + pad * 2, h: r.h + pad * 2 };
 }
 
-function valuesFor(label: Item, items: Item[], medianW: number): Item[] {
+function valuesFor(label: Item, items: Item[], medianW: number, kind: OcrZoneType): Item[] {
     const candidates = items
         .filter(
             (i) => i.id !== label.id && i.cx > label.rect.x + label.rect.w * 0.8 && sameRow(label, i),
@@ -104,7 +104,11 @@ function valuesFor(label: Item, items: Item[], medianW: number): Item[] {
     const out: Item[] = [];
     let prevRight = label.rect.x + label.rect.w;
     for (const c of candidates) {
-        if (labelKind(c.norm, c.text)) break;
+        const ck = labelKind(c.norm, c.text);
+        if (ck) {
+            if (kind === "work_order_coded" && (c.norm === "№" || c.norm === "N")) continue;
+            break;
+        }
         if (c.rect.x - prevRight > medianW * 3) break;
         out.push(c);
         prevRight = c.rect.x + c.rect.w;
@@ -197,7 +201,7 @@ export function detectZones(
     for (const label of items) {
         const kind = labelKind(label.norm, label.text);
         if (!kind) continue;
-        const values = valuesFor(label, items, medianW).filter((i) => !used.has(i.id));
+        const values = valuesFor(label, items, medianW, kind).filter((i) => !used.has(i.id));
         if (values.length === 0) continue;
         claim(kind, [label, ...values]);
     }

@@ -107,7 +107,7 @@ export function pickScalar(text: string, kind: ScalarKind): string | null {
         return digits || null;
     }
     if (kind === "order") {
-        return tokens.find((t) => /^[A-ZА-Я]{2,5}-?\d{2,8}$/.test(t.toUpperCase())) ?? null;
+        return tokens.find((t) => /^(?:\d{1,3}-)?[A-ZА-Я]{2,6}-?\d{2,8}$/.test(t.toUpperCase())) ?? null;
     }
     return tokens.find((t) => /^[A-ZА-Я]{2,6}$/.test(t.toUpperCase())) ?? null;
 }
