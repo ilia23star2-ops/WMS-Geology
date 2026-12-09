@@ -261,11 +261,30 @@ export function detectZones(
         const withType = free().find(
             (i) => parseContainerLabel(i.text, types).containerType !== null,
         );
+        // 6 ящ. — тип и номер в соседних словах: склеиваем пару.
+        let pairHit: Item[] | null = null;
+        if (!withType) {
+            const fr = free();
+            for (const x of fr) {
+                for (const y of fr) {
+                    if (x.id === y.id || y.rect.x < x.rect.x || !sameRow(x, y)) continue;
+                    if (y.rect.x - (x.rect.x + x.rect.w) > medianW * 2) continue;
+                    if (parseContainerLabel(x.text + " " + y.text, types).containerType !== null) {
+                        pairHit = [x, y];
+                        break;
+                    }
+                }
+                if (pairHit) break;
+            }
+        }
         const numeric = free()
             .filter((i) => /^\d{1,6}$/.test(i.norm) && i.rect.y + i.rect.h <= sampleTop)
             .sort((a, b) => a.rect.y - b.rect.y)[0];
-        const hit = withType ?? numeric;
-        if (hit) claim("container_number", [hit]);
+        if (pairHit) claim("container_number", pairHit);
+        else {
+            const hit = withType ?? numeric;
+            if (hit) claim("container_number", [hit]);
+        }
     }
 
     // 6. Зоны проб по колонкам таблицы.
