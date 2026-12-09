@@ -7,6 +7,7 @@
 import {
     useEffect,
     useMemo,
+    useRef,
     useState,
     type Dispatch,
     type SetStateAction,
@@ -107,6 +108,29 @@ export function useZoneDrawing({
         setMode("view");
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [taskId]);
+
+    // Авто-зоны сразу после OCR: один раз на задачу, если разметки нет.
+    const autoRanFor = useRef<number | null>(null);
+    useEffect(() => {
+        if (taskId === 0 || words.length === 0) return;
+        if (autoRanFor.current === taskId) return;
+        autoRanFor.current = taskId;
+        if ((task?.zones ?? []).length > 0) return;
+        const res = detectZones(words, undefined, {
+            researchTypes,
+            containerTypes,
+            sites,
+        });
+        if (res.zones.length === 0) return;
+        setZones(res.zones);
+        setSavedCount(null);
+        const labels = res.found.map((x) => OCR_ZONE_LABELS[x]).join(", ");
+        setNotice(
+            "Авто-зоны построены автоматически: " + res.zones.length + " (" + labels + "). " +
+                "Номеров проб: " + res.sampleCount + ". Проверь рамки и нажми «Применить к полям».",
+        );
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [taskId, words]);
 
     const original = task?.zones ?? [];
     const dirty = useMemo(
