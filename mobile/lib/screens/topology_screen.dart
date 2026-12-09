@@ -24,9 +24,11 @@ import '../services/qr_parser.dart';
 import '../utils/cell_label.dart';
 import '../utils/container_search.dart';
 import '../utils/pallet_remove_payload.dart';
+import '../utils/scheme_level.dart';
 import '../utils/scheme_rows.dart';
 import '../utils/topology_anchor.dart';
 import '../utils/zone_confirm_texts.dart';
+import '../utils/zone_view_level.dart';
 import '../widgets/topology_scheme.dart';
 import '../widgets/zone_scheme_view.dart';
 import '../widgets/zone_entity_dialog.dart';
@@ -456,7 +458,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
       depth: 1,
       selected: _selKind == 'zone' && _selId == z.id,
       onSelect: () {
-        setState(() { _selKind = 'zone'; _selId = z.id; _zoneRow = null; _expanded.add(['zone-', z.id.toString()].join('')); });
+        setState(() { _selKind = 'zone'; _selId = z.id; _zoneRow = null; _zonePlace = null; _expanded.add(['zone-', z.id.toString()].join('')); });
         _loadZoneScheme(z.id);
       },
       onAdd: () => _createZoneEntity('zone-row', z.id),
@@ -523,7 +525,8 @@ class _TopologyScreenState extends State<TopologyScreen> {
   }
 
   void _pickZoneRow(ZoneSchemeRow r) {
-    setState(() { _zoneRow = r; _selKind = 'row'; _selId = r.id; });
+    final pick = rowPick(r.id);
+    setState(() { _zoneRow = r; _selKind = 'row'; _selId = r.id; _zonePlace = null; _zoneLevel = pick.level; });
   }
 
   Future<void> _openContainerById(int id) async {
@@ -636,10 +639,14 @@ class _TopologyScreenState extends State<TopologyScreen> {
   final Map<int, Map<int, List<CellInfo>>> _schemeCells = {};
   NamedCatalog? _schemeRack;
   NamedCatalog? _schemeSection;
+  RackSchemeLevel? _schemeLevel;
+  bool _tierSlice = false;
   String? _selKind;
   int? _selId;
   ZoneScheme? _zoneScheme;
   ZoneSchemeRow? _zoneRow;
+  ZoneSchemePlace? _zonePlace;
+  ZoneViewLevel? _zoneLevel;
 
   Future<void> _loadSchemeSection(int sectionId) async {
     if (_schemeCells.containsKey(sectionId)) return;
@@ -664,8 +671,12 @@ class _TopologyScreenState extends State<TopologyScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: TopologyScheme(
-        groups: [SchemeGroup(label: '', rows: buildSchemeRows(_tiers[section.id] ?? const [], byTier))],
+        groups: [SchemeGroup(label: '', sectionId: section.id, rows: buildSchemeRows(_tiers[section.id] ?? const [], byTier))],
         currentCellId: _cellId,
+        currentSectionId: section.id,
+        currentTierId: _tierId,
+        onPickSection: _pickSectionFromScheme,
+        onPickTier: _pickTierFromScheme,
         onPickCell: (c) {
           setState(() { _tierId = c.tier; _selKind = 'tier'; _selId = c.tier; });
           _loadCells(c.tier);
@@ -680,17 +691,215 @@ class _TopologyScreenState extends State<TopologyScreen> {
     for (final s in (_sections[rack.id] ?? const <NamedCatalog>[])) {
       final byTier = _schemeCells[s.id];
       if (byTier == null) continue;
-      groups.add(SchemeGroup(label: ['Секция', s.label].join(' · '), rows: buildSchemeRows(_tiers[s.id] ?? const [], byTier)));
+      groups.add(SchemeGroup(sectionId: s.id, label: ['Секция', s.label].join(' · '), rows: buildSchemeRows(_tiers[s.id] ?? const [], byTier)));
     }
     if (groups.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: TopologyScheme(groups: groups, currentCellId: _cellId, onPickCell: (c) {
+      child: TopologyScheme(groups: groups, currentCellId: _cellId, currentSectionId: _schemeSection?.id, currentTierId: _tierId, onPickSection: _pickSectionFromScheme, onPickTier: _pickTierFromScheme, onPickCell: (c) {
         setState(() { _tierId = c.tier; _selKind = 'tier'; _selId = c.tier; });
         _loadCells(c.tier);
         _openCell(c);
       }),
     );
+  }
+
+  /// Выбор уровня большой схемы (mobile-scheme-levels).
+  RackSelection get _rackSelection => RackSelection(rackId: _schemeRack?.id, sectionId: _schemeSection?.id, tierId: _tierId);
+
+  RackSchemeLevel? get _effectiveLevel => clampRackLevel(_schemeLevel, _rackSelection);
+
+  /// Переключатель Стеллаж|Секция|Ярус: недоступные уровни приглушены.
+  Widget _levelSwitcher() {
+    final avail = availableRackLevels(_rackSelection);
+    if (avail.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Wrap(
+        spacing: 8,
+        children: RackSchemeLevel.values.map((l) => ChoiceChip(label: Text(kRackSchemeLevelLabels[l]!), selected: _effectiveLevel == l, onSelected: avail.contains(l) ? (_) => setState(() { _schemeLevel = l; if (l != RackSchemeLevel.tier) _tierSlice = false; }) : null)).toList(),
+      ),
+    );
+  }
+
+  /// Схема выбранного уровня; клетки яруса показываются под схемой.
+  Widget _schemeByLevel() {
+    final level = _effectiveLevel;
+    if (level == RackSchemeLevel.rack && _schemeRack != null) return _rackScheme(_schemeRack!);
+    if (level == RackSchemeLevel.section && _schemeSection != null) return _sectionScheme(_schemeSection!);
+    if (level == RackSchemeLevel.tier) return _tierScheme();
+    return const SizedBox.shrink();
+  }
+
+  /// Клик по подписи секции на схеме: выбрать её в дереве.
+  void _pickSectionFromScheme(int sectionId) {
+    NamedCatalog? found;
+    for (final list in _sections.values) {
+      for (final s in list) {
+        if (s.id == sectionId) found = s;
+      }
+    }
+    final section = found;
+    if (section == null) return;
+    if (_tierSlice && _tierId != null) {
+      final code = _codeOfTier(_tierId!);
+      final target = code == null ? null : sameTierInSection(_rackTierRefs, sectionId, code);
+      setState(() {
+        _selKind = target == null ? 'section' : 'tier';
+        _selId = target ?? sectionId;
+        _schemeSection = section;
+        _tierId = target;
+        _schemeLevel = target == null ? RackSchemeLevel.section : RackSchemeLevel.tier;
+        _tierSlice = false;
+        _expanded.add(['section-', sectionId.toString()].join(''));
+      });
+      _loadSchemeSection(sectionId);
+      if (target != null) _loadCells(target);
+      return;
+    }
+    setState(() {
+      _selKind = 'section';
+      _selId = sectionId;
+      _schemeSection = section;
+      _tierId = null;
+      _schemeLevel = RackSchemeLevel.section;
+      _expanded.add(['section-', sectionId.toString()].join(''));
+    });
+    _loadSchemeSection(sectionId);
+  }
+
+  /// Клик по метке яруса на схеме: выбрать ярус в дереве.
+  void _pickTierFromScheme(int tierId) {
+    int? foundSection;
+    for (final entry in _tiers.entries) {
+      for (final t in entry.value) {
+        if (t.id == tierId) foundSection = entry.key;
+      }
+    }
+    final sectionId = foundSection;
+    if (sectionId == null) return;
+    final current = _schemeSection;
+    if (current != null && !_tierSlice) {
+      final code = _codeOfTier(tierId);
+      final target = code == null ? null : sameTierInSection(_rackTierRefs, current.id, code);
+      final chosen = target ?? tierId;
+      setState(() {
+        _tierId = chosen;
+        _selKind = 'tier';
+        _selId = chosen;
+        _schemeLevel = RackSchemeLevel.tier;
+        _tierSlice = false;
+        _expanded.add(['section-', current.id.toString()].join(''));
+      });
+      _loadCells(chosen);
+      return;
+    }
+    NamedCatalog? found;
+    for (final list in _sections.values) {
+      for (final s in list) {
+        if (s.id == sectionId) found = s;
+      }
+    }
+    final section = found;
+    setState(() {
+      _tierId = tierId;
+      _selKind = 'tier';
+      _selId = tierId;
+      if (section != null) _schemeSection = section;
+      _schemeLevel = RackSchemeLevel.tier;
+      _tierSlice = true;
+      _expanded.add(['section-', sectionId.toString()].join(''));
+    });
+    _loadCells(tierId);
+    final rack = _schemeRack;
+    if (rack != null) _loadSchemeRack(rack.id);
+  }
+
+  /// Код яруса по id (для среза и пересечения).
+  String? _codeOfTier(int tierId) {
+    for (final list in _tiers.values) {
+      for (final t in list) {
+        if (t.id == tierId) return t.label;
+      }
+    }
+    return null;
+  }
+
+  /// Ярусы стеллажа в виде TierRef.
+  List<TierRef> get _rackTierRefs {
+    final rack = _schemeRack;
+    if (rack == null) return const [];
+    final out = <TierRef>[];
+    for (final s in (_sections[rack.id] ?? const <NamedCatalog>[])) {
+      for (final t in (_tiers[s.id] ?? const <NamedCatalog>[])) {
+        out.add(TierRef(id: t.id, section: s.id, code: t.label));
+      }
+    }
+    return out;
+  }
+
+  /// Схема яруса: срез по всем секциям либо пересечение с выбранной.
+  Widget _tierScheme() {
+    final tierId = _tierId;
+    if (tierId == null) return const SizedBox.shrink();
+    final code = _codeOfTier(tierId);
+    if (code == null) return const SizedBox.shrink();
+    final rack = _schemeRack;
+    final section = _schemeSection;
+    final groups = <SchemeGroup>[];
+    if (_tierSlice && rack != null) {
+      for (final s in (_sections[rack.id] ?? const <NamedCatalog>[])) {
+        final byTier = _schemeCells[s.id];
+        if (byTier == null) continue;
+        final same = sameTierInSection(_rackTierRefs, s.id, code);
+        if (same == null) continue;
+        final tiers = (_tiers[s.id] ?? const <NamedCatalog>[]).where((x) => x.id == same).toList();
+        groups.add(SchemeGroup(sectionId: s.id, label: ['Секция', s.label].join(' · '), rows: buildSchemeRows(tiers, byTier)));
+      }
+    } else if (section != null) {
+      final tiers = (_tiers[section.id] ?? const <NamedCatalog>[]).where((x) => x.id == tierId).toList();
+      groups.add(SchemeGroup(sectionId: section.id, label: '', rows: buildSchemeRows(tiers, {tierId: _cells})));
+    }
+    if (groups.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: TopologyScheme(
+        groups: groups,
+        currentCellId: _cellId,
+        currentSectionId: section?.id,
+        currentTierId: tierId,
+        onPickCell: (c) {
+          setState(() { _tierId = c.tier; _selKind = 'tier'; _selId = c.tier; _tierSlice = false; });
+          _loadCells(c.tier);
+          _openCell(c);
+        },
+        onPickSection: _pickSectionFromScheme,
+        onPickTier: _pickTierFromScheme,
+      ),
+    );
+  }
+
+  /// Выбор уровня зонной схемы (mobile-scheme-levels).
+  ZoneSelection get _zoneSelection => ZoneSelection(zoneId: _zoneScheme?.id, rowId: _zoneRow?.id, placeId: _zonePlace?.id);
+
+  ZoneViewLevel? get _effectiveZoneLevel => clampZoneLevel(_zoneLevel, _zoneSelection);
+
+  /// Переключатель Зона|Ряд|Стопка.
+  Widget _zoneLevelSwitcher() {
+    final avail = availableZoneLevels(_zoneSelection);
+    if (avail.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Wrap(spacing: 8, children: ZoneViewLevel.values.map((l) => ChoiceChip(label: Text(kZoneViewLevelLabels[l]!), selected: _effectiveZoneLevel == l, onSelected: avail.contains(l) ? (_) => setState(() { _zoneLevel = l; if (l != ZoneViewLevel.place) _zonePlace = null; }) : null)).toList()),
+    );
+  }
+
+  /// Клик по подписи стопки: уровень Стопка.
+  void _pickZonePlace(ZoneSchemePlace p) {
+    final r = _zoneRow;
+    if (r == null) return;
+    final pick = placePick(p.id, r.id);
+    setState(() { _zonePlace = p; _zoneLevel = pick.level; });
   }
 
   /// Плитка ячейки в паритете с веб-карточкой + выделение.
@@ -907,7 +1116,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                                 depth: 2,
                                 selected: _selKind == 'section' && _selId == section.id,
                                 onSelect: () {
-                                  setState(() { _selKind = 'section'; _selId = section.id; _schemeSection = section; _schemeRack = null; _tierId = null; });
+                                  setState(() { _selKind = 'section'; _selId = section.id; _schemeSection = section; _schemeRack = rack; _tierId = null; _schemeLevel = null; });
                                   _loadSchemeSection(section.id);
                                 },
                                 onAdd: () => _create('tier', [section]),
@@ -920,7 +1129,7 @@ class _TopologyScreenState extends State<TopologyScreen> {
                                       title: Text(['Ярус', tier.label].join(' · ')),
                                       trailing: IconButton(tooltip: 'Создать ячейку', visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline), onPressed: () => _create('cell', [tier])),
                                       onTap: () {
-                                        setState(() { _tierId = tier.id; _selKind = 'tier'; _selId = tier.id; });
+                                        setState(() { _tierId = tier.id; _selKind = 'tier'; _selId = tier.id; _tierSlice = false; });
                                         _loadCells(tier.id);
                                       },
                                     ),
@@ -963,21 +1172,32 @@ class _TopologyScreenState extends State<TopologyScreen> {
                     _selKind == 'tier' ? 'Ячейки яруса' : 'Схема выбранного уровня',
                     style: theme.textTheme.titleMedium,
                   ),
-                if (_selKind == 'row' && _zoneScheme != null && _zoneRow != null)
-                  Padding(padding: const EdgeInsets.only(top: 8), child: ZoneSchemeView(scheme: _zoneScheme!, row: _zoneRow, onPickRow: _pickZoneRow, onLevelTap: _zoneLevelInfo, onAddPlace: (r) => _createZoneEntity('floor-place', r.id)))
-                else if (_selKind == 'zone' && _zoneScheme != null)
-                  Padding(padding: const EdgeInsets.only(top: 8), child: ZoneSchemeView(scheme: _zoneScheme!, onPickRow: _pickZoneRow, onLevelTap: _zoneLevelInfo, onAddPlace: (r) => _createZoneEntity('floor-place', r.id)))
-                else if (_selKind == 'section' && _schemeSection != null)
-                  Padding(padding: const EdgeInsets.only(top: 8, bottom: 8), child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: _sectionScheme(_schemeSection!)))
-                else if (_selKind == 'rack' && _schemeRack != null)
-                  Padding(padding: const EdgeInsets.only(top: 8, bottom: 8), child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: _rackScheme(_schemeRack!)))
-                else if (_selKind == 'tier')
-                  if (_cellsLoading)
-                    const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator())
-                  else if (_cells.isEmpty)
-                    Padding(padding: const EdgeInsets.only(top: 8), child: Text('В этом ярусе пока нет ячеек. Создайте кнопкой «+» у яруса.', style: theme.textTheme.bodySmall))
-                  else
-                    Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: _cells.map((c) => _cellTile(c, theme)).toList()))
+                if ((_selKind == 'row' || _selKind == 'zone') && _zoneScheme != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _zoneLevelSwitcher(),
+                        ZoneSchemeView(scheme: _zoneScheme!, row: _effectiveZoneLevel == ZoneViewLevel.zone ? null : _zoneRow, place: _effectiveZoneLevel == ZoneViewLevel.place ? _zonePlace : null, onPickRow: _pickZoneRow, onLevelTap: _zoneLevelInfo, onAddPlace: (r) => _createZoneEntity('floor-place', r.id), onPickPlace: _pickZonePlace, currentRowId: _zoneRow?.id, currentPlaceId: _zonePlace?.id),
+                      ],
+                    ),
+                  )
+                else if (_selKind == 'section' || _selKind == 'rack' || _selKind == 'tier')
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _levelSwitcher(),
+                      SingleChildScrollView(scrollDirection: Axis.horizontal, child: _schemeByLevel()),
+                      if (_effectiveLevel == RackSchemeLevel.tier)
+                        if (_cellsLoading)
+                          const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator())
+                        else if (_cells.isEmpty)
+                          Padding(padding: const EdgeInsets.only(top: 8), child: Text('В этом ярусе пока нет ячеек. Создайте кнопкой «+» у яруса.', style: theme.textTheme.bodySmall))
+                        else
+                          Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: _cells.map((c) => _cellTile(c, theme)).toList())),
+                    ],
+                  )
                 else
                   Padding(padding: const EdgeInsets.only(top: 8), child: Text('Выберите уровень дерева: стеллаж, секция, ярус, зона или ряд.', style: theme.textTheme.bodySmall)),
               ],
