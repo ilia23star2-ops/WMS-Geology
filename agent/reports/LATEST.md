@@ -1,7 +1,7 @@
 # Отчёт CI
 
-- run: 48221039933
-- ветка: feature/3.x-migration
+- run: 48221086449
+- ветка: fix/3.x-topology-locate-levels
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|

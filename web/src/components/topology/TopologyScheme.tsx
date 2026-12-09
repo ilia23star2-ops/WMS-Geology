@@ -13,16 +13,25 @@ import type { SchemeRow } from "../../utils/schemeRows";
 export interface SchemeGroup {
     label: string;
     rows: SchemeRow[];
+    sectionId?: number | null;
 }
 
 export default function TopologyScheme({
     groups,
     currentCellId,
     onPickCell,
+    currentSectionId = null,
+    currentTierId = null,
+    onPickSection,
+    onPickTier,
 }: {
     groups: SchemeGroup[];
     currentCellId: number | null;
     onPickCell: (cell: Cell) => void;
+    currentSectionId?: number | null;
+    currentTierId?: number | null;
+    onPickSection?: (sectionId: number) => void;
+    onPickTier?: (tierId: number) => void;
 }) {
     return (
         <Box sx={{ overflowX: "auto", pb: 1 }}>
@@ -30,14 +39,32 @@ export default function TopologyScheme({
             {groups.map((g, gi) => (
                 <Box key={g.label || `group-${gi}`}>
                     {g.label && (
-                        <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
+                        <Typography
+                            variant="subtitle2"
+                            onClick={() => { if (onPickSection && g.sectionId != null) onPickSection(g.sectionId); }}
+                            sx={{
+                                mb: 0.5,
+                                cursor: onPickSection && g.sectionId != null ? "pointer" : "default",
+                                color: g.sectionId != null && g.sectionId === currentSectionId ? "primary.main" : undefined,
+                                fontWeight: g.sectionId != null && g.sectionId === currentSectionId ? 700 : undefined,
+                            }}
+                        >
                             {g.label}
                         </Typography>
                     )}
                     <Stack spacing={0.75}>
                         {g.rows.map((row) => (
                             <Stack key={row.tierId} direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
-                                <Typography variant="body2" color="text.secondary" sx={{ width: 28 }}>
+                                <Typography
+                                    variant="body2"
+                                    onClick={() => { if (onPickTier) onPickTier(row.tierId); }}
+                                    sx={{
+                                        width: 28,
+                                        cursor: onPickTier ? "pointer" : "default",
+                                        color: row.tierId === currentTierId ? "primary.main" : undefined,
+                                        fontWeight: row.tierId === currentTierId ? 700 : undefined,
+                                    }}
+                                >
                                     {row.label}
                                 </Typography>
                                 {row.cells.map((c) => (
