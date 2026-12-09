@@ -79,3 +79,9 @@ export interface TierRef {
 export function tierSliceTierIds(tiers: TierRef[], sectionIds: number[], code: string): number[] {
     return tiers.filter((t) => sectionIds.includes(t.section) && t.code === code).map((t) => t.id);
 }
+
+/// Одноимённый ярус в целевой секции (пересечение секция × ярус).
+export function sameTierInSection(tiers: TierRef[], sectionId: number, code: string): number | null {
+    const found = tiers.find((t) => t.section === sectionId && t.code === code);
+    return found ? found.id : null;
+}

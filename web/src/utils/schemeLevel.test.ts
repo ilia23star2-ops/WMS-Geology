@@ -9,6 +9,7 @@ import {
     sectionPickState,
     tierPickState,
     tierSliceTierIds,
+    sameTierInSection,
     type RackSelection,
 } from "./schemeLevel";
 
@@ -97,5 +98,25 @@ describe("tierSliceTierIds", () => {
     });
     it("пусто, если такого кода нет", () => {
         expect(tierSliceTierIds(tiers, [10, 20], "D")).toEqual([]);
+    });
+});
+
+describe("sameTierInSection", () => {
+    const tiers = [
+        { id: 1, section: 10, code: "A" },
+        { id: 2, section: 10, code: "B" },
+        { id: 3, section: 20, code: "B" },
+    ];
+    it("находит одноимённый ярус в целевой секции", () => {
+        expect(sameTierInSection(tiers, 20, "B")).toBe(3);
+    });
+    it("не берёт ярус чужой секции", () => {
+        expect(sameTierInSection(tiers, 20, "A")).toBeNull();
+    });
+    it("null, если секции нет в списке", () => {
+        expect(sameTierInSection(tiers, 99, "B")).toBeNull();
+    });
+    it("null, если кода нет ни в одной секции", () => {
+        expect(sameTierInSection(tiers, 10, "D")).toBeNull();
     });
 });

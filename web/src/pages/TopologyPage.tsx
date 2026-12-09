@@ -8,7 +8,7 @@ import { parseWmsg } from "../utils/wmsgParse";
 import { resolveCellChain, resolveSectionChain } from "../api";
 import TopologyScheme from "../components/topology/TopologyScheme";
 import { buildSchemeRows } from "../utils/schemeRows";
-import { availableRackLevels, clampRackLevel, sectionPickState, tierPickState, tierSliceTierIds, RACK_SCHEME_LEVEL_LABELS, type RackSchemeLevel } from "../utils/schemeLevel";
+import { availableRackLevels, clampRackLevel, sectionPickState, tierPickState, tierSliceTierIds, sameTierInSection, RACK_SCHEME_LEVEL_LABELS, type RackSchemeLevel } from "../utils/schemeLevel";
 import { sortCatalog, sortTiers } from "../utils/topologyOrder";
 import { useCellsForTiers, useAllTiers } from "../api";
 import { useSearchParams } from "react-router-dom";
@@ -126,6 +126,7 @@ export default function TopologyPage() {
     const [selectedSection, setSelectedSection] = useState<number | null>(null);
     const [selectedTier, setSelectedTier] = useState<number | null>(null);
     const [schemeLevel, setSchemeLevel] = useState<RackSchemeLevel | null>(null);
+    const [tierSlice, setTierSlice] = useState(false);
     const [selectedZone, setSelectedZone] = useState<number | null>(null);
     const [selectedZoneRow, setSelectedZoneRow] = useState<number | null>(null);
     const zoneRows = useZoneRows();
@@ -270,7 +271,7 @@ export default function TopologyPage() {
     );
     const tierSliceIds = useMemo(
         () => {
-            if (effectiveLevel !== "tier" || tierSliceCode === null) return [];
+            if (effectiveLevel !== "tier" || tierSliceCode === null || !tierSlice) return [];
             return tierSliceTierIds(allTiers.data ?? [], (sections.data ?? []).map((s) => s.id), tierSliceCode);
         },
         [effectiveLevel, tierSliceCode, allTiers.data, sections.data],
@@ -280,7 +281,7 @@ export default function TopologyPage() {
         () => {
             if (effectiveLevel !== "tier" || tierSliceCode === null) return [];
             const secs = sortCatalog(sections.data ?? []);
-            if (secs.length === 0) {
+            if (!tierSlice || secs.length === 0) {
                 return [
                     {
                         sectionId: selectedSection,
@@ -296,7 +297,7 @@ export default function TopologyPage() {
                 rows: buildSchemeRows(tset.filter((t) => t.section === sec.id), tierSliceCells.data ?? []),
             }));
         },
-        [effectiveLevel, tierSliceCode, sections.data, allTiers.data, tierSliceCells.data, selectedSection, selectedTier, tiers.data, cells.data],
+        [effectiveLevel, tierSliceCode, tierSlice, sections.data, allTiers.data, tierSliceCells.data, selectedSection, selectedTier, tiers.data, cells.data],
     );
 
     const rackTierIds = useMemo(
@@ -338,18 +339,35 @@ export default function TopologyPage() {
     }
 
     function handlePickSection(sectionId: number) {
+        if (tierSlice && tierSliceCode !== null) {
+            const target = sameTierInSection(allTiers.data ?? [], sectionId, tierSliceCode);
+            setSelectedSection(sectionId);
+            setSelectedTier(target);
+            setTierSlice(false);
+            setSchemeLevel(target === null ? "section" : "tier");
+            return;
+        }
         const next = sectionPickState(sectionId);
         setSelectedSection(next.sectionId);
         setSelectedTier(next.tierId);
+        setTierSlice(false);
         setSchemeLevel(next.level);
     }
 
     function handlePickTier(tierId: number) {
         const t = (allTiers.data ?? []).find((x) => x.id === tierId);
         if (!t) return;
+        if (selectedSection !== null && !tierSlice) {
+            const target = sameTierInSection(allTiers.data ?? [], selectedSection, t.code);
+            setSelectedTier(target ?? tierId);
+            setTierSlice(false);
+            setSchemeLevel("tier");
+            return;
+        }
         const next = tierPickState(tierId, t.section);
         setSelectedSection(next.sectionId);
         setSelectedTier(next.tierId);
+        setTierSlice(true);
         setSchemeLevel(next.level);
     }
 
@@ -582,6 +600,7 @@ export default function TopologyPage() {
                                                                             selected={tierSelected}
                                                                             onSelect={() => {
                                                                                 setSelectedTier(tier.id);
+                                                                                setTierSlice(false);
                                                                                 setSelectedZone(null);
                                                                                 setSelectedZoneRow(null);
                                                                                 setCellSelection(new Set());
@@ -668,7 +687,7 @@ export default function TopologyPage() {
                         <Typography variant="h3" sx={{ mb: 1 }}>Ячейки {selectedTier !== null && `яруса #${selectedTier}`}</Typography>
 
                         {selectedRack !== null && (
-                            <ToggleButtonGroup size="small" exclusive value={effectiveLevel} onChange={(_, v) => { if (v !== null) setSchemeLevel(v as RackSchemeLevel); }} sx={{ mb: 1 }}>
+                            <ToggleButtonGroup size="small" exclusive value={effectiveLevel} onChange={(_, v) => { if (v !== null) { setSchemeLevel(v as RackSchemeLevel); if (v !== "tier") setTierSlice(false); } }} sx={{ mb: 1 }}>
                                 {(["rack", "section", "tier"] as RackSchemeLevel[]).map((lvl) => (
                                     <ToggleButton key={lvl} value={lvl} disabled={!schemeLevels.includes(lvl)}>
                                         {RACK_SCHEME_LEVEL_LABELS[lvl]}
