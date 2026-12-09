@@ -117,7 +117,7 @@ export function pickScalar(text: string, kind: ScalarKind): string | null {
                 }
             }
         }
-        return null;
+        return normalizeWorkOrder(clean.join(" ").toUpperCase().replace(/\s+/g, ""));
     }
     return tokens.find((t) => /^[A-ZА-Я]{2,6}$/.test(t.toUpperCase())) ?? null;
 }
@@ -125,6 +125,35 @@ export function pickScalar(text: string, kind: ScalarKind): string | null {
 /** Н/З: OCR читает ноль как O/О перед цифрами — возвращаем ноль. */
 function fixOrderZeros(token: string): string {
     return token.replace(/[OОoо](?=\d)/g, "0");
+}
+
+/** Похожие на цифры буквы OCR: O/О→0, Б→6, З→3, I/L→1. */
+const WO_CONF: Record<string, string> = {
+    O: "0",
+    О: "0",
+    Б: "6",
+    З: "3",
+    I: "1",
+    L: "1",
+};
+
+/** Н/З, у которого хвост стал цифрами после замены похожих букв; иначе null. */
+export function normalizeWorkOrder(raw: string): string | null {
+    const t = (raw ?? "").toUpperCase().replace(/\s+/g, "");
+    const head = t.match(/^(\d{1,3}-)?([A-ZА-Я]+)-?(.*)$/);
+    if (!head) return null;
+    const lead = head[1] ?? "";
+    const letters = head[2];
+    const rest = head[3] ?? "";
+    for (let p = 2; p <= Math.min(6, letters.length); p++) {
+        const tailRaw = letters.slice(p) + rest;
+        const tail = tailRaw
+            .split("")
+            .map((ch) => WO_CONF[ch] ?? ch)
+            .join("");
+        if (/^\d{2,8}$/.test(tail)) return lead + letters.slice(0, p) + tail;
+    }
+    return null;
 }
 
 function upper(s: string): string {
