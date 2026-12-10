@@ -198,6 +198,7 @@ export default function OcrReviewPage() {
         setContainerNumber,
     });
 
+    const [highlightWord, setHighlightWord] = useState<number | null>(null);
     const samplesPrefilled = useRef(false);
     useEffect(() => {
         if (samplesPrefilled.current) return;
@@ -287,6 +288,18 @@ export default function OcrReviewPage() {
         [auditWords, ranges, validPrefixes, auditCtx, audit.anomalyIds],
     );
     const adapt = useMemo(() => adaptAnalyzer(analyzer, auditWords), [analyzer, auditWords]);
+    const wordIndexByNumber = (num: string) =>
+        analyzer.entries.find((e) => e.number === num)?.index ?? null;
+    const toggleHighlightWord = (idx: number | null) =>
+        setHighlightWord((prev) => (prev === idx ? null : idx));
+    const handleMissingHighlight = (num: string) => toggleHighlightWord(wordIndexByNumber(num));
+    const handleMergedClick = (index: number) => toggleHighlightWord(index);
+    const handleHintView = (rangeId: string) => {
+        sampleHints.focusRange(rangeId);
+        const h = sampleHints.hints.find((x) => x.rangeId === rangeId);
+        toggleHighlightWord(h ? wordIndexByNumber(h.candidate) : null);
+    };
+
     const anomalySet = useMemo(() => new Set(audit.anomalyIds), [audit]);
     const notOnPhotoSet = useMemo(() => new Set(adapt.notOnPhotoIds), [adapt]);
     const duplicateSet = useMemo(() => new Set(audit.duplicateIds), [audit]);
@@ -517,7 +530,7 @@ export default function OcrReviewPage() {
                         sampleOrder={sampleOrder}
                         wordRefs={wordRefs}
                         edits={tokenEdits.edits}
-                        activeWordIndex={sampleHints.activeWordIndex}
+                        activeWordIndex={highlightWord ?? sampleHints.activeWordIndex}
                         onEditWord={tokenEdits.commitEdit}
                         onBboxClick={handleBboxClick}
                         onSampleClick={focusSampleFromPhoto}
@@ -622,11 +635,13 @@ export default function OcrReviewPage() {
                                 anomalies={sampleHints.anomalies}
                                 hints={sampleHints.hints}
                                 onAnomalyClick={sampleHints.focusRange}
-                                onHintView={sampleHints.focusRange}
+                                onHintView={handleHintView}
                                 onHintFix={sampleHints.fixHint}
                                 prefixIssues={sampleHints.prefixIssues}
                                 countMismatch={sampleHints.countMismatch}
                                 onPrefixClick={sampleHints.focusRange}
+                                onMergedClick={handleMergedClick}
+                                onMissingHighlight={handleMissingHighlight}
                             />
                         )}
 

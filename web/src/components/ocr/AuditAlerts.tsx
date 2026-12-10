@@ -102,6 +102,7 @@ export default function AuditAlerts({
     onHintFix,
     onPrefixClick,
     merged,
+    onMergedClick,
 }: {
     missing: string[];
     anomalies: AnomalyChip[];
@@ -117,6 +118,7 @@ export default function AuditAlerts({
     onHintFix: (hint: SampleHint) => void;
     onPrefixClick: (rangeId: string) => void;
     merged: { index: number; bbox: number[][]; expected: number }[];
+    onMergedClick: (wordIndex: number) => void;
 }) {
     const [expanded, setExpanded] = useState<Record<string, boolean>>({});
     const toggle = (key: string) =>
@@ -178,6 +180,7 @@ export default function AuditAlerts({
                 label: "#" + m.index + " · ожидает " + m.expected,
                 color: MR.color,
                 mono: true,
+                onClick: () => onMergedClick(m.index),
             })),
         },
         {

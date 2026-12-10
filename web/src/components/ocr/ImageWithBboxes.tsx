@@ -44,6 +44,7 @@ import {
     type OcrZoneType,
 } from "../../api/ocr";
 import { matchesSampleNumber, type SampleWordLink } from "../../utils/ocrSampleAudit";
+import { SAMPLE_COLOR_FIXED, SAMPLE_COLOR_OK, SAMPLE_COLOR_PROBLEM, sampleWordColor } from "../../utils/ocrRangeHelpers";
 import {
     MAX_SCALE,
     MIN_SCALE,
@@ -596,7 +597,7 @@ export default function ImageWithBboxes({
                                     const isEdited = edits.has(i) && edits.get(i) !== w.text;
                                     const link = linkByIndex.get(i);
                                     const status = link?.status ?? null;
-                                    const statusColor = status ? STATUS_COLORS[status] : null;
+                                    const statusColor = sampleWordColor(status, w.text ?? "");
                                     const isActiveSample = activeWordIndex === i;
                                     const isSelectedInList = link != null && activeSample === link.number;
                                     const targetField = link
@@ -799,9 +800,9 @@ export default function ImageWithBboxes({
                     variant="caption"
                     sx={{ display: "block", mt: 0.5, color: "text.secondary" }}
                 >
-                    Пробы: <b style={{ color: STATUS_COLORS.covered }}>зелёный</b> — есть в списке ·{" "}
-                    <b style={{ color: STATUS_COLORS.anomaly }}>жёлтый</b> — выбивается ·{" "}
-                    <b style={{ color: STATUS_COLORS.missing }}>малиновый пунктир</b> — нет в списке.
+                    Пробы: <b style={{ color: SAMPLE_COLOR_OK }}>зелёный</b> — чисто, есть в списке ·{" "}
+                    <b style={{ color: SAMPLE_COLOR_FIXED }}>фиолетовый</b> — исправлено автоматически ·{" "}
+                    <b style={{ color: SAMPLE_COLOR_PROBLEM }}>красный</b> — проблема (нет в списке / выбивается).
                     Выбранная — <b style={{ color: "#0097A7" }}>голубая рамка</b>.{" "}
                     <b style={{ color: EDIT_COLOR }}>Двойной клик по слову — правка</b> (✎).
                     Вид: колесо к курсору, при увеличении — тяни мышью или стрелки
