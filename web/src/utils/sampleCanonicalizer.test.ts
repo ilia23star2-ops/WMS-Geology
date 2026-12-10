@@ -54,3 +54,13 @@ describe("canonicalizeRows", () => {
         expect(r.rows[0].confidence).toBe(0.4);
     });
 });
+describe("кириллица в пробах = ошибка (латиница гарантирована)", () => {
+    it("KБS → KBS без справочника", () => {
+        const r = canonicalizeRows([w("KБS114012119", 100, 100, 120, 96)], [zone(50, 350)], []);
+        expect(r.rows[0].clean).toBe("KBS114012119");
+    });
+    it("KвS → KBS", () => {
+        const r = canonicalizeRows([w("KвS114012119", 100, 100, 120, 96)], [zone(50, 350)], []);
+        expect(r.rows[0].clean).toBe("KBS114012119");
+    });
+});

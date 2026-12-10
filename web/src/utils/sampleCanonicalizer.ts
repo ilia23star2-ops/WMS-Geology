@@ -85,6 +85,12 @@ function piecesOf(w: OcrWord, index: number, pitch: number): Piece[] {
     return out;
 }
 
+const CYR_LAT: Record<string, string> = { А:"A", В:"B", Б:"B", Е:"E", Ё:"E", К:"K", М:"M", Н:"H", О:"O", Р:"P", С:"C", Т:"T", У:"Y", Х:"X", І:"I", Ѕ:"S", Ј:"J" };
+/** В пробах только латиница: кириллица = ошибка OCR, меняем по визуальному двойнику. */
+export function cyrToLat(s: string): string {
+    return s.replace(/[А-ЯЁІЅЈ]/g, (ch) => CYR_LAT[ch] ?? ch);
+}
+
 export function canonicalizeRows(
     words: OcrWord[],
     zones: OcrZone[],
@@ -140,7 +146,7 @@ export function canonicalizeRows(
                     badge: 0,
                     bbox: union(line.map((q) => q.bbox)),
                     raw,
-                    clean: preNormalize(raw, prefixes).clean,
+                    clean: cyrToLat(preNormalize(raw, prefixes).clean),
                     confidence: Math.min(...line.map((q) => q.confidence)),
                     split: line.some((q) => q.split),
                     sourceIndex: line[0].sourceIndex,
