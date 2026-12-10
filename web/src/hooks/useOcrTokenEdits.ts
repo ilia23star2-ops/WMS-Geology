@@ -9,7 +9,7 @@ import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import type { OcrWord } from "../api/ocr";
 import type { RangeEntry } from "../components/ocr/RangesTable";
 import { parseSampleInput } from "../utils/parseSampleInput";
-import { makeAllSeqs, newRangeId } from "../utils/ocrRangeHelpers";
+import { makeAllSeqs, makeRawRange, newRangeId } from "../utils/ocrRangeHelpers";
 import { classifyEdit, needsConfirmation, type EditVerdict } from "../utils/ocrEditVerdict";
 import {
     applyWordEdits,
@@ -134,8 +134,13 @@ export function useOcrTokenEdits({
         const verdict = classifyEdit(original, clean, parsed.ok);
 
         if (!parsed.ok) {
-            setLastChange(null);
-            setNotice(`«${clean}» — ${verdict.message}`);
+            // Непарсящаяся правка не теряется: raw-строка для ручной правки (заход 1).
+            const entry = makeRawRange(clean);
+            const staleId =
+                lastChange?.index === index && lastChange.kind === "add" ? lastChange.rangeId : null;
+            setRanges((prev) => [...prev.filter((r) => r.id !== staleId), entry]);
+            setLastChange({ index, kind: "add", rangeId: entry.id, before: null });
+            setNotice("«" + clean + "» не разбирается — добавлена строкой «Без скважины» для ручной правки. " + verdict.message);
             return;
         }
 
