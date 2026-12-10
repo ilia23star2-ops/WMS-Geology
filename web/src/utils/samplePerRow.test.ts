@@ -12,7 +12,7 @@ const OPTS = { laboratoryPrefixes: ["KBS"], siteMatchPatterns: [], hasIncomingWo
 describe("buildPerRow", () => {
     it("разбираемая проба → строка с сырым текстом", () => {
         const words = [w("KBS114012119", 100)];
-        const res = analyzeSamples(words, [], ["KBS"]);
+        const res = analyzeSamples(words, [], ["KBS"], { zones: [{ type: "sample", bbox: [[0, 0], [9999, 0], [9999, 9999], [0, 9999]] }] });
         const r = buildPerRow(res, words, OPTS);
         expect(r.rows.length).toBe(1);
         expect(r.rows[0].rawInput).toBe("KBS114012119");
@@ -21,7 +21,7 @@ describe("buildPerRow", () => {
     it("битая проба → raw-строка, не теряется", () => {
         // preNormalize чинит кириллицу-по-справочнику, поэтому raw-кейс на нечинимом XES.
         const words = [w("XES114012125", 100)];
-        const res = analyzeSamples(words, [], ["KBS"]);
+        const res = analyzeSamples(words, [], ["KBS"], { zones: [{ type: "sample", bbox: [[0, 0], [9999, 0], [9999, 9999], [0, 9999]] }] });
         const r = buildPerRow(res, words, OPTS);
         expect(r.rows.length).toBe(0);
         expect(r.raw.length).toBe(1);
@@ -29,13 +29,13 @@ describe("buildPerRow", () => {
     });
     it("склейка помечается merged", () => {
         const words = [w("KBS114012119", 100), w("KBs4012135", 300, 204)];
-        const res = analyzeSamples(words, [], ["KBS"]);
+        const res = analyzeSamples(words, [], ["KBS"], { zones: [{ type: "sample", bbox: [[0, 0], [9999, 0], [9999, 9999], [0, 9999]] }] });
         const r = buildPerRow(res, words, OPTS);
         expect(r.raw.some((x) => x.merged)).toBe(true);
     });
     it("rows + raw = числу проб фото", () => {
         const words = [w("KBS114012119", 100), w("KБS114012120", 200)];
-        const res = analyzeSamples(words, [], ["KBS"]);
+        const res = analyzeSamples(words, [], ["KBS"], { zones: [{ type: "sample", bbox: [[0, 0], [9999, 0], [9999, 9999], [0, 9999]] }] });
         const r = buildPerRow(res, words, OPTS);
         expect(r.rows.length + r.raw.length).toBe(res.entries.length);
     });

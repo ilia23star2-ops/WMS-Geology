@@ -36,7 +36,7 @@ describe("raw-строки (пустой префикс)", () => {
         expect(groups[0].prefix).toBe("KBS");
     });
     it("анализатор: raw = unknown, notOnPhoto не раздут", () => {
-        const res = analyzeSamples([w("KBS114012119")], [RAW, OK], ["KBS"]);
+        const res = analyzeSamples([w("KBS114012119")], [RAW, OK], ["KBS"], { zones: [{ type: "sample", bbox: [[0, 0], [9999, 0], [9999, 9999], [0, 9999]] }] });
         expect(res.rangeStatus.get("raw1")).toBe("unknown");
         expect(res.counts.notOnPhoto).toBe(0);
     });

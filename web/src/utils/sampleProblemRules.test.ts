@@ -36,13 +36,13 @@ describe("анализатор: склейка", () => {
     }
     it("двойной bbox = 2 пробы в счётчике и в merged", () => {
         const words = [w("KBS114012119", 100, 96), w("KBS114012120", 200, 96), w("KBs4012135", 300, 204)];
-        const res = analyzeSamples(words, [], ["KBS"]);
+        const res = analyzeSamples(words, [], ["KBS"], { zones: [{ type: "sample", bbox: [[0, 0], [9999, 0], [9999, 9999], [0, 9999]] }] });
         expect(res.merged.length).toBe(1);
         expect(res.counts.photo).toBe(4);
     });
     it("обычные высоты не дают склейку", () => {
         const words = [w("KBS114012119", 100, 96), w("KBS114012120", 200, 96)];
-        const res = analyzeSamples(words, [], ["KBS"]);
+        const res = analyzeSamples(words, [], ["KBS"], { zones: [{ type: "sample", bbox: [[0, 0], [9999, 0], [9999, 9999], [0, 9999]] }] });
         expect(res.merged.length).toBe(0);
         expect(res.counts.photo).toBe(2);
     });
