@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 48469016926
+- run: 48473122859
 - ветка: fix/3.x-ocr-sample-fixloop
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
 | Mobile (Flutter) | success | — |
-| Web (React) | success | — |
 | Backend (Django) | success | — |
+| Web (React) | success | — |
 | Report (agent) | in_progress | — |
