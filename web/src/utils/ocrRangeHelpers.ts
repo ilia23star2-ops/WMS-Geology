@@ -2,6 +2,7 @@
  * Хелперы диапазонов проб OCR (вынесено из OcrReviewPage, 6e-2-web-fix5).
  * Чистая логика, без UI — покрывается тестами.
  */
+import { rangeNumbers, type AuditRange } from "./ocrSampleAudit";
 import type { SampleGroup } from "../api/ocr";
 import type { RangeEntry } from "../components/ocr/RangesTable";
 
@@ -75,4 +76,13 @@ export function buildSampleGroups(
         out.push(...groupSeqsToRanges(r, selArr, "SELECTED", wellName));
     }
     return out;
+}
+/** Число проб в списке: разбираемые номера + по одной на raw-строку. */
+export function listSampleCount(ranges: AuditRange[]): number {
+    let n = 0;
+    for (const r of ranges) {
+        if (!r.prefix) n += 1;
+        else n += rangeNumbers(r).length;
+    }
+    return n;
 }
