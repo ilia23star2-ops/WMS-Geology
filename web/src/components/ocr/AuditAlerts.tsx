@@ -1,12 +1,19 @@
 /**
- * Алерты аудита проб (6e-2-web-fix5…fix6, 6e-2-web-6/6-c).
- * Дубли — блокер; missing-чипы подставляют номер; аномалии и префиксы —
- * чипы с переходом к мини-зоне на фото; подсказки «похоже на ошибку OCR» —
- * пара номеров с просмотром и исправлением; расхождение количества с фото.
+ * Компактная панель «Проблемы» (ocr-sample-fixloop, заход 2).
+ *
+ * Одна липкая свёртываемая панель вместо восьми простыней-алертов.
+ * Дедуп по приоритету: номер занимает только первую (самую вероятную) группу;
+ * порядок — сначала корректность OCR (подсказки, missing, не разобрано),
+ * затем списочные (префикс, аномалии, нет на фото). Дубли и расхождение
+ * количества — отдельные баннеры-блокеры, в счётчик проблем не входят.
+ * Все прежние колбэки сохранены — SamplesPanel и страница не меняются.
+ * Цвета/обводка/раскладка, откат, клавиатура и клик-в-редактор — заход 3.
  */
-import { Alert, Box, Button, Chip, Stack, Typography } from "@mui/material";
+import { useState } from "react";
+import { Alert, Box, Button, Chip, Collapse, Stack, Typography } from "@mui/material";
 
 import { STATUS_COLORS } from "./ImageWithBboxes";
+import { normalizeToken } from "../../utils/ocrSampleAudit";
 import type { SampleHint } from "../../utils/ocrSampleHints";
 import type { PrefixIssue } from "../../utils/samplePrefixCheck";
 import type { AnomalyChip, CountMismatch } from "../../hooks/useSampleHints";
@@ -15,6 +22,69 @@ const DUPLICATE_COLOR = "#C62828";
 const NOT_ON_PHOTO_COLOR = "#546E7A";
 const HINT_COLOR = "#EF6C00";
 const PREFIX_COLOR = "#8E24AA";
+const PARSE_COLOR = "#5D4037";
+
+interface Item {
+    key: string;
+    label: string;
+    color: string;
+    mono?: boolean;
+    italic?: boolean;
+    onClick?: () => void;
+    fixLabel?: string;
+    onFix?: () => void;
+}
+
+interface Group {
+    key: string;
+    title: string;
+    color: string;
+    note?: string;
+    items: Item[];
+    actionLabel?: string;
+    onAction?: () => void;
+}
+
+/** Оставить только элементы, чьи номера ещё не заняты более приоритетной группой. */
+function take<T>(arr: T[], keys: (t: T) => string[], seen: Set<string>): T[] {
+    return arr.filter((t) => {
+        const ks = keys(t).map((k) => normalizeToken(k ?? ""));
+        if (ks.some((k) => k && seen.has(k))) return false;
+        ks.forEach((k) => k && seen.add(k));
+        return true;
+    });
+}
+
+function ItemChip({ it }: { it: Item }) {
+    return (
+        <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.25 }}>
+            <Chip
+                size="small"
+                variant="outlined"
+                label={it.label}
+                onClick={it.onClick}
+                sx={{
+                    borderColor: it.color,
+                    color: it.color,
+                    fontFamily: it.mono ? "monospace" : undefined,
+                    fontStyle: it.italic ? "italic" : undefined,
+                    fontWeight: 700,
+                }}
+            />
+            {it.fixLabel && it.onFix && (
+                <Button
+                    size="small"
+                    variant="outlined"
+                    color="warning"
+                    sx={{ py: 0, minWidth: 0, textTransform: "none" }}
+                    onClick={it.onFix}
+                >
+                    {it.fixLabel}
+                </Button>
+            )}
+        </Box>
+    );
+}
 
 export default function AuditAlerts({
     missing,
@@ -45,13 +115,120 @@ export default function AuditAlerts({
     onHintFix: (hint: SampleHint) => void;
     onPrefixClick: (rangeId: string) => void;
 }) {
+    const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+    const toggle = (key: string) =>
+        setExpanded((e) => ({ ...e, [key]: !e[key] }));
+
+    const seen = new Set<string>();
+    const hintItems = take(hints, (h) => [h.candidate, h.missing], seen).map((h) => ({
+        key: h.rangeId + h.missing,
+        label: `${h.candidate} → ${h.missing}`,
+        color: HINT_COLOR,
+        mono: true,
+        onClick: () => onHintView(h.rangeId),
+        fixLabel: "Исправить",
+        onFix: () => onHintFix(h),
+    }));
+    const missingItems = take(missing, (m) => [m], seen).map((m) => ({
+        key: m,
+        label: m,
+        color: STATUS_COLORS.missing,
+        mono: true,
+        onClick: () => onMissingClick(m),
+    }));
+    const parseItems = take(parseErrors, (e) => [e], seen).map((e) => ({
+        key: e,
+        label: e,
+        color: PARSE_COLOR,
+        mono: true,
+    }));
+    const prefixItems = take(prefixIssues, (p) => [p.number], seen).map((p) => ({
+        key: p.rangeId + p.number,
+        label: `${p.number}${p.prefix ? ` · ${p.prefix}` : " · без префикса"}`,
+        color: PREFIX_COLOR,
+        mono: true,
+        onClick: () => onPrefixClick(p.rangeId),
+    }));
+    const anomalyItems = take(anomalies, (a) => [a.number], seen).map((a) => ({
+        key: a.rangeId,
+        label: `⚠ ${a.number}`,
+        color: STATUS_COLORS.anomaly,
+        mono: true,
+        onClick: () => onAnomalyClick(a.rangeId),
+    }));
+    const notOnPhotoItems = take(notOnPhotoNumbers, (n) => [n], seen).map((n) => ({
+        key: n,
+        label: n,
+        color: NOT_ON_PHOTO_COLOR,
+        italic: true,
+    }));
+
+    const groups: Group[] = [
+        {
+            key: "hints",
+            title: "Похоже на ошибку OCR",
+            color: HINT_COLOR,
+            actionLabel: hintItems.length > 0 ? `Исправить все (${hintItems.length})` : undefined,
+            onAction:
+                hintItems.length > 0
+                    ? () => take(hints, (h) => [h.candidate, h.missing], new Set()).forEach((h) => onHintFix(h))
+                    : undefined,
+            items: hintItems,
+        },
+        {
+            key: "missing",
+            title: "Есть на фото, нет в списке",
+            color: STATUS_COLORS.missing,
+            items: missingItems,
+        },
+        {
+            key: "parse",
+            title: "Не разобрано",
+            color: PARSE_COLOR,
+            items: parseItems,
+        },
+        {
+            key: "prefix",
+            title: "Префикс не из справочника",
+            color: PREFIX_COLOR,
+            items: prefixItems,
+        },
+        {
+            key: "anomalies",
+            title: "Выбиваются из основной группы",
+            color: STATUS_COLORS.anomaly,
+            items: anomalyItems,
+        },
+        {
+            key: "notOnPhoto",
+            title: "Есть в списке, нет на фото",
+            color: NOT_ON_PHOTO_COLOR,
+            items: notOnPhotoItems,
+        },
+    ];
+
+    const total = groups.reduce((s, g) => s + g.items.length, 0);
+    if (total === 0 && !countMismatch && duplicates.length === 0) return null;
+
     return (
-        <>
+        <Box
+            sx={{
+                position: "sticky",
+                top: 0,
+                zIndex: 2,
+                bgcolor: "background.paper",
+                pt: 1,
+                pb: 1,
+                borderBottom: 1,
+                borderColor: "divider",
+            }}
+        >
+            <Typography variant="subtitle2">Проблемы: {total}</Typography>
             {duplicates.length > 0 && (
-                <Alert severity="error">
-                    Дубли проб в списке ({duplicates.length}): один и тот же номер нельзя
-                    добавить в тару дважды. Удали лишнюю строку — подтверждение заблокировано.
-                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, mt: 1 }}>
+                <Alert severity="error" sx={{ py: 0, mt: 0.5 }}>
+                    Дубли проб в списке ({duplicates.length}): один номер нельзя добавить дважды —
+                    удали лишнюю строку, подтверждение заблокировано.
+                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, mt: 0.5 }}>
                         {duplicates.map((d) => (
                             <Chip
                                 key={d}
@@ -64,152 +241,85 @@ export default function AuditAlerts({
                     </Box>
                 </Alert>
             )}
-
             {countMismatch && (
-                <Alert severity="warning">
-                    Количество проб не сходится с фото. {countMismatch.message}
+                <Alert severity="warning" sx={{ py: 0, mt: 0.5 }}>
+                    {countMismatch.message}
                 </Alert>
             )}
-
-            {prefixIssues.length > 0 && (
-                <Alert severity="warning">
-                    Префикс пробы должен быть только буквами и из справочника.
-                    Проблемных номеров: {prefixIssues.length}. Нажми номер — покажу его на фото.
-                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, mt: 1 }}>
-                        {prefixIssues.map((p) => (
-                            <Chip
-                                key={p.rangeId + p.number}
-                                size="small"
-                                variant="outlined"
-                                label={`${p.number}${p.prefix ? ` · ${p.prefix}` : " · без префикса"}`}
-                                onClick={() => onPrefixClick(p.rangeId)}
-                                sx={{
-                                    borderColor: PREFIX_COLOR,
-                                    color: PREFIX_COLOR,
-                                    fontFamily: "monospace",
-                                    fontWeight: 700,
-                                }}
-                            />
-                        ))}
-                    </Box>
-                </Alert>
-            )}
-
-            {hints.length > 0 && (
-                <Alert severity="warning">
-                    Похоже на ошибку распознавания ({hints.length}): проба с фото не внесена,
-                    но в списке есть почти такой же номер. Нажми пару — покажу её на фото;
-                    «Исправить» подставит номер с фото, и лишняя строка исчезнет.
-                    <Stack spacing={0.75} sx={{ mt: 1 }}>
-                        {hints.map((h) => (
+            <Stack spacing={0.75} sx={{ mt: 0.75 }}>
+                {groups.map((g) =>
+                    g.items.length === 0 ? null : (
+                        <Box key={g.key} sx={{ borderLeft: 3, borderColor: g.color, pl: 1 }}>
                             <Box
-                                key={h.rangeId + h.missing}
-                                sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 0.75 }}
+                                sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 0.75,
+                                    flexWrap: "wrap",
+                                }}
                             >
+                                <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                                    {g.title}
+                                </Typography>
                                 <Chip
                                     size="small"
-                                    variant="outlined"
-                                    label={`${h.candidate} → ${h.missing}`}
-                                    onClick={() => onHintView(h.rangeId)}
+                                    label={g.items.length}
                                     sx={{
-                                        borderColor: HINT_COLOR,
-                                        color: HINT_COLOR,
-                                        fontFamily: "monospace",
+                                        bgcolor: g.color,
+                                        color: "#fff",
                                         fontWeight: 700,
+                                        height: 20,
                                     }}
                                 />
-                                <Typography variant="caption" color="text.secondary">
-                                    {h.kind === "confusable"
-                                        ? "путаница символов OCR (T/1, O/0, I/1)"
-                                        : "отличие в один символ"}
-                                </Typography>
-                                <Button
-                                    size="small"
-                                    variant="outlined"
-                                    color="warning"
-                                    onClick={() => onHintFix(h)}
-                                    sx={{ py: 0, minWidth: 0, textTransform: "none" }}
-                                >
-                                    Исправить
-                                </Button>
+                                {g.items.slice(0, 2).map((it) => (
+                                    <ItemChip key={it.key} it={it} />
+                                ))}
+                                {g.items.length > 2 && (
+                                    <Button
+                                        size="small"
+                                        sx={{ py: 0, minWidth: 0, textTransform: "none" }}
+                                        onClick={() => toggle(g.key)}
+                                    >
+                                        {expanded[g.key]
+                                            ? "скрыть"
+                                            : `ещё ${g.items.length - 2}`}
+                                    </Button>
+                                )}
+                                {g.actionLabel && g.onAction && (
+                                    <Button
+                                        size="small"
+                                        variant="outlined"
+                                        color="warning"
+                                        sx={{ py: 0, minWidth: 0, textTransform: "none" }}
+                                        onClick={g.onAction}
+                                    >
+                                        {g.actionLabel}
+                                    </Button>
+                                )}
                             </Box>
-                        ))}
-                    </Stack>
-                </Alert>
-            )}
-
-            {missing.length > 0 && (
-                <Alert severity="warning">
-                    На фото есть пробы, которых нет в списке ({missing.length}).
-                    Нажми на номер — он подставится в поле ввода, затем «Добавить».
-                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, mt: 1 }}>
-                        {missing.map((m) => (
-                            <Chip
-                                key={m}
-                                size="small"
-                                variant="outlined"
-                                label={m}
-                                onClick={() => onMissingClick(m)}
-                                sx={{ borderColor: STATUS_COLORS.missing, color: STATUS_COLORS.missing }}
-                            />
-                        ))}
-                    </Box>
-                </Alert>
-            )}
-
-            {notOnPhotoNumbers.length > 0 && (
-                <Alert severity="warning">
-                    В списке есть пробы, которых нет на фото ({notOnPhotoNumbers.length}).
-                    Проверь номера: возможно, это другая скважина или опечатка.
-                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, mt: 1 }}>
-                        {notOnPhotoNumbers.map((n) => (
-                            <Chip
-                                key={n}
-                                size="small"
-                                variant="outlined"
-                                label={n}
-                                sx={{
-                                    borderColor: NOT_ON_PHOTO_COLOR,
-                                    color: NOT_ON_PHOTO_COLOR,
-                                    fontStyle: "italic",
-                                }}
-                            />
-                        ))}
-                    </Box>
-                </Alert>
-            )}
-
-            {anomalies.length > 0 && (
-                <Alert severity="warning">
-                    Проб, выбивающихся из основной группы: {anomalies.length}.
-                    Нажми номер — покажу его на фото: часто это ошибка распознавания,
-                    и после правки номера проба встаёт на место.
-                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, mt: 1 }}>
-                        {anomalies.map((a) => (
-                            <Chip
-                                key={a.rangeId}
-                                size="small"
-                                variant="outlined"
-                                label={`⚠ ${a.number}`}
-                                onClick={() => onAnomalyClick(a.rangeId)}
-                                sx={{
-                                    borderColor: STATUS_COLORS.anomaly,
-                                    color: "#8D6E00",
-                                    fontFamily: "monospace",
-                                    fontWeight: 700,
-                                }}
-                            />
-                        ))}
-                    </Box>
-                </Alert>
-            )}
-
-            {parseErrors.length > 0 && (
-                <Alert severity="warning">
-                    Не удалось разобрать: {parseErrors.join(", ")}.
-                    Введены как есть — проверь номер и скважину.
-                </Alert>
-            )}
-        </>
+                            {g.note && (
+                                <Typography variant="caption" color="text.secondary">
+                                    {g.note}
+                                </Typography>
+                            )}
+                            <Collapse in={!!expanded[g.key]}>
+                                <Box
+                                    sx={{
+                                        display: "flex",
+                                        flexWrap: "wrap",
+                                        gap: 0.5,
+                                        mt: 0.5,
+                                    }}
+                                >
+                                    {g.items.slice(2).map((it) => (
+                                        <ItemChip key={it.key} it={it} />
+                                    ))}
+                                </Box>
+                            </Collapse>
+                        </Box>
+                    ),
+                )}
+            </Stack>
+        </Box>
     );
 }
