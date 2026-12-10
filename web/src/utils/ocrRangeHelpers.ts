@@ -95,3 +95,13 @@ export function tokenWasAutoCorrected(raw: string): boolean {
     const head = (compact.match(/^[A-ZА-ЯЁ]+/) ?? [""])[0];
     return /[А-ЯЁ]/.test(head);
 }
+
+/** Единая палитра фото=список: зелёный=чисто, фиолетовый=авто-фикс, красный=проблема. */
+export const SAMPLE_COLOR_OK = "#2E7D32";
+export const SAMPLE_COLOR_FIXED = "#8E24AA";
+export const SAMPLE_COLOR_PROBLEM = "#D81B60";
+export function sampleWordColor(status: string | null, rawText: string): string | null {
+    if (!status) return null;
+    if (status === "anomaly" || status === "missing") return SAMPLE_COLOR_PROBLEM;
+    return tokenWasAutoCorrected(rawText) ? SAMPLE_COLOR_FIXED : SAMPLE_COLOR_OK;
+}
