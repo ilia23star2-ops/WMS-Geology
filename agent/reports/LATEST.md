@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 48476694950
-- ветка: fix/3.x-ocr-sample-fixloop
+- run: 48480874446
+- ветка: fix/3.x-ocr-sample-classifier-registry
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Web (React) | success | — |
 | Backend (Django) | success | — |
 | Mobile (Flutter) | success | — |
+| Web (React) | success | — |
 | Report (agent) | in_progress | — |
