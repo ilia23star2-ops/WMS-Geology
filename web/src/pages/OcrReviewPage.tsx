@@ -42,7 +42,6 @@ import { useSuggestions } from "../api/suggestions";
 import RangeEditDialog from "../components/RangeEditDialog";
 import {
     auditSamples,
-    linkSampleWords,
     normalizeToken,
     rangeNumbers,
     rangeNumberSet,
@@ -63,6 +62,7 @@ import TokenEditsPanel from "../components/ocr/TokenEditsPanel";
 import ReviewTabs, { type ReviewTab } from "../components/ocr/ReviewTabs";
 import { useZoneDrawing } from "../hooks/useZoneDrawing";
 import { parseVerdicts } from "../utils/ocrVerdicts";
+import { adaptAnalyzer, analyzeSamples } from "../utils/sampleAnalyzer";
 
 const HEADER_KEYS = [
     "site",
@@ -238,21 +238,17 @@ export default function OcrReviewPage() {
         () => auditSamples(photoWords, ranges, validPrefixes, auditCtx),
         [photoWords, ranges, validPrefixes, auditCtx],
     );
+    const analyzer = useMemo(
+        () => analyzeSamples(photoWords, ranges, validPrefixes, auditCtx, audit.anomalyIds),
+        [photoWords, ranges, validPrefixes, auditCtx, audit.anomalyIds],
+    );
+    const adapt = useMemo(() => adaptAnalyzer(analyzer, photoWords), [analyzer, photoWords]);
     const anomalySet = useMemo(() => new Set(audit.anomalyIds), [audit]);
-    const notOnPhotoSet = useMemo(() => new Set(audit.notOnPhotoIds), [audit]);
+    const notOnPhotoSet = useMemo(() => new Set(adapt.notOnPhotoIds), [adapt]);
     const duplicateSet = useMemo(() => new Set(audit.duplicateIds), [audit]);
     const sampleNumbers = useMemo(() => rangeNumberSet(ranges), [ranges]);
 
-    const links = useMemo(
-        () => linkSampleWords(
-            photoWords,
-            ranges,
-            audit.anomalyIds,
-            validPrefixes,
-            auditCtx,
-        ),
-        [photoWords, ranges, audit.anomalyIds, validPrefixes, auditCtx],
-    );
+    const links = adapt.links;
     const linksByRange = useMemo(() => {
         const m = new Map<string, SampleWordLink[]>();
         for (const l of links) {
@@ -271,12 +267,16 @@ export default function OcrReviewPage() {
         return m;
     }, [ranges]);
 
+    const panelAudit = useMemo(
+        () => ({ ...audit, missing: adapt.missing, notOnPhotoIds: adapt.notOnPhotoIds, photoSamples: adapt.photoSamples }),
+        [audit, adapt],
+    );
     const sampleHints = useSampleHints({
         ranges,
         setRanges,
-        missing: audit.missing,
+        missing: adapt.missing,
         validPrefixes,
-        photoSampleCount: audit.photoSamples.length,
+        photoSampleCount: adapt.photoSamples.length,
         anomalyIds: audit.anomalyIds,
         links,
         words: photoWords,
@@ -297,10 +297,10 @@ export default function OcrReviewPage() {
             containerNumber,
             photoContainerNumber: task?.raw_ocr_data?.extracted?.container_number ?? null,
             rangesCount: ranges.length,
-            missingCount: audit.missing.length,
+            missingCount: adapt.missing.length,
             anomalyCount: audit.anomalyIds.length,
             duplicateCount: audit.duplicateNumbers.length,
-            notOnPhotoCount: audit.notOnPhotoIds.length,
+            notOnPhotoCount: adapt.notOnPhotoIds.length,
             unconfirmedEditCount: tokenEdits.unconfirmedCount,
         }),
         [siteName, researchTypeName, workOrderCoded, containerTypeName,
@@ -313,8 +313,8 @@ export default function OcrReviewPage() {
     ).length;
     const sampleProblems =
         audit.duplicateNumbers.length +
-        audit.missing.length +
-        audit.notOnPhotoIds.length +
+        adapt.missing.length +
+        adapt.notOnPhotoIds.length +
         audit.anomalyIds.length +
         (ranges.length === 0 ? 1 : 0);
 
@@ -555,7 +555,7 @@ export default function OcrReviewPage() {
                         ) : (
                             <SamplesPanel
                                 rangesCount={ranges.length}
-                                audit={audit}
+                                audit={panelAudit}
                                 parseErrors={parseErrors}
                                 rangeInput={rangeInput}
                                 onRangeInputChange={(v) => {
