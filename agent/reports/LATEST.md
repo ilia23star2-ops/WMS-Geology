@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 48525501746
-- ветка: fix/3.x-ocr-canonicalizer-structural
+- run: 48531501620
+- ветка: feature/3.x-migration
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Mobile (Flutter) | success | — |
-| Web (React) | failure | Run tests |
 | Backend (Django) | success | — |
+| Mobile (Flutter) | success | — |
+| Web (React) | success | — |
 | Report (agent) | in_progress | — |
