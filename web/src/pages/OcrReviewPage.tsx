@@ -147,6 +147,7 @@ export default function OcrReviewPage() {
 
     useOcrTaskPrefill({
         task,
+        words: photoWords,
         sites: sites.data,
         researchTypes: researchTypes.data,
         containerTypes: containerTypes.data,

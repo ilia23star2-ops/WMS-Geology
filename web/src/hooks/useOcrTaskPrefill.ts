@@ -1,14 +1,16 @@
 /**
- * Предзаполнение формы проверки из распознанных данных OCR
- * (вынесено из OcrReviewPage, 6e-2-web-fix5). Поведение прежнее.
+ * Предзаполнение формы проверки из распознанных данных OCR.
+ * per-row заход 7: список проб строится из анализатора фото (одна проба =
+ * строка с сырым текстом, номер = бейдж), а не из extracted.samples —
+ * счётчик списка = счётчик фото 1:1. Нечинимые → raw-строки (красные).
  */
 import { useEffect, useState } from "react";
 
-import type { OcrTask } from "../api/ocr";
+import type { OcrTask, OcrWord } from "../api/ocr";
 import type { RangeEntry } from "../components/ocr/RangesTable";
-import { parseSampleInput } from "../utils/parseSampleInput";
-import { preNormalize } from "../utils/samplePreNormalize";
-import { makeAllSeqs, newRangeId } from "../utils/ocrRangeHelpers";
+import { newRangeId } from "../utils/ocrRangeHelpers";
+import { analyzeSamples } from "../utils/sampleAnalyzer";
+import { buildPerRow } from "../utils/samplePerRow";
 
 interface CatalogSite { id: number; code: string; name: string }
 interface CatalogResearchType { id: number; code: string; name: string }
@@ -16,6 +18,7 @@ interface CatalogContainerType { id: number; name: string }
 
 interface Options {
     task: OcrTask | undefined;
+    words: OcrWord[];
     sites: CatalogSite[] | undefined;
     researchTypes: CatalogResearchType[] | undefined;
     containerTypes: CatalogContainerType[] | undefined;
@@ -34,6 +37,7 @@ interface Options {
 
 export function useOcrTaskPrefill({
     task,
+    words,
     sites,
     researchTypes,
     containerTypes,
@@ -60,7 +64,6 @@ export function useOcrTaskPrefill({
         }
         if (ex.work_order_coded) setWorkOrderCoded(ex.work_order_coded);
         if (ex.work_order_incoming) setWorkOrderIncoming(ex.work_order_incoming);
-        // ждём справочники, иначе mapping code → name не сработает
         if (!sites || !researchTypes || !containerTypes) return;
         if (ex.container_number) setContainerNumber(ex.container_number);
         if (ex.site) {
@@ -74,48 +77,37 @@ export function useOcrTaskPrefill({
             );
             setResearchTypeName(rt ? `${rt.code} — ${rt.name}` : ex.research_type);
         }
-        if (ex.samples && ex.samples.length > 0) {
-            const opts = {
+        if (words.length > 0) {
+            const prefixes = [...laboratoryPrefixes, ...siteMatchPatterns];
+            const res = analyzeSamples(words, [], prefixes, undefined);
+            const pr = buildPerRow(res, words, {
                 laboratoryPrefixes,
                 siteMatchPatterns,
                 hasIncomingWorkOrder: (ex.work_order_incoming ?? "").trim() !== "",
-            };
-            const parsed: RangeEntry[] = [];
+            });
+            const parsed: RangeEntry[] = [...pr.rows];
             const errors: string[] = [];
-            for (const num of ex.samples) {
-                const clean = preNormalize(num, [...laboratoryPrefixes, ...siteMatchPatterns]).clean;
-                const r = parseSampleInput(clean, opts);
-                if (r.ok) {
-                    parsed.push({
-                        id: newRangeId(),
-                        rawInput: num,
-                        ...r.value,
-                        allSeqs: makeAllSeqs(r.value.sequenceFrom, r.value.sequenceTo),
-                        skippedSeqs: [],
-                        selectedSeqs: [],
-                    });
-                } else {
-                    errors.push(num);
-                    parsed.push({
-                        id: newRangeId(),
-                        rawInput: num,
-                        prefix: "",
-                        middle: num,
-                        sequenceFrom: 1,
-                        sequenceTo: 1,
-                        sequenceDigits: 1,
-                        wellName: null,
-                        allSeqs: [1],
-                        skippedSeqs: [],
-                        selectedSeqs: [],
-                    });
-                }
+            for (const raw of pr.raw) {
+                errors.push(raw.raw);
+                parsed.push({
+                    id: newRangeId(),
+                    rawInput: raw.raw,
+                    prefix: "",
+                    middle: raw.raw,
+                    sequenceFrom: 1,
+                    sequenceTo: 1,
+                    sequenceDigits: 1,
+                    wellName: null,
+                    allSeqs: [1],
+                    skippedSeqs: [],
+                    selectedSeqs: [],
+                });
             }
             setRanges(parsed);
             setParseErrors(errors);
         }
         setPrefilled(true);
-    }, [task, prefilled, sites, researchTypes, containerTypes, laboratoryPrefixes, siteMatchPatterns]);
+    }, [task, prefilled, sites, researchTypes, containerTypes, laboratoryPrefixes, siteMatchPatterns, words]);
 
     // Номер тары из текста, если OCR не отдал его в extracted.
     useEffect(() => {
