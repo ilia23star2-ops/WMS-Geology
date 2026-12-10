@@ -1,6 +1,6 @@
 # Отчёт CI
 
-- run: 48523012952
+- run: 48525501746
 - ветка: fix/3.x-ocr-canonicalizer-structural
 
 | Job | Статус | Упавшие шаги |
