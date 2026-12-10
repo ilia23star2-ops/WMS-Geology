@@ -76,3 +76,11 @@ describe("классификация и счётчики", () => {
         expect(grey).toBe(2);
     });
 });
+describe("пред-подготовка в анализаторе", () => {
+    it("сырой токен с пробелами/регистром классифицируется как проба", () => {
+        const words = [w(" kb s 114012119 ", 100, 100)];
+        const res = analyzeSamples(words, [], ["KBS"]);
+        expect(res.counts.photo).toBe(1);
+        expect(res.entries[0].number).toBe("KBS114012119");
+    });
+});

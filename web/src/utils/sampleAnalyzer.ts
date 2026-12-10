@@ -22,6 +22,7 @@ import {
     type SampleWordLink,
     type SampleWordStatus,
 } from "./ocrSampleAudit";
+import { preNormalize } from "./samplePreNormalize";
 
 export type WordClass = "sample" | "scalar" | "noise";
 export type RangeStatus = "duplicate" | "anomaly" | "not-on-photo" | "covered" | "unknown";
@@ -87,7 +88,11 @@ export function analyzeSamples(
     ctx?: AuditContext,
     anomalyIds: string[] = [],
 ): AnalyzerResult {
-    const photoSet = new Set(collectPhotoTokens(words, validPrefixes, ctx));
+    const cleanedWords = (words ?? []).map((w) => ({
+        ...w,
+        text: preNormalize(w.text ?? "", validPrefixes).clean,
+    }));
+    const photoSet = new Set(collectPhotoTokens(cleanedWords, validPrefixes, ctx));
     const scalars = new Set(
         (ctx?.scalars ?? []).map((s) => normalizeToken(s ?? "", validPrefixes)).filter(Boolean),
     );
@@ -95,7 +100,7 @@ export function analyzeSamples(
 
     const wordClass = new Map<number, WordClass>();
     const sampleIdx: { index: number; c: ReturnType<typeof center>; number: string }[] = [];
-    (words ?? []).forEach((w, index) => {
+    cleanedWords.forEach((w, index) => {
         const n = normalizeToken(w.text ?? "", validPrefixes);
         if (n && photoSet.has(n)) {
             wordClass.set(index, "sample");

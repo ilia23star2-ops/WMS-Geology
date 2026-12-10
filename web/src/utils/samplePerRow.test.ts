@@ -19,12 +19,13 @@ describe("buildPerRow", () => {
         expect(r.raw.length).toBe(0);
     });
     it("битая проба → raw-строка, не теряется", () => {
-        const words = [w("KБS114012119", 100)];
+        // preNormalize чинит кириллицу-по-справочнику, поэтому raw-кейс на нечинимом XES.
+        const words = [w("XES114012125", 100)];
         const res = analyzeSamples(words, [], ["KBS"]);
         const r = buildPerRow(res, words, OPTS);
         expect(r.rows.length).toBe(0);
         expect(r.raw.length).toBe(1);
-        expect(r.raw[0].raw).toBe("KБS114012119");
+        expect(r.raw[0].raw).toBe("XES114012125");
     });
     it("склейка помечается merged", () => {
         const words = [w("KBS114012119", 100), w("KBs4012135", 300, 204)];
