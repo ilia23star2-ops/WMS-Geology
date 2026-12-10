@@ -659,6 +659,18 @@ export default function ImageWithBboxes({
                                                     style={{ pointerEvents: "none" }}
                                                 />
                                             )}
+                                            {editor && editor.index === i && (
+                                                <rect
+                                                    x={Math.min(...xs) - dims.h / 300 / scale}
+                                                    y={Math.min(...ys) - dims.h / 300 / scale}
+                                                    width={Math.max(...xs) - Math.min(...xs) + dims.h / 150 / scale}
+                                                    height={Math.max(...ys) - Math.min(...ys) + dims.h / 150 / scale}
+                                                    fill="none"
+                                                    stroke={EDIT_COLOR}
+                                                    strokeWidth={dims.h / 250 / scale}
+                                                    style={{ pointerEvents: "none" }}
+                                                />
+                                            )}
                                             {isEdited && (
                                                 <text
                                                     x={Math.min(...xs)}
@@ -727,6 +739,12 @@ export default function ImageWithBboxes({
                                 boxShadow: 3,
                             }}
                         >
+                            {task.raw_ocr_data?.words[editor.index]?.text &&
+                                task.raw_ocr_data.words[editor.index].text !== editor.text && (
+                                <Typography variant="caption" sx={{ color: "text.secondary", fontFamily: "monospace", display: "block" }}>
+                                    OCR: {task.raw_ocr_data.words[editor.index].text}
+                                </Typography>
+                            )}
                             <TextField
                                 size="small"
                                 fullWidth
