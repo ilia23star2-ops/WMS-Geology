@@ -24,7 +24,6 @@ import { STATUS_COLORS, STATUS_LABELS } from "./ImageWithBboxes";
 
 /** fix6: цвета статусов, которых нет на фото (они только у строк списка). */
 const DUPLICATE_COLOR = "#C62828";
-const NOT_ON_PHOTO_COLOR = "#546E7A";
 
 export interface RangeEntry extends ParsedSampleRange {
     id: string;
@@ -105,15 +104,13 @@ export default function RangesTable({
                                         ? "covered"
                                         : null;
                                 // Приоритет: дубль → аномалия → нет на фото →普通的 статус.
-                                const rowColor = isDuplicate
+                                const isProblem =
+                                    isDuplicate || isAnomaly || isNotOnPhoto || r.prefix === "";
+                                const rowColor = isProblem
                                     ? DUPLICATE_COLOR
-                                    : isAnomaly
-                                        ? STATUS_COLORS.anomaly
-                                        : isNotOnPhoto
-                                            ? NOT_ON_PHOTO_COLOR
-                                            : rowStatus
-                                                ? STATUS_COLORS[rowStatus]
-                                                : null;
+                                    : rowStatus
+                                        ? STATUS_COLORS[rowStatus]
+                                        : null;
                                 const rowLabel = isDuplicate
                                     ? "дубль — такой номер уже есть в списке, удали лишнюю строку"
                                     : isAnomaly
@@ -161,7 +158,6 @@ export default function RangesTable({
                                                     sx={{
                                                         fontFamily: "monospace",
                                                         fontWeight: isDuplicate || isAnomaly ? 700 : 400,
-                                                        fontStyle: isNotOnPhoto ? "italic" : undefined,
                                                         color: rowColor ?? "text.primary",
                                                     }}
                                                 >
