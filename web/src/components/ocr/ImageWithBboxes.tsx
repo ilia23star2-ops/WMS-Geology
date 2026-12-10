@@ -121,6 +121,7 @@ export default function ImageWithBboxes({
     onEditWord,
     onBboxClick,
     onSampleClick,
+    sampleOrder,
 }: {
     task: OcrTask;
     activeField: string | null;
@@ -136,6 +137,7 @@ export default function ImageWithBboxes({
     onEditWord: (index: number, text: string) => void;
     onBboxClick: (type: string) => void;
     onSampleClick: (link: SampleWordLink) => void;
+    sampleOrder?: Map<number, number>;
 }) {
     const imgRef = useRef<HTMLImageElement | null>(null);
     const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -667,6 +669,27 @@ export default function ImageWithBboxes({
                                                 >
                                                     ✎
                                                 </text>
+                                            )}
+                                            {sampleOrder?.get(i) != null && (
+                                                <g style={{ pointerEvents: "none" }}>
+                                                    <circle
+                                                        cx={Math.min(...xs) - dims.h / 60 / scale}
+                                                        cy={(Math.min(...ys) + Math.max(...ys)) / 2}
+                                                        r={dims.h / 90 / scale}
+                                                        fill="#1E3A5F"
+                                                    />
+                                                    <text
+                                                        x={Math.min(...xs) - dims.h / 60 / scale}
+                                                        y={(Math.min(...ys) + Math.max(...ys)) / 2}
+                                                        fill="#fff"
+                                                        fontSize={dims.h / 70 / scale}
+                                                        textAnchor="middle"
+                                                        dominantBaseline="central"
+                                                        fontWeight={700}
+                                                    >
+                                                        {sampleOrder.get(i)}
+                                                    </text>
+                                                </g>
                                             )}
                                         </g>
                                     );
