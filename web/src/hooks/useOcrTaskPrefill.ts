@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import type { OcrTask } from "../api/ocr";
 import type { RangeEntry } from "../components/ocr/RangesTable";
 import { parseSampleInput } from "../utils/parseSampleInput";
+import { preNormalize } from "../utils/samplePreNormalize";
 import { makeAllSeqs, newRangeId } from "../utils/ocrRangeHelpers";
 
 interface CatalogSite { id: number; code: string; name: string }
@@ -82,7 +83,8 @@ export function useOcrTaskPrefill({
             const parsed: RangeEntry[] = [];
             const errors: string[] = [];
             for (const num of ex.samples) {
-                const r = parseSampleInput(num, opts);
+                const clean = preNormalize(num, [...laboratoryPrefixes, ...siteMatchPatterns]).clean;
+                const r = parseSampleInput(clean, opts);
                 if (r.ok) {
                     parsed.push({
                         id: newRangeId(),
