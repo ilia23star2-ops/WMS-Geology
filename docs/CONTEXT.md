@@ -448,3 +448,12 @@ Payload QR новых этикеток всё ещё не подтверждён
 Грабля: якорь импорта по закрывающей скобке вместе с from съедает её на однострочном импорте — менять span от начала import до конца from-фрагмента.
 Грабля: push может быть отклонён отчётом CI на удалёнке — fetch + merge --theirs LATEST.md + push.
 Очередь OCR: ocr-new-label-layout (ждёт payload QR: А/Б/В) → ocr-sample-autocorrect → ocr-sample-rules-learn → ocr-well-split → ocr-site-prefix-list → ocr-review-bulk-fix.
+
+
+2026-12-10 — ocr-sample-fixloop закрыт (4 захода, web)
+Закрыто: единый источник правды проб (анализатор), панель компактная с дедуп, связка один-к-одному.
+Грабля: несколько источников статуса (okrasка/панель/счётчик) расходятся — питать всё из одного анализатора.
+Грабля: терпимое oneEditApart без один-к-одному даёт один бокс на несколько проб.
+Открыто: гранулярность bbox (OCR склейка/координаты) — ocr-sample-bbox-granularity.
+Поглощено: autocorrect→classifier-registry; rules-learn→rules-local/persist/autodiscover; review-bulk-fix→review-loop.
+Очередь: classifier-registry → review-loop(+bbox) → rules-local → rules-persist(миграция?) → autodiscover → new-label-layout(QR?) → lexicon → preprocess.
