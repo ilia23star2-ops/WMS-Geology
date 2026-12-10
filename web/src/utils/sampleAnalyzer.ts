@@ -38,6 +38,7 @@ export interface AnalyzerResult {
     entries: SampleEntry[];
     wordClass: Map<number, WordClass>;
     rangeStatus: Map<string, RangeStatus>;
+    merged: { index: number; bbox: number[][]; expected: number }[];
     counts: {
         photo: number;
         list: number;
@@ -155,14 +156,31 @@ export function analyzeSamples(
         else rangeStatus.set(r.id, "covered");
     }
 
+    const heights = entries
+        .map((e) => {
+            const ys = (e.bbox ?? []).map((p) => p[1]);
+            return ys.length ? Math.max(...ys) - Math.min(...ys) : 0;
+        })
+        .filter((h) => h > 0)
+        .sort((a, b) => a - b);
+    const pitch = heights.length ? heights[Math.floor(heights.length / 2)] : 0;
+    const merged = entries
+        .filter((e) => {
+            const ys = (e.bbox ?? []).map((p) => p[1]);
+            const h = ys.length ? Math.max(...ys) - Math.min(...ys) : 0;
+            return pitch > 0 && h > pitch * 1.6;
+        })
+        .map((e) => ({ index: e.index, bbox: e.bbox, expected: 2 }));
+    const mergedExtra = merged.reduce((s, m) => s + (m.expected - 1), 0);
     const missing = entries.filter((e) => e.rangeId === null).length;
     const notOnPhoto = ranges.filter((r) => rangeStatus.get(r.id) === "not-on-photo").length;
     return {
         entries,
         wordClass,
         rangeStatus,
+        merged,
         counts: {
-            photo: entries.length,
+            photo: entries.length + mergedExtra,
             list: ranges.length,
             missing,
             notOnPhoto,
