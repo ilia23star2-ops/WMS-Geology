@@ -48,6 +48,8 @@ export default function SamplesPanel({
     onHintFix,
     onPrefixClick,
     merged,
+    onMergedClick,
+    onMissingHighlight,
 }: {
     rangesCount: number;
     audit: SampleAudit;
@@ -80,6 +82,8 @@ export default function SamplesPanel({
     onHintFix: (hint: SampleHint) => void;
     onPrefixClick: (rangeId: string) => void;
     merged: { index: number; bbox: number[][]; expected: number }[];
+    onMergedClick: (wordIndex: number) => void;
+    onMissingHighlight: (number: string) => void;
 }) {
     return (
         <>
@@ -132,12 +136,13 @@ export default function SamplesPanel({
                 notOnPhotoNumbers={audit.notOnPhotoIds.flatMap(
                     (rid) => numbersByRange.get(rid) ?? [],
                 )}
-                onMissingClick={onRangeInputChange}
+                onMissingClick={onMissingHighlight}
                 onAnomalyClick={onAnomalyClick}
                 onHintView={onHintView}
                 onHintFix={onHintFix}
                 onPrefixClick={onPrefixClick}
                 merged={merged}
+                onMergedClick={onMergedClick}
             />
         </>
     );
