@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 48501804704
+- run: 48502645582
 - ветка: fix/3.x-ocr-sample-per-row
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Web (React) | success | — |
-| Mobile (Flutter) | success | — |
 | Backend (Django) | success | — |
+| Mobile (Flutter) | success | — |
+| Web (React) | success | — |
 | Report (agent) | in_progress | — |
