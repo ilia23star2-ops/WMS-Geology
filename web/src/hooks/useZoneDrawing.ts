@@ -23,6 +23,7 @@ import {
 import { useSaveOcrZones } from "../api/ocrZones";
 import type { RangeEntry } from "../components/ocr/RangesTable";
 import { parseSampleInput } from "../utils/parseSampleInput";
+import { preNormalize } from "../utils/samplePreNormalize";
 import { makeAllSeqs, newRangeId } from "../utils/ocrRangeHelpers";
 import { rangeNumberSet } from "../utils/ocrSampleAudit";
 import {
@@ -271,7 +272,8 @@ export function useZoneDrawing({
         const added: RangeEntry[] = [];
         const failed: string[] = [];
         for (const num of ex.samples) {
-            const parsed = parseSampleInput(num, opts);
+            const clean = preNormalize(num, [...laboratoryPrefixes, ...siteMatchPatterns]).clean;
+            const parsed = parseSampleInput(clean, opts);
             if (!parsed.ok) {
                 failed.push(num);
                 continue;
