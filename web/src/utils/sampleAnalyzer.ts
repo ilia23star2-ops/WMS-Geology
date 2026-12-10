@@ -19,6 +19,8 @@ import {
     rangeNumbers,
     type AuditContext,
     type AuditRange,
+    type SampleWordLink,
+    type SampleWordStatus,
 } from "./ocrSampleAudit";
 
 export type WordClass = "sample" | "scalar" | "noise";
@@ -166,5 +168,36 @@ export function analyzeSamples(
             notOnPhoto,
             duplicates: dupNumbers.size,
         },
+    };
+}
+/** Адаптер анализатора к прежним пропсам страницы/панели (один источник правды). */
+export function adaptAnalyzer(
+    res: AnalyzerResult,
+    words: OcrWord[],
+): {
+    links: SampleWordLink[];
+    missing: string[];
+    notOnPhotoIds: string[];
+    photoSamples: string[];
+} {
+    const links: SampleWordLink[] = res.entries
+        .filter((e) => e.rangeId !== null)
+        .map((e) => ({
+            index: e.index,
+            number: e.number,
+            rangeId: e.rangeId,
+            status: (res.rangeStatus.get(e.rangeId as string) === "anomaly"
+                ? "anomaly"
+                : "covered") as SampleWordStatus,
+            bbox: e.bbox,
+            text: words[e.index]?.text ?? "",
+        }));
+    return {
+        links,
+        missing: res.entries.filter((e) => e.rangeId === null).map((e) => e.number),
+        notOnPhotoIds: Array.from(res.rangeStatus.entries())
+            .filter(([, s]) => s === "not-on-photo")
+            .map(([id]) => id),
+        photoSamples: res.entries.map((e) => e.number),
     };
 }
