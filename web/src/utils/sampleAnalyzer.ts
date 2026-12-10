@@ -163,7 +163,8 @@ export function analyzeSamples(
         })
         .filter((h) => h > 0)
         .sort((a, b) => a - b);
-    const pitch = heights.length ? heights[Math.floor(heights.length / 2)] : 0;
+    const lower = heights.slice(0, Math.ceil(heights.length / 2));
+    const pitch = lower.length ? lower[Math.floor(lower.length / 2)] : 0;
     const merged = entries
         .filter((e) => {
             const ys = (e.bbox ?? []).map((p) => p[1]);
