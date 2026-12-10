@@ -465,3 +465,5 @@ Payload QR новых этикеток всё ещё не подтверждён
 Грабля: склейка=сегментация OCR; авто-предложение только при однозначном контексте (пропуски/разные скважины/горизонталь → ручной/re-OCR).
 Перенесено в review-loop: диалог разрешения склейки (crop+ввод двух), полная перегруппировка панели по реестру, нумерация на фото, клик-цикл, раскладка, обводка, ghost-diff, откат, клавиатура, bulk.
 Очередь 6 пачек: fixloop✅ → classifier✅ → review-loop → rules-local → rules-persist(миграция?) → autodiscover; backlog new-label-layout(QR?)/lexicon/preprocess.
+
+2026-12-10 — зафиксирована архитектура канонизатор/анализатор (см. DECISIONS). per-row влит (11 заходов). photo-overlay закрыта без кода (идея в visualization). Следующие пачки: canonicalizer-structural, analyzer-grading, ocr-visualization, rules-learned. Открытых пачек нет.
