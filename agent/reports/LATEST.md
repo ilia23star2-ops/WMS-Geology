@@ -1,7 +1,7 @@
 # Отчёт CI
 
-- run: 48511774444
-- ветка: feature/3.x-migration
+- run: 48520605349
+- ветка: fix/3.x-ocr-canonicalizer-structural
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
