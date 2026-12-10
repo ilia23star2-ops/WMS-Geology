@@ -64,3 +64,12 @@ describe("analyzeSamples (строки канонизатора)", () => {
         expect(res.wordClass.get(1)).toBe("scalar");
     });
 });
+describe("бейджи непрерывны по пробам", () => {
+    it("пустышка между пробами не создаёт пропуск номера", () => {
+        const res = analyzeSamples(
+            [w("KBS114012119", 100, 100, 120, 96), w("0", 100, 200, 20, 96), w("KBS114012120", 100, 300, 120, 96)],
+            [], ["KBS"], zone(50, 350),
+        );
+        expect(res.entries.map((e) => e.order)).toEqual([1, 2]);
+    });
+});

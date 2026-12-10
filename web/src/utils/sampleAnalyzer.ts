@@ -92,6 +92,10 @@ export function analyzeSamples(
         entries.push({ index: row.sourceIndex, order: row.badge, number: n, bbox: row.bbox, rangeId: null });
     }
     entries.sort((a, b) => a.order - b.order);
+    // Бейджи непрерывны по фактическим пробам: пустышки номер не съедают.
+    entries.forEach((e, i) => {
+        e.order = i + 1;
+    });
 
     // Связка один-к-одному: точный матч, затем терпимый; строка не переиспользуется.
     const usedWord = new Set<number>();
