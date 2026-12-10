@@ -457,3 +457,11 @@ Payload QR новых этикеток всё ещё не подтверждён
 Открыто: гранулярность bbox (OCR склейка/координаты) — ocr-sample-bbox-granularity.
 Поглощено: autocorrect→classifier-registry; rules-learn→rules-local/persist/autodiscover; review-bulk-fix→review-loop.
 Очередь: classifier-registry → review-loop(+bbox) → rules-local → rules-persist(миграция?) → autodiscover → new-label-layout(QR?) → lexicon → preprocess.
+
+
+2026-12-10 — classifier-registry закрыт (3 захода, web)
+Закрыто: реестр причин, детектор склейки, группа в панели, безопасное разрешение склейки.
+Грабля: жадный head забирает I в префикс — хвост считать от известного префикса.
+Грабля: склейка=сегментация OCR; авто-предложение только при однозначном контексте (пропуски/разные скважины/горизонталь → ручной/re-OCR).
+Перенесено в review-loop: диалог разрешения склейки (crop+ввод двух), полная перегруппировка панели по реестру, нумерация на фото, клик-цикл, раскладка, обводка, ghost-diff, откат, клавиатура, bulk.
+Очередь 6 пачек: fixloop✅ → classifier✅ → review-loop → rules-local → rules-persist(миграция?) → autodiscover; backlog new-label-layout(QR?)/lexicon/preprocess.
