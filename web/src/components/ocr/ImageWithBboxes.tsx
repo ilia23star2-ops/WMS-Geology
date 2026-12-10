@@ -685,16 +685,16 @@ export default function ImageWithBboxes({
                                             {sampleOrder?.get(i) != null && (
                                                 <g style={{ pointerEvents: "none" }}>
                                                     <circle
-                                                        cx={Math.min(...xs) - dims.h / 60 / scale}
+                                                        cx={Math.min(...xs) - dims.h / 60}
                                                         cy={(Math.min(...ys) + Math.max(...ys)) / 2}
-                                                        r={dims.h / 90 / scale}
+                                                        r={dims.h / 90}
                                                         fill="#1E3A5F"
                                                     />
                                                     <text
-                                                        x={Math.min(...xs) - dims.h / 60 / scale}
+                                                        x={Math.min(...xs) - dims.h / 60}
                                                         y={(Math.min(...ys) + Math.max(...ys)) / 2}
                                                         fill="#fff"
-                                                        fontSize={dims.h / 70 / scale}
+                                                        fontSize={dims.h / 70}
                                                         textAnchor="middle"
                                                         dominantBaseline="central"
                                                         fontWeight={700}

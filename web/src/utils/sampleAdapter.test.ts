@@ -18,7 +18,7 @@ function range(id: string, seq: number): AuditRange {
 describe("adaptAnalyzer", () => {
     const words = [w("KBS114012119", 100, 100), w("KBS114012134", 100, 200), w("KBS114012135", 100, 300)];
     const ranges = [range("a", 119), range("b", 135), range("c", 120)];
-    const res = analyzeSamples(words, ranges, ["KBS"]);
+    const res = analyzeSamples(words, ranges, ["KBS"], { zones: [{ type: "sample", bbox: [[0, 0], [9999, 0], [9999, 9999], [0, 9999]] }] });
     const ad = adaptAnalyzer(res, words);
 
     it("одна запись — один бокс: слово 135 связано только с b", () => {

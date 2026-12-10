@@ -13,7 +13,7 @@
  * 6e-2-web-2: инлайн-правка OCR-токенов на фото — аудит считается по правкам,
  *   исправленная проба добавляется сама (с отменой), вкладки вынесены в ReviewTabs.
  */
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
     Alert,
@@ -63,6 +63,8 @@ import ReviewTabs, { type ReviewTab } from "../components/ocr/ReviewTabs";
 import { useZoneDrawing } from "../hooks/useZoneDrawing";
 import { parseVerdicts } from "../utils/ocrVerdicts";
 import { applyWordEdits } from "../utils/wordEdits";
+import { buildPerRow } from "../utils/samplePerRow";
+import { newRangeId } from "../utils/ocrRangeHelpers";
 import { adaptAnalyzer, analyzeSamples } from "../utils/sampleAnalyzer";
 
 const HEADER_KEYS = [
@@ -196,6 +198,43 @@ export default function OcrReviewPage() {
         setContainerNumber,
     });
 
+    const samplesPrefilled = useRef(false);
+    useEffect(() => {
+        if (samplesPrefilled.current) return;
+        const ex = task?.raw_ocr_data?.extracted;
+        if (!ex || photoWords.length === 0 || zoneDrawing.zones.length === 0) return;
+        samplesPrefilled.current = true;
+        const res = analyzeSamples(photoWords, [], validPrefixes, {
+            zones: zoneDrawing.zones,
+            scalars: [ex.work_order_coded, ex.work_order_incoming, ex.container_number],
+        }, []);
+        const pr = buildPerRow(res, photoWords, {
+            laboratoryPrefixes,
+            siteMatchPatterns,
+            hasIncomingWorkOrder: (ex.work_order_incoming ?? "").trim() !== "",
+        });
+        const parsed = [...pr.rows];
+        const errors: string[] = [];
+        for (const raw of pr.raw) {
+            errors.push(raw.raw);
+            parsed.push({
+                id: newRangeId(),
+                rawInput: raw.raw,
+                prefix: "",
+                middle: raw.raw,
+                sequenceFrom: 1,
+                sequenceTo: 1,
+                sequenceDigits: 1,
+                wellName: null,
+                allSeqs: [1],
+                skippedSeqs: [],
+                selectedSeqs: [],
+            });
+        }
+        setRanges(parsed);
+        setParseErrors(errors);
+    }, [task, photoWords, zoneDrawing.zones, validPrefixes, laboratoryPrefixes, siteMatchPatterns, setRanges, setParseErrors]);
+
     const siteId = useMemo(() => {
         if (!siteName) return null;
         const clean = siteName.split(" — ")[0].trim();
@@ -285,7 +324,7 @@ export default function OcrReviewPage() {
         setRanges,
         missing: adapt.missing,
         validPrefixes,
-        photoSampleCount: adapt.photoSamples.length,
+        photoSampleCount: analyzer.counts.photo,
         anomalyIds: audit.anomalyIds,
         links,
         words: auditWords,

@@ -1,18 +1,17 @@
 /**
- * Единый анализатор проб (ocr-sample-fixloop, заход 3).
+ * Единый анализатор проб (ocr-sample-fixloop → canonicalizer-structural заход 3).
  *
- * Один источник правды для окраски строк, панели «Проблемы» и счётчиков:
- *  - классифицирует каждое слово фото (проба / скаляр / шум);
- *  - считает ТОЛЬКО пробы и нумерует их в порядке чтения (сверху вниз по
- *    колонке, колонки слева направо);
- *  - связывает слово фото и номер списка ОДИН-К-ОДНОМУ (точный матч
- *    приоритетнее терпимого, слово не переиспользуется);
- *  - даёт единый статус диапазона и согласованные счётчики.
- * Чистая логика, без UI — покрывается тестами.
+ * Структуру даёт канонизатор (строки зон проб, бейджи, разрезанные склейки);
+ * анализатор отвечает за смысл:
+ *  - строка зоны проб = кандидат; пустышки (один символ, пусто, <3 цифр,
+ *    нет букв, скаляры шапки) исключаются из проб и счётчика;
+ *  - вторая половина склейки (пустая) = «ждёт ввода», счётчик +1;
+ *  - связка строки фото и номера списка один-к-одному;
+ *  - единый статус диапазона и согласованные счётчики.
+ * Нет зон проб → пусто (человек рисует зоны). Чистая логика, без UI.
  */
-import type { OcrWord } from "../api/ocr";
+import type { OcrWord, OcrZone } from "../api/ocr";
 import {
-    collectPhotoTokens,
     isScalarVariant,
     normalizeToken,
     oneEditApart,
@@ -22,7 +21,7 @@ import {
     type SampleWordLink,
     type SampleWordStatus,
 } from "./ocrSampleAudit";
-import { preNormalize } from "./samplePreNormalize";
+import { canonicalizeRows } from "./sampleCanonicalizer";
 
 export type WordClass = "sample" | "scalar" | "noise";
 export type RangeStatus = "duplicate" | "anomaly" | "not-on-photo" | "covered" | "unknown";
@@ -49,38 +48,6 @@ export interface AnalyzerResult {
     };
 }
 
-function center(w: OcrWord): { cx: number; cy: number; wd: number } {
-    const xs = (w.bbox ?? []).map((p) => p[0]);
-    const ys = (w.bbox ?? []).map((p) => p[1]);
-    const x0 = xs.length ? Math.min(...xs) : 0;
-    const x1 = xs.length ? Math.max(...xs) : 0;
-    const y0 = ys.length ? Math.min(...ys) : 0;
-    const y1 = ys.length ? Math.max(...ys) : 0;
-    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, wd: Math.max(1, x1 - x0) };
-}
-
-/** Порядок чтения: колонки слева направо, внутри колонки сверху вниз. */
-function readingOrder(items: { index: number; c: ReturnType<typeof center> }[]): number[] {
-    if (items.length === 0) return [];
-    const widths = items.map((i) => i.c.wd).sort((a, b) => a - b);
-    const gap = widths[Math.floor(widths.length / 2)] ?? 1;
-    const byX = [...items].sort((a, b) => a.c.cx - b.c.cx);
-    const columns: { index: number; c: ReturnType<typeof center> }[][] = [];
-    for (const it of byX) {
-        const last = columns[columns.length - 1];
-        const prev = last ? last[last.length - 1] : null;
-        if (!prev || it.c.cx - prev.c.cx > gap) columns.push([it]);
-        else last.push(it);
-    }
-    const order: number[] = [];
-    let n = 1;
-    for (const col of columns) {
-        col.sort((a, b) => a.c.cy - b.c.cy);
-        for (const it of col) order[it.index] = n++;
-    }
-    return order;
-}
-
 export function analyzeSamples(
     words: OcrWord[],
     ranges: AuditRange[],
@@ -88,50 +55,56 @@ export function analyzeSamples(
     ctx?: AuditContext,
     anomalyIds: string[] = [],
 ): AnalyzerResult {
-    const cleanedWords = (words ?? []).map((w) => ({
-        ...w,
-        text: preNormalize(w.text ?? "", validPrefixes).clean,
-    }));
-    const photoSet = new Set(collectPhotoTokens(cleanedWords, validPrefixes, ctx));
+    const { rows } = canonicalizeRows(
+        words,
+        (ctx?.zones ?? []) as unknown as OcrZone[],
+        validPrefixes,
+    );
     const scalars = new Set(
         (ctx?.scalars ?? []).map((s) => normalizeToken(s ?? "", validPrefixes)).filter(Boolean),
     );
     const anomalySet = new Set(anomalyIds);
 
     const wordClass = new Map<number, WordClass>();
-    const sampleIdx: { index: number; c: ReturnType<typeof center>; number: string }[] = [];
-    cleanedWords.forEach((w, index) => {
-        const n = normalizeToken(w.text ?? "", validPrefixes);
-        if (n && photoSet.has(n)) {
-            wordClass.set(index, "sample");
-            sampleIdx.push({ index, c: center(w), number: n });
-        } else if (n && isScalarVariant(n, scalars)) {
-            wordClass.set(index, "scalar");
-        } else {
-            wordClass.set(index, "noise");
+    const entries: SampleEntry[] = [];
+    const merged: { index: number; bbox: number[][]; expected: number }[] = [];
+
+    for (const row of rows) {
+        // Вторая половина склейки: текста нет, но физически это проба — ждёт ввода.
+        if (row.split && row.raw === "") {
+            merged.push({ index: row.sourceIndex, bbox: row.bbox, expected: 2 });
+            wordClass.set(row.sourceIndex, "sample");
+            continue;
         }
+        const n = normalizeToken(row.clean, validPrefixes);
+        const digits = (n.match(/[0-9]/g) ?? []).length;
+        const letters = (n.match(/[A-Z]/g) ?? []).length;
+        // Пустышки: один символ, пусто, <3 цифр, нет букв — не пробы.
+        if (digits < 3 || letters === 0) {
+            wordClass.set(row.sourceIndex, "noise");
+            continue;
+        }
+        if (isScalarVariant(n, scalars)) {
+            wordClass.set(row.sourceIndex, "scalar");
+            continue;
+        }
+        wordClass.set(row.sourceIndex, "sample");
+        entries.push({ index: row.sourceIndex, order: row.badge, number: n, bbox: row.bbox, rangeId: null });
+    }
+    entries.sort((a, b) => a.order - b.order);
+    // Бейджи непрерывны по фактическим пробам: пустышки номер не съедают.
+    entries.forEach((e, i) => {
+        e.order = i + 1;
     });
 
-    const order = readingOrder(sampleIdx);
-    const entries: SampleEntry[] = sampleIdx.map((s) => ({
-        index: s.index,
-        order: order[s.index] ?? 0,
-        number: s.number,
-        bbox: words[s.index].bbox ?? [],
-        rangeId: null,
-    }));
-    entries.sort((a, b) => a.order - b.order);
-
-    // Связка один-к-одному: точный матч, затем терпимый; слово не переиспользуется.
+    // Связка один-к-одному: точный матч, затем терпимый; строка не переиспользуется.
     const usedWord = new Set<number>();
     const linkedRange = new Set<string>();
     for (const r of ranges) {
         for (const num of rangeNumbers(r).map((x) => normalizeToken(x, validPrefixes))) {
             let hit = entries.find((e) => !usedWord.has(e.index) && e.number === num);
             if (!hit) {
-                hit = entries.find(
-                    (e) => !usedWord.has(e.index) && oneEditApart(e.number, num),
-                );
+                hit = entries.find((e) => !usedWord.has(e.index) && oneEditApart(e.number, num));
             }
             if (hit) {
                 usedWord.add(hit.index);
@@ -165,23 +138,6 @@ export function analyzeSamples(
         else rangeStatus.set(r.id, "covered");
     }
 
-    const heights = entries
-        .map((e) => {
-            const ys = (e.bbox ?? []).map((p) => p[1]);
-            return ys.length ? Math.max(...ys) - Math.min(...ys) : 0;
-        })
-        .filter((h) => h > 0)
-        .sort((a, b) => a - b);
-    const lower = heights.slice(0, Math.ceil(heights.length / 2));
-    const pitch = lower.length ? lower[Math.floor(lower.length / 2)] : 0;
-    const merged = entries
-        .filter((e) => {
-            const ys = (e.bbox ?? []).map((p) => p[1]);
-            const h = ys.length ? Math.max(...ys) - Math.min(...ys) : 0;
-            return pitch > 0 && h > pitch * 1.6;
-        })
-        .map((e) => ({ index: e.index, bbox: e.bbox, expected: 2 }));
-    const mergedExtra = merged.reduce((s, m) => s + (m.expected - 1), 0);
     const missing = entries.filter((e) => e.rangeId === null).length;
     const notOnPhoto = ranges.filter((r) => rangeStatus.get(r.id) === "not-on-photo").length;
     return {
@@ -190,7 +146,7 @@ export function analyzeSamples(
         rangeStatus,
         merged,
         counts: {
-            photo: entries.length + mergedExtra,
+            photo: entries.length + merged.length,
             list: ranges.length,
             missing,
             notOnPhoto,
@@ -198,6 +154,7 @@ export function analyzeSamples(
         },
     };
 }
+
 /** Адаптер анализатора к прежним пропсам страницы/панели (один источник правды). */
 export function adaptAnalyzer(
     res: AnalyzerResult,
