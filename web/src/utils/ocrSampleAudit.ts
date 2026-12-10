@@ -141,7 +141,7 @@ function scalarSet(ctx: AuditContext | undefined, prefixes: string[]): Set<strin
  * 6e-2-web-7-web: токен равен скаляру или отличается от него одной буквой
  * префикса при том же цифровом хвосте (TST13209 → TUT13209).
  */
-function isScalarVariant(token: string, scalars: Set<string>): boolean {
+export function isScalarVariant(token: string, scalars: Set<string>): boolean {
     if (scalars.size === 0) return false;
     if (scalars.has(token)) return true;
     const tailA = (token.match(/[0-9]+$/) ?? [""])[0];
@@ -254,7 +254,7 @@ export function anomalyNumberSet(
 }
 
 /** Отличие ровно на одну вставку/удаление (не замену). */
-function oneEditApart(a: string, b: string): boolean {
+export function oneEditApart(a: string, b: string): boolean {
     if (Math.abs(a.length - b.length) !== 1) return false;
     const long = a.length > b.length ? a : b;
     const short = a.length > b.length ? b : a;
