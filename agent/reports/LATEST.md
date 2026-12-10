@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 48478476090
-- ветка: feature/3.x-migration
+- run: 48480874446
+- ветка: fix/3.x-ocr-sample-classifier-registry
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Mobile (Flutter) | success | — |
 | Backend (Django) | success | — |
+| Mobile (Flutter) | success | — |
 | Web (React) | success | — |
 | Report (agent) | in_progress | — |

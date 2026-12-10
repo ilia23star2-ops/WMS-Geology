@@ -14,6 +14,7 @@ import { Alert, Box, Button, Chip, Collapse, Stack, Typography } from "@mui/mate
 
 import { STATUS_COLORS } from "./ImageWithBboxes";
 import { normalizeToken } from "../../utils/ocrSampleAudit";
+import { PROBLEM_RULES } from "../../utils/sampleProblemRules";
 import type { SampleHint } from "../../utils/ocrSampleHints";
 import type { PrefixIssue } from "../../utils/samplePrefixCheck";
 import type { AnomalyChip, CountMismatch } from "../../hooks/useSampleHints";
@@ -100,6 +101,7 @@ export default function AuditAlerts({
     onHintView,
     onHintFix,
     onPrefixClick,
+    merged,
 }: {
     missing: string[];
     anomalies: AnomalyChip[];
@@ -114,6 +116,7 @@ export default function AuditAlerts({
     onHintView: (rangeId: string) => void;
     onHintFix: (hint: SampleHint) => void;
     onPrefixClick: (rangeId: string) => void;
+    merged: { index: number; bbox: number[][]; expected: number }[];
 }) {
     const [expanded, setExpanded] = useState<Record<string, boolean>>({});
     const toggle = (key: string) =>
@@ -163,7 +166,20 @@ export default function AuditAlerts({
         italic: true,
     }));
 
+    const MR = PROBLEM_RULES.find((r) => r.id === "merged-rows") ?? PROBLEM_RULES[0];
     const groups: Group[] = [
+        {
+            key: "merged",
+            title: MR.title,
+            color: MR.color,
+            note: "Один bbox накрывает две строки — введи обе пробы вручную.",
+            items: merged.map((m) => ({
+                key: "m" + m.index,
+                label: "#" + m.index + " · ожидает " + m.expected,
+                color: MR.color,
+                mono: true,
+            })),
+        },
         {
             key: "hints",
             title: "Похоже на ошибку OCR",

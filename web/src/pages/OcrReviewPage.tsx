@@ -556,6 +556,7 @@ export default function OcrReviewPage() {
                             <SamplesPanel
                                 rangesCount={ranges.length}
                                 audit={panelAudit}
+                                merged={analyzer.merged}
                                 parseErrors={parseErrors}
                                 rangeInput={rangeInput}
                                 onRangeInputChange={(v) => {
