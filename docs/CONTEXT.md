@@ -467,3 +467,5 @@ Payload QR новых этикеток всё ещё не подтверждён
 Очередь 6 пачек: fixloop✅ → classifier✅ → review-loop → rules-local → rules-persist(миграция?) → autodiscover; backlog new-label-layout(QR?)/lexicon/preprocess.
 
 2026-12-10 — зафиксирована архитектура канонизатор/анализатор (см. DECISIONS). per-row влит (11 заходов). photo-overlay закрыта без кода (идея в visualization). Следующие пачки: canonicalizer-structural, analyzer-grading, ocr-visualization, rules-learned. Открытых пачек нет.
+
+2026-12-10 — пачка fix/3.x-ocr-canonicalizer-structural закрыта (5 заходов, влита в feature/3.x-migration). Решения: список проб самособирается после появления зон (3-5 с после открытия — это норма); счётчик фото = counts.photo (включая вторые половины склеек); контракт «нет зон = пусто» (тесты передают зону); бейджи непрерывны по пробам и масштабируются с зумом; кириллица→латиница без справочника (пробы = латиница). Открытых пачек нет. Следующая: ocr-visualization.
