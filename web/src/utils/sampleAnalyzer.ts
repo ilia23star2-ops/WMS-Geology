@@ -154,6 +154,10 @@ export function analyzeSamples(
 
     const rangeStatus = new Map<string, RangeStatus>();
     for (const r of ranges) {
+        if (!r.prefix) {
+            rangeStatus.set(r.id, "unknown");
+            continue;
+        }
         const nums = rangeNumbers(r).map((x) => normalizeToken(x, validPrefixes));
         if (nums.some((n) => dupNumbers.has(n))) rangeStatus.set(r.id, "duplicate");
         else if (anomalySet.has(r.id)) rangeStatus.set(r.id, "anomaly");

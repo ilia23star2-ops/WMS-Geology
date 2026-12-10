@@ -65,6 +65,7 @@ export function buildSampleGroups(
 ): SampleGroup[] {
     const out: SampleGroup[] = [];
     for (const r of ranges) {
+        if (!r.prefix) continue;
         const wellName = hasIncoming ? null : r.middle;
         const skipped = new Set(r.skippedSeqs);
         const selected = new Set(r.selectedSeqs);

@@ -219,6 +219,7 @@ export function collectPhotoTokens(
 
 /** Номера проб диапазона с учётом пропущенных. */
 export function rangeNumbers(r: AuditRange): string[] {
+    if (!r.prefix) return [];
     const skipped = new Set(r.skippedSeqs ?? []);
     const out: string[] = [];
     for (let i = r.sequenceFrom; i <= r.sequenceTo; i++) {
@@ -394,6 +395,7 @@ export function auditSamples(
     const baseCount = new Map<string, number>();
 
     for (const r of ranges) {
+        if (!r.prefix) continue;
         const base = `${r.prefix}${r.middle}`;
         baseCount.set(base, (baseCount.get(base) ?? 0) + 1);
     }
@@ -409,6 +411,7 @@ export function auditSamples(
 
     const anomalyIds: string[] = [];
     for (const r of ranges) {
+        if (!r.prefix) continue;
         const base = `${r.prefix}${r.middle}`;
         const own = baseCount.get(base) ?? 0;
         for (const [other, otherCount] of baseCount) {
@@ -430,7 +433,7 @@ export function auditSamples(
 
     const photoSet = new Set(photoSamples);
     const notOnPhotoIds = ranges
-        .filter((r) => !rangeNumbers(r).some((n) => matchesSampleNumber(n, photoSet, validPrefixes)))
+        .filter((r) => r.prefix && !rangeNumbers(r).some((n) => matchesSampleNumber(n, photoSet, validPrefixes)))
         .map((r) => r.id);
     const counts = new Map<string, number>();
     for (const r of ranges) {
