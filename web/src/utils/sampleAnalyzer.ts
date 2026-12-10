@@ -22,6 +22,7 @@ import {
     type SampleWordLink,
     type SampleWordStatus,
 } from "./ocrSampleAudit";
+import { preNormalize } from "./samplePreNormalize";
 
 export type WordClass = "sample" | "scalar" | "noise";
 export type RangeStatus = "duplicate" | "anomaly" | "not-on-photo" | "covered" | "unknown";
@@ -87,7 +88,11 @@ export function analyzeSamples(
     ctx?: AuditContext,
     anomalyIds: string[] = [],
 ): AnalyzerResult {
-    const photoSet = new Set(collectPhotoTokens(words, validPrefixes, ctx));
+    const cleanedWords = (words ?? []).map((w) => ({
+        ...w,
+        text: preNormalize(w.text ?? "", validPrefixes).clean,
+    }));
+    const photoSet = new Set(collectPhotoTokens(cleanedWords, validPrefixes, ctx));
     const scalars = new Set(
         (ctx?.scalars ?? []).map((s) => normalizeToken(s ?? "", validPrefixes)).filter(Boolean),
     );
@@ -95,7 +100,7 @@ export function analyzeSamples(
 
     const wordClass = new Map<number, WordClass>();
     const sampleIdx: { index: number; c: ReturnType<typeof center>; number: string }[] = [];
-    (words ?? []).forEach((w, index) => {
+    cleanedWords.forEach((w, index) => {
         const n = normalizeToken(w.text ?? "", validPrefixes);
         if (n && photoSet.has(n)) {
             wordClass.set(index, "sample");
@@ -149,6 +154,10 @@ export function analyzeSamples(
 
     const rangeStatus = new Map<string, RangeStatus>();
     for (const r of ranges) {
+        if (!r.prefix) {
+            rangeStatus.set(r.id, "unknown");
+            continue;
+        }
         const nums = rangeNumbers(r).map((x) => normalizeToken(x, validPrefixes));
         if (nums.some((n) => dupNumbers.has(n))) rangeStatus.set(r.id, "duplicate");
         else if (anomalySet.has(r.id)) rangeStatus.set(r.id, "anomaly");
@@ -163,7 +172,8 @@ export function analyzeSamples(
         })
         .filter((h) => h > 0)
         .sort((a, b) => a - b);
-    const pitch = heights.length ? heights[Math.floor(heights.length / 2)] : 0;
+    const lower = heights.slice(0, Math.ceil(heights.length / 2));
+    const pitch = lower.length ? lower[Math.floor(lower.length / 2)] : 0;
     const merged = entries
         .filter((e) => {
             const ys = (e.bbox ?? []).map((p) => p[1]);

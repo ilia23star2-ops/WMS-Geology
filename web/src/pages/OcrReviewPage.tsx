@@ -62,6 +62,7 @@ import TokenEditsPanel from "../components/ocr/TokenEditsPanel";
 import ReviewTabs, { type ReviewTab } from "../components/ocr/ReviewTabs";
 import { useZoneDrawing } from "../hooks/useZoneDrawing";
 import { parseVerdicts } from "../utils/ocrVerdicts";
+import { applyWordEdits } from "../utils/wordEdits";
 import { adaptAnalyzer, analyzeSamples } from "../utils/sampleAnalyzer";
 
 const HEADER_KEYS = [
@@ -132,7 +133,6 @@ export default function OcrReviewPage() {
         setRangeInputError,
         editingRange,
         setEditingRange,
-        parseErrors,
         setParseErrors,
         rangesByWell,
         handleAddRange,
@@ -147,6 +147,7 @@ export default function OcrReviewPage() {
 
     useOcrTaskPrefill({
         task,
+        words: photoWords,
         sites: sites.data,
         researchTypes: researchTypes.data,
         containerTypes: containerTypes.data,
@@ -172,11 +173,15 @@ export default function OcrReviewPage() {
         workOrderIncoming,
     });
 
+    const auditWords = useMemo(
+        () => applyWordEdits(photoWords, tokenEdits.edits),
+        [photoWords, tokenEdits.edits],
+    );
     const zoneDrawing = useZoneDrawing({
         containerTypes: (containerTypes.data ?? []).map((c) => c.name),
         setContainerTypeName,
         task,
-        words: photoWords,
+        words: auditWords,
         ranges,
         setRanges,
         laboratoryPrefixes,
@@ -235,14 +240,14 @@ export default function OcrReviewPage() {
     );
 
     const audit = useMemo(
-        () => auditSamples(photoWords, ranges, validPrefixes, auditCtx),
-        [photoWords, ranges, validPrefixes, auditCtx],
+        () => auditSamples(auditWords, ranges, validPrefixes, auditCtx),
+        [auditWords, ranges, validPrefixes, auditCtx],
     );
     const analyzer = useMemo(
-        () => analyzeSamples(photoWords, ranges, validPrefixes, auditCtx, audit.anomalyIds),
-        [photoWords, ranges, validPrefixes, auditCtx, audit.anomalyIds],
+        () => analyzeSamples(auditWords, ranges, validPrefixes, auditCtx, audit.anomalyIds),
+        [auditWords, ranges, validPrefixes, auditCtx, audit.anomalyIds],
     );
-    const adapt = useMemo(() => adaptAnalyzer(analyzer, photoWords), [analyzer, photoWords]);
+    const adapt = useMemo(() => adaptAnalyzer(analyzer, auditWords), [analyzer, auditWords]);
     const anomalySet = useMemo(() => new Set(audit.anomalyIds), [audit]);
     const notOnPhotoSet = useMemo(() => new Set(adapt.notOnPhotoIds), [adapt]);
     const duplicateSet = useMemo(() => new Set(audit.duplicateIds), [audit]);
@@ -283,7 +288,7 @@ export default function OcrReviewPage() {
         photoSampleCount: adapt.photoSamples.length,
         anomalyIds: audit.anomalyIds,
         links,
-        words: photoWords,
+        words: auditWords,
         setActiveSample,
         setActiveField,
         laboratoryPrefixes,
@@ -552,7 +557,7 @@ export default function OcrReviewPage() {
                                 rangesCount={ranges.length}
                                 audit={panelAudit}
                                 merged={analyzer.merged}
-                                parseErrors={parseErrors}
+                                parseErrors={ranges.filter((r) => !r.prefix).map((r) => r.rawInput)}
                                 rangeInput={rangeInput}
                                 onRangeInputChange={(v) => {
                                     setRangeInput(v);

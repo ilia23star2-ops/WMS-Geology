@@ -2,6 +2,7 @@
  * Хелперы диапазонов проб OCR (вынесено из OcrReviewPage, 6e-2-web-fix5).
  * Чистая логика, без UI — покрывается тестами.
  */
+import { rangeNumbers, type AuditRange } from "./ocrSampleAudit";
 import type { SampleGroup } from "../api/ocr";
 import type { RangeEntry } from "../components/ocr/RangesTable";
 
@@ -65,6 +66,7 @@ export function buildSampleGroups(
 ): SampleGroup[] {
     const out: SampleGroup[] = [];
     for (const r of ranges) {
+        if (!r.prefix) continue;
         const wellName = hasIncoming ? null : r.middle;
         const skipped = new Set(r.skippedSeqs);
         const selected = new Set(r.selectedSeqs);
@@ -74,4 +76,22 @@ export function buildSampleGroups(
         out.push(...groupSeqsToRanges(r, selArr, "SELECTED", wellName));
     }
     return out;
+}
+/** Число проб в списке: разбираемые номера + по одной на raw-строку. */
+export function listSampleCount(ranges: AuditRange[]): number {
+    let n = 0;
+    for (const r of ranges) {
+        if (!r.prefix) n += 1;
+        else n += rangeNumbers(r).length;
+    }
+    return n;
+}
+
+/** Сырой токен содержал ошибку, которую нормализация исправила (i→1, кириллица префикса). */
+export function tokenWasAutoCorrected(raw: string): boolean {
+    const compact = (raw ?? "").toUpperCase().replace(/s+/g, "");
+    if (!compact) return false;
+    if (/[OILІО](?=[0-9])/.test(compact)) return true;
+    const head = (compact.match(/^[A-ZА-ЯЁ]+/) ?? [""])[0];
+    return /[А-ЯЁ]/.test(head);
 }

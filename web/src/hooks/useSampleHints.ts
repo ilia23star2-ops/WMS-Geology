@@ -23,7 +23,7 @@ import {
 } from "../utils/ocrSampleHints";
 import { checkPrefixes, type PrefixIssue } from "../utils/samplePrefixCheck";
 import { parseSampleInput } from "../utils/parseSampleInput";
-import { makeAllSeqs } from "../utils/ocrRangeHelpers";
+import { listSampleCount, makeAllSeqs } from "../utils/ocrRangeHelpers";
 
 export interface AnomalyChip {
     number: string;
@@ -90,7 +90,7 @@ export function useSampleHints({
     );
 
     const countMismatch = useMemo<CountMismatch | null>(() => {
-        const listCount = candidates.length;
+        const listCount = listSampleCount(ranges);
         if (photoSampleCount <= 0 || listCount <= 0) return null;
         if (listCount === photoSampleCount) return null;
         const diff = listCount - photoSampleCount;
@@ -103,7 +103,7 @@ export function useSampleHints({
                     ? `Лишних: ${diff} — проверь дубли и номера, которых нет на фото.`
                     : `Не хватает: ${-diff} — внеси пробы с фото.`),
         };
-    }, [candidates.length, photoSampleCount]);
+    }, [ranges, photoSampleCount]);
 
     const anomalies = useMemo<AnomalyChip[]>(() => {
         const ids = new Set(anomalyIds);
