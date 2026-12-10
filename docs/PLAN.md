@@ -597,3 +597,6 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - [ ] ocr-lexicon-constraint: Tesseract whitelist/словарь форматов на бэкенде.
 - [ ] ocr-preprocess: препроцессинг зон (deskew/CLAHE/бинаризация/апскейл).
 - [ ] ocr-ensemble: два движка + голосование (требует обсуждения).
+
+- [x] fix/3.x-ocr-canonicalizer-structural (5 заходов) — влита 2026-12-10.
+- [ ] fix/3.x-ocr-visualization — единая палитра фото=список, клик по чипу → бокс, подготовленный текст на фото, номер строки = бейдж, простое поле номера.
