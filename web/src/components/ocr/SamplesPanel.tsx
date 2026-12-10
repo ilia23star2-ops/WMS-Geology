@@ -47,6 +47,7 @@ export default function SamplesPanel({
     onHintView,
     onHintFix,
     onPrefixClick,
+    merged,
 }: {
     rangesCount: number;
     audit: SampleAudit;
@@ -78,6 +79,7 @@ export default function SamplesPanel({
     onHintView: (rangeId: string) => void;
     onHintFix: (hint: SampleHint) => void;
     onPrefixClick: (rangeId: string) => void;
+    merged: { index: number; bbox: number[][]; expected: number }[];
 }) {
     return (
         <>
@@ -135,6 +137,7 @@ export default function SamplesPanel({
                 onHintView={onHintView}
                 onHintFix={onHintFix}
                 onPrefixClick={onPrefixClick}
+                merged={merged}
             />
         </>
     );
