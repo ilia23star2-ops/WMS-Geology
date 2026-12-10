@@ -86,3 +86,12 @@ export function listSampleCount(ranges: AuditRange[]): number {
     }
     return n;
 }
+
+/** Сырой токен содержал ошибку, которую нормализация исправила (i→1, кириллица префикса). */
+export function tokenWasAutoCorrected(raw: string): boolean {
+    const compact = (raw ?? "").toUpperCase().replace(/s+/g, "");
+    if (!compact) return false;
+    if (/[OILІО](?=[0-9])/.test(compact)) return true;
+    const head = (compact.match(/^[A-ZА-ЯЁ]+/) ?? [""])[0];
+    return /[А-ЯЁ]/.test(head);
+}

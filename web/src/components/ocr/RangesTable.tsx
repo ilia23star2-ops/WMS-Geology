@@ -3,6 +3,7 @@
  * Клик по строке — переход к боксу на фото; цвет строки = цвет её статуса.
  * fix6: статусы «дубль» (красный, блокер) и «нет на фото» (серо-синий, курсив).
  */
+import { tokenWasAutoCorrected } from "../../utils/ocrRangeHelpers";
 import { Fragment, type MutableRefObject } from "react";
 import {
     Box,
@@ -108,9 +109,11 @@ export default function RangesTable({
                                     isDuplicate || isAnomaly || isNotOnPhoto || r.prefix === "";
                                 const rowColor = isProblem
                                     ? DUPLICATE_COLOR
-                                    : rowStatus
-                                        ? STATUS_COLORS[rowStatus]
-                                        : null;
+                                    : tokenWasAutoCorrected(r.rawInput)
+                                        ? "#8E24AA"
+                                        : rowStatus
+                                            ? STATUS_COLORS[rowStatus]
+                                            : null;
                                 const rowLabel = isDuplicate
                                     ? "дубль — такой номер уже есть в списке, удали лишнюю строку"
                                     : isAnomaly
