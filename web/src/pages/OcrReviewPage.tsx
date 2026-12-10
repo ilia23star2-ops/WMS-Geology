@@ -248,6 +248,10 @@ export default function OcrReviewPage() {
     const duplicateSet = useMemo(() => new Set(audit.duplicateIds), [audit]);
     const sampleNumbers = useMemo(() => rangeNumberSet(ranges), [ranges]);
 
+    const sampleOrder = useMemo(
+        () => new Map(analyzer.entries.map((e) => [e.index, e.order])),
+        [analyzer],
+    );
     const links = adapt.links;
     const linksByRange = useMemo(() => {
         const m = new Map<string, SampleWordLink[]>();
@@ -280,7 +284,6 @@ export default function OcrReviewPage() {
         anomalyIds: audit.anomalyIds,
         links,
         words: photoWords,
-        wordRefs,
         setActiveSample,
         setActiveField,
         laboratoryPrefixes,
@@ -334,17 +337,8 @@ export default function OcrReviewPage() {
     };
 
     const focusSampleFromRow = (rangeId: string) => {
-        const ls = linksByRange.get(rangeId) ?? [];
-        const first = ls[0];
         sampleHints.focusRange(rangeId);
         setActiveField("sample");
-        if (first) {
-            wordRefs.current.get(first.index)?.scrollIntoView({
-                block: "center",
-                inline: "center",
-                behavior: "smooth",
-            });
-        }
     };
 
     const handleBboxClick = (type: string) => {
@@ -476,6 +470,7 @@ export default function OcrReviewPage() {
                         sampleNumbers={sampleNumbers}
                         validPrefixes={validPrefixes}
                         links={links}
+                        sampleOrder={sampleOrder}
                         wordRefs={wordRefs}
                         edits={tokenEdits.edits}
                         activeWordIndex={sampleHints.activeWordIndex}

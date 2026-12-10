@@ -121,6 +121,7 @@ export default function ImageWithBboxes({
     onEditWord,
     onBboxClick,
     onSampleClick,
+    sampleOrder,
 }: {
     task: OcrTask;
     activeField: string | null;
@@ -136,6 +137,7 @@ export default function ImageWithBboxes({
     onEditWord: (index: number, text: string) => void;
     onBboxClick: (type: string) => void;
     onSampleClick: (link: SampleWordLink) => void;
+    sampleOrder?: Map<number, number>;
 }) {
     const imgRef = useRef<HTMLImageElement | null>(null);
     const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -657,6 +659,18 @@ export default function ImageWithBboxes({
                                                     style={{ pointerEvents: "none" }}
                                                 />
                                             )}
+                                            {editor && editor.index === i && (
+                                                <rect
+                                                    x={Math.min(...xs) - dims.h / 300 / scale}
+                                                    y={Math.min(...ys) - dims.h / 300 / scale}
+                                                    width={Math.max(...xs) - Math.min(...xs) + dims.h / 150 / scale}
+                                                    height={Math.max(...ys) - Math.min(...ys) + dims.h / 150 / scale}
+                                                    fill="none"
+                                                    stroke={EDIT_COLOR}
+                                                    strokeWidth={dims.h / 250 / scale}
+                                                    style={{ pointerEvents: "none" }}
+                                                />
+                                            )}
                                             {isEdited && (
                                                 <text
                                                     x={Math.min(...xs)}
@@ -667,6 +681,27 @@ export default function ImageWithBboxes({
                                                 >
                                                     ✎
                                                 </text>
+                                            )}
+                                            {sampleOrder?.get(i) != null && (
+                                                <g style={{ pointerEvents: "none" }}>
+                                                    <circle
+                                                        cx={Math.min(...xs) - dims.h / 60 / scale}
+                                                        cy={(Math.min(...ys) + Math.max(...ys)) / 2}
+                                                        r={dims.h / 90 / scale}
+                                                        fill="#1E3A5F"
+                                                    />
+                                                    <text
+                                                        x={Math.min(...xs) - dims.h / 60 / scale}
+                                                        y={(Math.min(...ys) + Math.max(...ys)) / 2}
+                                                        fill="#fff"
+                                                        fontSize={dims.h / 70 / scale}
+                                                        textAnchor="middle"
+                                                        dominantBaseline="central"
+                                                        fontWeight={700}
+                                                    >
+                                                        {sampleOrder.get(i)}
+                                                    </text>
+                                                </g>
                                             )}
                                         </g>
                                     );
@@ -704,6 +739,12 @@ export default function ImageWithBboxes({
                                 boxShadow: 3,
                             }}
                         >
+                            {task.raw_ocr_data?.words[editor.index]?.text &&
+                                task.raw_ocr_data.words[editor.index].text !== editor.text && (
+                                <Typography variant="caption" sx={{ color: "text.secondary", fontFamily: "monospace", display: "block" }}>
+                                    OCR: {task.raw_ocr_data.words[editor.index].text}
+                                </Typography>
+                            )}
                             <TextField
                                 size="small"
                                 fullWidth

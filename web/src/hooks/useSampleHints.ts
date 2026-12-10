@@ -9,7 +9,6 @@ import {
     useMemo,
     useState,
     type Dispatch,
-    type MutableRefObject,
     type SetStateAction,
 } from "react";
 
@@ -44,7 +43,6 @@ interface Options {
     anomalyIds: string[];
     links: SampleWordLink[];
     words: OcrWord[];
-    wordRefs: MutableRefObject<Map<number, SVGPolygonElement | null>>;
     setActiveSample: (value: string | null) => void;
     setActiveField: (value: string | null) => void;
     laboratoryPrefixes: string[];
@@ -61,7 +59,6 @@ export function useSampleHints({
     anomalyIds,
     links,
     words,
-    wordRefs,
     setActiveSample,
     setActiveField,
     laboratoryPrefixes,
@@ -119,22 +116,12 @@ export function useSampleHints({
         return out;
     }, [ranges, anomalyIds]);
 
-    const scrollToWord = (index: number) => {
-        window.setTimeout(() => {
-            wordRefs.current.get(index)?.scrollIntoView({
-                block: "center",
-                inline: "center",
-                behavior: "smooth",
-            });
-        }, 60);
-    };
 
     /** Обвести ОДИН бокс и подсветить строку номером из списка. */
     const highlight = (index: number, listNumber: string) => {
         setActiveWordIndex(index >= 0 ? index : null);
         setActiveSample(listNumber);
         setActiveField("sample");
-        if (index >= 0) scrollToWord(index);
     };
 
     /** Клик по слову на фото — обводим именно его. */
