@@ -56,3 +56,9 @@ def test_applied_threshold_two(user):
 def test_scalar_memory_untouched(user):
     learn_char_pairs([{'original': 'KBS1S9', 'clean': 'KBS159'}], user)
     assert OcrMemoryEntry.objects.filter(zone_type='site').count() == 0
+
+@pytest.mark.django_db
+def test_sample_char_choice_valid(user):
+    learn_char_pairs([{'original': 'KBS1S9', 'clean': 'KBS159'}], user)
+    entry = OcrMemoryEntry.objects.get(zone_type='sample_char')
+    entry.full_clean()
