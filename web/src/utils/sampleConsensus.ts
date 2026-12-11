@@ -19,6 +19,9 @@ export interface ConsensusResult {
     deviations: number;
     support: number;
     lowConf: boolean;
+    proposed: string | null;
+    lengthOutlier: boolean;
+    seqAnomaly: boolean;
 }
 
 const SEQ_DIGITS = 3;
@@ -46,6 +49,9 @@ export function analyzeConsensus(
         deviations: 0,
         support: 0,
         lowConf: t.confidence < CONF_LOW,
+        proposed: null,
+        lengthOutlier: false,
+        seqAnomaly: false,
     }));
     for (const [key, idxs] of groups) {
         const lens = idxs.map((i) => tokens[i].text.length).sort((a, b) => a - b);
@@ -75,6 +81,12 @@ export function analyzeConsensus(
         const confident = chars.filter((c) => c !== "?").length;
         const valid = voters.length >= 2 && confident >= posCount * SUPPORT_MIN;
         const consensus = valid ? chars.join("") : null;
+        const seqFlags = new Set<number>();
+        let prevSeq = -1;
+        for (const i of idxs) {
+            const s = parseInt(tokens[i].text.slice(-SEQ_DIGITS), 10);
+            if (!isNaN(s)) { if (s <= prevSeq) seqFlags.add(i); prevSeq = s; }
+        }
         for (const i of idxs) {
             const t = tokens[i].text;
             let dev = 0;
@@ -84,7 +96,10 @@ export function analyzeConsensus(
                 const c = chars[p];
                 if (c !== "?" && t[p] !== c) dev++;
             }
-            out[i] = { ...out[i], consensus, deviations: dev, support };
+            const proposed = valid && consensus !== null && !consensus.includes("?") && dev >= 1 && dev <= 2 && t.length === modalLen
+                ? consensus + t.slice(modalLen - SEQ_DIGITS)
+                : null;
+            out[i] = { ...out[i], consensus, deviations: dev, support, proposed, lengthOutlier: t.length !== modalLen, seqAnomaly: seqFlags.has(i) };
         }
     }
     return out;

@@ -42,4 +42,20 @@ describe("analyzeConsensus", () => {
         const r = analyzeConsensus([T("KBS114012119", 0.9)], ["KBS"]);
         expect(r[0].consensus).toBeNull();
     });
+
+    it("уверенный консенсус предлагает правку, хвост сохраняется", () => {
+        expect(res[1].proposed).toBe("KBS114012122");
+        expect(res[2].proposed).toBe("KBS114012123");
+    });
+    it("длина вне моды внутри группы помечается", () => {
+        const r = analyzeConsensus([T("KBS114012119", 0.9), T("KBS114012140", 0.9), T("KBS11401214", 0.9)], ["KBS"]);
+        expect(r[0].lengthOutlier).toBe(false);
+        expect(r[2].lengthOutlier).toBe(true);
+    });
+    it("нарастание: пропуски ок, убывание — аномалия", () => {
+        const r = analyzeConsensus([T("KBS114012119", 0.9), T("KBS114012140", 0.9), T("KBS114012133", 0.9)], ["KBS"]);
+        expect(r[0].seqAnomaly).toBe(false);
+        expect(r[1].seqAnomaly).toBe(false);
+        expect(r[2].seqAnomaly).toBe(true);
+    });
 });
