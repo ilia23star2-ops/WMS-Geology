@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 48754453366
-- ветка: fix/3.x-ocr-photo-canon
+- run: 48758372660
+- ветка: feature/3.x-migration
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
+| Web (React) | success | — |
 | Backend (Django) | success | — |
 | Mobile (Flutter) | success | — |
-| Web (React) | success | — |
 | Report (agent) | in_progress | — |
