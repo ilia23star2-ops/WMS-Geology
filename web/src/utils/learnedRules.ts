@@ -3,6 +3,8 @@
  * Пары «буква→цифра» из правок raw→clean копятся в localStorage (глобально),
  * применяются после порога count>=2 (защита от единичной опечатки).
  */
+import { apiClient } from "../api/client";
+
 const KEY = "wms-ocr-learned";
 const MIN_COUNT = 2;
 
@@ -77,4 +79,26 @@ export function learnedMap(): Map<string, string> {
 }
 export function invalidateLearned(): void {
     cache = null;
+}
+
+/** Читает применённые пары с сервера; при недоступности оставляет локальный кэш. */
+export async function syncLearnedFromServer(): Promise<boolean> {
+    try {
+        const res = await apiClient.get("/ocr/char-rules/");
+        const applied = (res.data?.applied ?? []) as { from: string; to: string }[];
+        cache = new Map(applied.map((p) => [p.from, p.to]));
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/** Отправляет правки на сервер и обновляет кэш применённых пар. */
+export async function pushLearnedToServer(edits: { original: string; clean: string }[]): Promise<void> {
+    try {
+        await apiClient.post("/ocr/char-rules/", { edits });
+        await syncLearnedFromServer();
+    } catch {
+        /* offline: остаёмся на localStorage */
+    }
 }
