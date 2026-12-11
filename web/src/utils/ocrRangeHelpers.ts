@@ -122,3 +122,12 @@ export function makeRawRange(clean: string): RangeEntry {
         selectedSeqs: [],
     };
 }
+
+export const SAMPLE_COLOR_ATTENTION = "#F9A825";
+/** Цвет оценки повреждения: ok=зелёный, attention=жёлтый, bad=красный, fixed=фиолетовый. */
+export function sampleGradeColor(grade: "ok" | "attention" | "bad" | "fixed"): string {
+    if (grade === "fixed") return SAMPLE_COLOR_FIXED;
+    if (grade === "attention") return SAMPLE_COLOR_ATTENTION;
+    if (grade === "bad") return SAMPLE_COLOR_PROBLEM;
+    return SAMPLE_COLOR_OK;
+}
