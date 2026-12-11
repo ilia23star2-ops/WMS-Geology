@@ -167,6 +167,7 @@ export default function OcrReviewPage() {
     });
 
     const tokenEdits = useOcrTokenEdits({
+        taskId: Number(id ?? 0),
         words: photoWords,
         ranges,
         setRanges,
