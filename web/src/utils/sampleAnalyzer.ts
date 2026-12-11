@@ -23,6 +23,7 @@ import {
 } from "./ocrSampleAudit";
 import { canonicalizeRows } from "./sampleCanonicalizer";
 import { tokenWasAutoCorrected } from "./ocrRangeHelpers";
+import { analyzeConsensus } from "./sampleConsensus";
 
 export type WordClass = "sample" | "scalar" | "noise";
 export type RangeStatus = "duplicate" | "anomaly" | "not-on-photo" | "covered" | "unknown";
@@ -134,6 +135,11 @@ export function analyzeSamples(
     const modalLen = refNums.length
         ? refNums.map((n) => n.length).sort((a, b) => a - b)[Math.floor(refNums.length / 2)]
         : 0;
+    const consList = analyzeConsensus(
+        entries.map((e) => ({ text: e.number, confidence: e.confidence })),
+        validPrefixes,
+    );
+    const consByIndex = new Map(entries.map((e, i) => [e.index, consList[i]]));
     for (const e of entries) {
         const pf = validPrefixes.find((pp) => e.number.startsWith(pp));
         const tail = pf ? e.number.slice(pf.length) : null;
@@ -151,9 +157,18 @@ export function analyzeSamples(
             grades.set(e.index, "ok");
             continue;
         }
+        const cons = consByIndex.get(e.index);
+        let consGrade: SampleGrade | null = null;
+        if (cons && cons.consensus !== null) {
+            if (cons.deviations === 0) consGrade = "ok";
+            else if (cons.deviations > 2) consGrade = "bad";
+            else consGrade = cons.consensus.includes("?") ? "attention" : "fixed";
+        }
         const damage = Math.min(...refNums.slice(0, 40).map((r) => lev(e.number, r)));
         const lenDiff = Math.abs(e.number.length - modalLen);
-        grades.set(e.index, damage <= 2 && lenDiff <= 2 ? "attention" : "bad");
+        const listGrade: SampleGrade = listNums.length === 0 ? "ok" : damage <= 2 && lenDiff <= 2 ? "attention" : "bad";
+        const sev = (g: SampleGrade) => (g === "bad" ? 3 : g === "attention" ? 2 : g === "fixed" ? 1 : 0);
+        grades.set(e.index, consGrade === null ? listGrade : sev(consGrade) >= sev(listGrade) ? consGrade : listGrade);
     }
 
     // Связка один-к-одному: точный матч, затем терпимый; строка не переиспользуется.
