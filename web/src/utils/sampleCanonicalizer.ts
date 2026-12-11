@@ -85,7 +85,7 @@ function piecesOf(w: OcrWord, index: number, pitch: number): Piece[] {
     return out;
 }
 
-const CYR_LAT: Record<string, string> = { А:"A", В:"B", Б:"B", Е:"E", Ё:"E", К:"K", М:"M", Н:"H", О:"O", Р:"P", С:"C", Т:"T", У:"Y", Х:"X", І:"I", Ѕ:"S", Ј:"J" };
+const CYR_LAT: Record<string, string> = { А:"A", В:"B", Б:"B", Е:"E", Э:"E", Ё:"E", К:"K", М:"M", Н:"H", О:"O", Р:"P", С:"C", Т:"T", У:"Y", Х:"X", І:"I", Ѕ:"S", Ј:"J" };
 /** В пробах только латиница: кириллица = ошибка OCR, меняем по визуальному двойнику. */
 export function cyrToLat(s: string): string {
     return s.replace(/[А-ЯЁІЅЈ]/g, (ch) => CYR_LAT[ch] ?? ch);
@@ -156,4 +156,9 @@ export function canonicalizeRows(
     }
     rows.forEach((r, i) => { r.badge = i + 1; });
     return { rows, pitch };
+}
+/** Lossless-канон одного токена: регистр/пробелы/кириллица→латиница.
+ * Цифры и разделители НЕ трогает — правки делает анализатор (палитра А). */
+export function canonTokenLossless(raw: string): string {
+    return cyrToLat((raw ?? "").toUpperCase().replace(/\s+/g, ""));
 }
