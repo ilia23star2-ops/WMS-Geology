@@ -1,6 +1,7 @@
 /** Палитра А через консенсус в анализаторе (analyzer-consensus, заход 2). */
 import { describe, expect, it } from "vitest";
 import type { OcrWord, OcrZone } from "../api/ocr";
+import type { AuditRange } from "./ocrSampleAudit";
 import { analyzeSamples } from "./sampleAnalyzer";
 
 const zone = { type: "sample", bbox: [[0, 0], [1000, 0], [1000, 2000], [0, 2000]] } as OcrZone;
@@ -14,9 +15,10 @@ const WORDS = [
     w("KBS114012141", 310, 0.94),
     w("RESF[01212", 410, 0.38),
 ];
+const RANGES: AuditRange[] = [119, 133, 140, 141].map((s) => ({ id: "r" + s, prefix: "KBS", middle: "114012", sequenceFrom: s, sequenceTo: s, sequenceDigits: 3, skippedSeqs: [] } as AuditRange));
 
-describe("analyzeSamples + консенсус (палитра А)", () => {
-    const res = analyzeSamples(WORDS, [], ["KBS"], { zones: [zone] });
+describe("analyzeSamples + консенсус (бинарно)", () => {
+    const res = analyzeSamples(WORDS, RANGES, ["KBS"], { zones: [zone] });
     it("чистая группа: зелёный", () => {
         expect(res.grades.get(0)).toBe("ok");
         expect(res.grades.get(1)).toBe("ok");
@@ -25,7 +27,7 @@ describe("analyzeSamples + консенсус (палитра А)", () => {
         expect(res.grades.get(4)).toBe("bad");
     });
     it("одиночная чистая проба: fallback списка даёт зелёный", () => {
-        const one = analyzeSamples([w("KBS114012119", 10, 0.9)], [], ["KBS"], { zones: [zone] });
+        const one = analyzeSamples([w("KBS114012119", 10, 0.9)], RANGES.slice(0, 1), ["KBS"], { zones: [zone] });
         expect(one.grades.get(0)).toBe("ok");
     });
 });

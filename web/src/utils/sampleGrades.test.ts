@@ -1,90 +1,59 @@
-/** Оценки повреждения (analyzer-grading, заход 2). */
+/** Бинарные ошибки проб (list-photo-sync, заход 3). */
 import { describe, expect, it } from "vitest";
 import type { OcrWord } from "../api/ocr";
-import type { AuditContext } from "./ocrSampleAudit";
+import type { AuditContext, AuditRange } from "./ocrSampleAudit";
 import { adaptAnalyzer, analyzeSamples } from "./sampleAnalyzer";
-import { SAMPLE_COLOR_ATTENTION, SAMPLE_COLOR_FIXED, sampleGradeColor } from "./ocrRangeHelpers";
+import { SAMPLE_COLOR_OK, SAMPLE_COLOR_PROBLEM, sampleGradeColor } from "./ocrRangeHelpers";
 
 function w(text: string, x: number, y: number, wid: number, hei: number, conf = 0.9): OcrWord {
     return { text, confidence: conf, bbox: [[x, y], [x + wid, y], [x + wid, y + hei], [x, y + hei]] } as OcrWord;
 }
 const ZONE: AuditContext = { zones: [{ type: "sample", bbox: [[0, 0], [9999, 0], [9999, 9999], [0, 9999]] }] };
+const R = (seq: number): AuditRange =>
+    ({ id: "r" + seq, prefix: "KBS", middle: "114012", sequenceFrom: seq, sequenceTo: seq, sequenceDigits: 3, skippedSeqs: [] } as AuditRange);
 
-describe("grades", () => {
-    it("эталонный чистый токен → ok", () => {
-        const res = analyzeSamples(
-            [w("KBS114012119", 100, 100, 120, 96), w("KBS114012120", 100, 200, 120, 96), w("KBS114012121", 100, 300, 120, 96)],
-            [], ["KBS"], ZONE,
-        );
+describe("бинарные ошибки", () => {
+    it("чистая проба, покрытая списком → ok, причин нет", () => {
+        const words = [w("KBS114012119", 100, 100, 120, 96), w("KBS114012120", 100, 200, 120, 96)];
+        const res = analyzeSamples(words, [R(119), R(120)], ["KBS"], ZONE);
         expect(res.grades.get(0)).toBe("ok");
+        expect(res.errorReasons.get(0)).toEqual([]);
     });
-    it("авто-исправленный → fixed", () => {
-        const res = analyzeSamples(
-            [w("KBS114012119", 100, 100, 120, 96), w("KBS114012120", 100, 200, 120, 96), w("KBS114012121", 100, 300, 120, 96), w("KBSi14012136", 100, 400, 120, 96)],
-            [], ["KBS"], ZONE,
-        );
-        expect(res.grades.get(3)).toBe("fixed");
+    it("нет в списке → bad с причиной", () => {
+        const words = [w("KBS114012119", 100, 100, 120, 96), w("KBS114012120", 100, 200, 120, 96)];
+        const res = analyzeSamples(words, [], ["KBS"], ZONE);
+        expect(res.grades.get(0)).toBe("bad");
+        expect(res.errorReasons.get(0)).toContain("нет в списке");
     });
-    it("мелкое повреждение (1 знак) → attention", () => {
-        const res = analyzeSamples(
-            [w("KBS114012119", 100, 100, 120, 96), w("KBS114012120", 100, 200, 120, 96), w("KBS114012121", 100, 300, 120, 96), w("KBS114012128", 100, 400, 120, 96)],
-            [
-                { id: "a", prefix: "KBS", middle: "114012", sequenceFrom: 119, sequenceTo: 119, sequenceDigits: 3, skippedSeqs: [] },
-                { id: "b", prefix: "KBS", middle: "114012", sequenceFrom: 120, sequenceTo: 120, sequenceDigits: 3, skippedSeqs: [] },
-                { id: "c", prefix: "KBS", middle: "114012", sequenceFrom: 121, sequenceTo: 121, sequenceDigits: 3, skippedSeqs: [] },
-            ], ["KBS"], ZONE,
-        );
-        expect(res.grades.get(3)).toBe("attention");
+    it("разделитель в хвосте → bad «не разбирается»", () => {
+        const words = [w("KBS114012119", 100, 100, 120, 96), w("KBS11-012120", 100, 200, 120, 96)];
+        const res = analyzeSamples(words, [R(119)], ["KBS"], ZONE);
+        expect(res.grades.get(1)).toBe("bad");
+        expect(res.errorReasons.get(1)).toContain("не разбирается");
     });
-    it("префикс не из справочника → bad", () => {
-        const res = analyzeSamples(
-            [w("KBS114012119", 100, 100, 120, 96), w("KBS114012120", 100, 200, 120, 96), w("KBS114012121", 100, 300, 120, 96), w("QQQ114012119", 100, 400, 120, 96)],
-            [], ["KBS"], ZONE,
-        );
-        expect(res.grades.get(3)).toBe("bad");
+    it("повреждение номера (1 знак к списку) → bad", () => {
+        const words = [w("KBS114012119", 100, 100, 120, 96), w("KBS114012128", 100, 200, 120, 96)];
+        const res = analyzeSamples(words, [R(119), R(120)], ["KBS"], ZONE);
+        expect(res.grades.get(1)).toBe("bad");
+        expect(res.errorReasons.get(1)).toContain("повреждение номера");
     });
-    it("холодный старт (<3 эталонов) → без жёлтого", () => {
-        const res = analyzeSamples(
-            [w("KBS114012119", 100, 100, 120, 96), w("KBS114012120", 100, 200, 120, 96)],
-            [], ["KBS"], ZONE,
-        );
-        expect(res.grades.get(0)).toBe("ok");
+    it("авто-исправленный двойник, покрытый списком → ok", () => {
+        const words = [w("KBS114012119", 100, 100, 120, 96), w("KBSi14012120", 100, 200, 120, 96)];
+        const res = analyzeSamples(words, [R(119), R(120)], ["KBS"], ZONE);
         expect(res.grades.get(1)).toBe("ok");
     });
 });
 
-describe("sampleGradeColor", () => {
-    it("attention → жёлтый", () => expect(sampleGradeColor("attention")).toBe(SAMPLE_COLOR_ATTENTION));
-    it("fixed → фиолетовый", () => expect(sampleGradeColor("fixed")).toBe(SAMPLE_COLOR_FIXED));
-});
-describe("adaptAnalyzer: grade в связке", () => {
-    it("link чистой пробы несёт ok", () => {
-        const words = [w("KBS114012119", 100, 100, 120, 96), w("KBS114012120", 100, 200, 120, 96), w("KBS114012121", 100, 300, 120, 96)];
-        const ranges = [
-            { id: "a", prefix: "KBS", middle: "114012", sequenceFrom: 119, sequenceTo: 119, sequenceDigits: 3, skippedSeqs: [] },
-            { id: "b", prefix: "KBS", middle: "114012", sequenceFrom: 120, sequenceTo: 120, sequenceDigits: 3, skippedSeqs: [] },
-            { id: "c", prefix: "KBS", middle: "114012", sequenceFrom: 121, sequenceTo: 121, sequenceDigits: 3, skippedSeqs: [] },
-        ];
-        const res = analyzeSamples(words, ranges, ["KBS"], ZONE);
-        const ad = adaptAnalyzer(res, words);
-        expect(ad.links.find((l) => l.index === 0)?.grade).toBe("ok");
-        expect(ad.links.find((l) => l.index === 2)?.grade).toBe("ok");
-    });
+describe("sampleGradeColor бинарно", () => {
+    it("ok → зелёный", () => expect(sampleGradeColor("ok")).toBe(SAMPLE_COLOR_OK));
+    it("bad → красный", () => expect(sampleGradeColor("bad")).toBe(SAMPLE_COLOR_PROBLEM));
 });
 
-describe("пороги повреждения", () => {
-    it("разделитель в хвосте → bad (красный)", () => {
-        const res = analyzeSamples(
-            [w("KBS114012119", 100, 100, 120, 96), w("KBS114012120", 100, 200, 120, 96), w("KBS114012121", 100, 300, 120, 96), w("KBS11-012123", 100, 400, 120, 96)],
-            [], ["KBS"], ZONE,
-        );
-        expect(res.grades.get(3)).toBe("bad");
-    });
-    it("чистый формат с низкой уверенностью → ok (зелёный)", () => {
-        const res = analyzeSamples(
-            [w("KBS114012119", 100, 100, 120, 96, 0.4), w("KBS114012120", 100, 200, 120, 96, 0.4), w("KBS114012121", 100, 300, 120, 96, 0.4)],
-            [], ["KBS"], ZONE,
-        );
-        expect(res.grades.get(0)).toBe("ok");
+describe("adaptAnalyzer: grade в связке", () => {
+    it("link чистой покрытой пробы несёт ok", () => {
+        const words = [w("KBS114012119", 100, 100, 120, 96), w("KBS114012120", 100, 200, 120, 96)];
+        const res = analyzeSamples(words, [R(119), R(120)], ["KBS"], ZONE);
+        const ad = adaptAnalyzer(res, words);
+        expect(ad.links.find((l) => l.index === 0)?.grade).toBe("ok");
     });
 });

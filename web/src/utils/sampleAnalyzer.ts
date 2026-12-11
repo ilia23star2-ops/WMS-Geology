@@ -22,7 +22,6 @@ import {
     type SampleWordStatus,
 } from "./ocrSampleAudit";
 import { canonicalizeRows } from "./sampleCanonicalizer";
-import { tokenWasAutoCorrected } from "./ocrRangeHelpers";
 import { analyzeConsensus } from "./sampleConsensus";
 
 export type WordClass = "sample" | "scalar" | "noise";
@@ -43,6 +42,7 @@ export interface AnalyzerResult {
     wordClass: Map<number, WordClass>;
     rangeStatus: Map<string, RangeStatus>;
     grades: Map<number, SampleGrade>;
+    errorReasons: Map<number, string[]>;
     merged: { index: number; bbox: number[][]; expected: number }[];
     counts: {
         photo: number;
@@ -119,7 +119,6 @@ export function analyzeSamples(
     });
 
     const grades = new Map<number, SampleGrade>();
-    const rawOf = (i: number) => words[i]?.text ?? "";
     const cleanFormatOf = (n: string) => {
         const pf = validPrefixes.find((pp) => n.startsWith(pp));
         return pf ? /^[0-9]+$/.test(n.slice(pf.length)) : false;
@@ -127,48 +126,36 @@ export function analyzeSamples(
     const listNums = ranges
         .flatMap((r) => rangeNumbers(r).map((x) => normalizeToken(x, validPrefixes)))
         .filter(cleanFormatOf);
-    const refNums = listNums.length
-        ? listNums
-        : entries
-            .filter((e) => !tokenWasAutoCorrected(rawOf(e.index)) && e.confidence >= 0.75 && cleanFormatOf(e.number))
-            .map((e) => e.number);
-    const modalLen = refNums.length
-        ? refNums.map((n) => n.length).sort((a, b) => a - b)[Math.floor(refNums.length / 2)]
-        : 0;
+    const refNums = listNums;
     const consList = analyzeConsensus(
         entries.map((e) => ({ text: e.number, confidence: e.confidence })),
         validPrefixes,
     );
     const consByIndex = new Map(entries.map((e, i) => [e.index, consList[i]]));
+    const errorReasons = new Map<number, string[]>();
     for (const e of entries) {
         const pf = validPrefixes.find((pp) => e.number.startsWith(pp));
         const tail = pf ? e.number.slice(pf.length) : null;
         const cleanFormat = tail !== null && /^[0-9]+$/.test(tail);
         // Разделители/буквы в хвосте или чужой префикс = нечитаемый номер → красный.
-        if (!cleanFormat) {
-            grades.set(e.index, "bad");
-            continue;
+        const inList = listNums.includes(e.number);
+        const reasons: string[] = [];
+        if (!cleanFormat) reasons.push("не разбирается");
+        else if (!inList) {
+            const cons = consByIndex.get(e.index);
+            if (!cons || cons.consensus === null) reasons.push("нет консенсуса");
+            else if (cons.deviations > 0) reasons.push("отклонение от группы");
+            if (listNums.length > 0) {
+                const damage = Math.min(...refNums.slice(0, 40).map((r) => lev(e.number, r)));
+                if (damage <= 2) reasons.push("повреждение номера");
+            }
+            reasons.push("нет в списке");
         }
-        if (tokenWasAutoCorrected(rawOf(e.index))) {
-            grades.set(e.index, "fixed");
-            continue;
+        errorReasons.set(e.index, reasons);
+        grades.set(e.index, reasons.length ? "bad" : "ok");
+        if (false) {
+
         }
-        if (refNums.includes(e.number) || refNums.length < 3) {
-            grades.set(e.index, "ok");
-            continue;
-        }
-        const cons = consByIndex.get(e.index);
-        let consGrade: SampleGrade | null = null;
-        if (cons && cons.consensus !== null) {
-            if (cons.deviations === 0) consGrade = "ok";
-            else if (cons.deviations > 2) consGrade = "bad";
-            else consGrade = cons.consensus.includes("?") ? "attention" : "fixed";
-        }
-        const damage = Math.min(...refNums.slice(0, 40).map((r) => lev(e.number, r)));
-        const lenDiff = Math.abs(e.number.length - modalLen);
-        const listGrade: SampleGrade = listNums.length === 0 ? "ok" : damage <= 2 && lenDiff <= 2 ? "attention" : "bad";
-        const sev = (g: SampleGrade) => (g === "bad" ? 3 : g === "attention" ? 2 : g === "fixed" ? 1 : 0);
-        grades.set(e.index, consGrade === null ? listGrade : sev(consGrade) >= sev(listGrade) ? consGrade : listGrade);
     }
 
     // Связка один-к-одному: точный матч, затем терпимый; строка не переиспользуется.
@@ -219,6 +206,7 @@ export function analyzeSamples(
         wordClass,
         rangeStatus,
         grades,
+        errorReasons,
         merged,
         counts: {
             photo: entries.length + merged.length,
