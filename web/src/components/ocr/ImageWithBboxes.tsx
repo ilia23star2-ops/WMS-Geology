@@ -44,7 +44,7 @@ import {
     type OcrZoneType,
 } from "../../api/ocr";
 import { matchesSampleNumber, type SampleWordLink } from "../../utils/ocrSampleAudit";
-import { SAMPLE_COLOR_FIXED, SAMPLE_COLOR_OK, SAMPLE_COLOR_PROBLEM, sampleWordColor } from "../../utils/ocrRangeHelpers";
+import { SAMPLE_COLOR_ATTENTION, SAMPLE_COLOR_FIXED, SAMPLE_COLOR_OK, SAMPLE_COLOR_PROBLEM, sampleGradeColor, sampleWordColor } from "../../utils/ocrRangeHelpers";
 import {
     MAX_SCALE,
     MIN_SCALE,
@@ -123,6 +123,7 @@ export default function ImageWithBboxes({
     onBboxClick,
     onSampleClick,
     sampleOrder,
+    grades,
 }: {
     task: OcrTask;
     activeField: string | null;
@@ -139,6 +140,7 @@ export default function ImageWithBboxes({
     onBboxClick: (type: string) => void;
     onSampleClick: (link: SampleWordLink) => void;
     sampleOrder?: Map<number, number>;
+    grades?: Map<number, "ok" | "attention" | "bad" | "fixed">;
 }) {
     const imgRef = useRef<HTMLImageElement | null>(null);
     const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -597,7 +599,13 @@ export default function ImageWithBboxes({
                                     const isEdited = edits.has(i) && edits.get(i) !== w.text;
                                     const link = linkByIndex.get(i);
                                     const status = link?.status ?? null;
-                                    const statusColor = sampleWordColor(status, w.text ?? "");
+                                    const confirmedByHuman = edits.has(i) && edits.get(i) !== w.text;
+                                    const grade = grades?.get(i) ?? link?.grade;
+                                    const statusColor = confirmedByHuman
+                                        ? SAMPLE_COLOR_OK
+                                        : grade
+                                            ? sampleGradeColor(grade)
+                                            : sampleWordColor(status, edits.get(i) ?? w.text ?? "");
                                     const isActiveSample = activeWordIndex === i;
                                     const isSelectedInList = link != null && activeSample === link.number;
                                     const targetField = link
@@ -607,7 +615,7 @@ export default function ImageWithBboxes({
                                         isActiveSample ||
                                         (activeWordIndex === null && targetField !== null && activeField === targetField);
                                     const fill = statusColor
-                                        ? `${statusColor}${isActiveSample ? "2E" : isActive ? "44" : "24"}`
+                                        ? `${statusColor}${isActiveSample ? "55" : isActive ? "66" : "4D"}`
                                         : isActive
                                             ? "rgba(255,152,0,0.28)"
                                             : "rgba(30,58,95,0.10)";
@@ -802,7 +810,7 @@ export default function ImageWithBboxes({
                 >
                     Пробы: <b style={{ color: SAMPLE_COLOR_OK }}>зелёный</b> — чисто, есть в списке ·{" "}
                     <b style={{ color: SAMPLE_COLOR_FIXED }}>фиолетовый</b> — исправлено автоматически ·{" "}
-                    <b style={{ color: SAMPLE_COLOR_PROBLEM }}>красный</b> — проблема (нет в списке / выбивается).
+                    <b style={{ color: SAMPLE_COLOR_PROBLEM }}>красный</b> — проблема (нет в списке / выбивается). <b style={{ color: SAMPLE_COLOR_ATTENTION }}>жёлтый</b> — мелкие повреждения, проверь.
                     Выбранная — <b style={{ color: "#0097A7" }}>голубая рамка</b>.{" "}
                     <b style={{ color: EDIT_COLOR }}>Двойной клик по слову — правка</b> (✎).
                     Вид: колесо к курсору, при увеличении — тяни мышью или стрелки

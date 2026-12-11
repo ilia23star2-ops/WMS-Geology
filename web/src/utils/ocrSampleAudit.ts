@@ -51,6 +51,7 @@ export interface SampleWordLink {
     status: SampleWordStatus;
     bbox: number[][];
     text: string;
+    grade?: "ok" | "attention" | "bad" | "fixed";
 }
 
 const TOKEN_RE = /[A-ZА-ЯЁ]{2,}(?:-[A-ZА-ЯЁ])?-?[0-9OILlTt]{5,}/gi;

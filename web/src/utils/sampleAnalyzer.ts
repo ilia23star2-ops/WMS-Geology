@@ -119,39 +119,41 @@ export function analyzeSamples(
 
     const grades = new Map<number, SampleGrade>();
     const rawOf = (i: number) => words[i]?.text ?? "";
-    const refNums = entries
-        .filter(
-            (e) =>
-                !tokenWasAutoCorrected(rawOf(e.index)) &&
-                e.confidence >= 0.75 &&
-                validPrefixes.some(
-                    (pf) => e.number.startsWith(pf) && /^[0-9]+$/.test(e.number.slice(pf.length)),
-                ),
-        )
-        .map((e) => e.number);
+    const cleanFormatOf = (n: string) => {
+        const pf = validPrefixes.find((pp) => n.startsWith(pp));
+        return pf ? /^[0-9]+$/.test(n.slice(pf.length)) : false;
+    };
+    const listNums = ranges
+        .flatMap((r) => rangeNumbers(r).map((x) => normalizeToken(x, validPrefixes)))
+        .filter(cleanFormatOf);
+    const refNums = listNums.length
+        ? listNums
+        : entries
+            .filter((e) => !tokenWasAutoCorrected(rawOf(e.index)) && e.confidence >= 0.75 && cleanFormatOf(e.number))
+            .map((e) => e.number);
     const modalLen = refNums.length
         ? refNums.map((n) => n.length).sort((a, b) => a - b)[Math.floor(refNums.length / 2)]
         : 0;
     for (const e of entries) {
+        const pf = validPrefixes.find((pp) => e.number.startsWith(pp));
+        const tail = pf ? e.number.slice(pf.length) : null;
+        const cleanFormat = tail !== null && /^[0-9]+$/.test(tail);
+        // Разделители/буквы в хвосте или чужой префикс = нечитаемый номер → красный.
+        if (!cleanFormat) {
+            grades.set(e.index, "bad");
+            continue;
+        }
         if (tokenWasAutoCorrected(rawOf(e.index))) {
             grades.set(e.index, "fixed");
             continue;
         }
-        if (refNums.includes(e.number)) {
+        if (refNums.includes(e.number) || refNums.length < 3) {
             grades.set(e.index, "ok");
-            continue;
-        }
-        if (refNums.length < 3) {
-            grades.set(e.index, validPrefixes.some((pf) => e.number.startsWith(pf)) ? "ok" : "bad");
-            continue;
-        }
-        if (!validPrefixes.some((pf) => e.number.startsWith(pf))) {
-            grades.set(e.index, "bad");
             continue;
         }
         const damage = Math.min(...refNums.slice(0, 40).map((r) => lev(e.number, r)));
         const lenDiff = Math.abs(e.number.length - modalLen);
-        grades.set(e.index, damage <= 3 && lenDiff <= 2 ? "attention" : "bad");
+        grades.set(e.index, damage <= 2 && lenDiff <= 2 ? "attention" : "bad");
     }
 
     // Связка один-к-одному: точный матч, затем терпимый; строка не переиспользуется.
@@ -233,6 +235,7 @@ export function adaptAnalyzer(
                 ? "anomaly"
                 : "covered") as SampleWordStatus,
             bbox: e.bbox,
+            grade: res.grades.get(e.index),
             text: words[e.index]?.text ?? "",
         }));
     return {
