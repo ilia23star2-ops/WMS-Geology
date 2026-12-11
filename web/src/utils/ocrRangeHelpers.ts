@@ -105,3 +105,29 @@ export function sampleWordColor(status: string | null, rawText: string): string 
     if (status === "anomaly" || status === "missing") return SAMPLE_COLOR_PROBLEM;
     return tokenWasAutoCorrected(rawText) ? SAMPLE_COLOR_FIXED : SAMPLE_COLOR_OK;
 }
+
+/** Raw-строка для непарсящейся правки: видна в «Без скважины», в backend не уходит. */
+export function makeRawRange(clean: string): RangeEntry {
+    return {
+        id: newRangeId(),
+        rawInput: clean,
+        prefix: "",
+        middle: clean,
+        sequenceFrom: 1,
+        sequenceTo: 1,
+        sequenceDigits: 1,
+        wellName: null,
+        allSeqs: [1],
+        skippedSeqs: [],
+        selectedSeqs: [],
+    };
+}
+
+export const SAMPLE_COLOR_ATTENTION = "#F9A825";
+/** Цвет оценки повреждения: ok=зелёный, attention=жёлтый, bad=красный, fixed=фиолетовый. */
+export function sampleGradeColor(grade: "ok" | "attention" | "bad" | "fixed"): string {
+    if (grade === "fixed") return SAMPLE_COLOR_FIXED;
+    if (grade === "attention") return SAMPLE_COLOR_ATTENTION;
+    if (grade === "bad") return SAMPLE_COLOR_PROBLEM;
+    return SAMPLE_COLOR_OK;
+}

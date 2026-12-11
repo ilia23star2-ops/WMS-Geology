@@ -22,15 +22,18 @@ import {
     type SampleWordStatus,
 } from "./ocrSampleAudit";
 import { canonicalizeRows } from "./sampleCanonicalizer";
+import { tokenWasAutoCorrected } from "./ocrRangeHelpers";
 
 export type WordClass = "sample" | "scalar" | "noise";
 export type RangeStatus = "duplicate" | "anomaly" | "not-on-photo" | "covered" | "unknown";
+export type SampleGrade = "ok" | "attention" | "bad" | "fixed";
 
 export interface SampleEntry {
     index: number;
     order: number;
     number: string;
     bbox: number[][];
+    confidence: number;
     rangeId: string | null;
 }
 
@@ -38,6 +41,7 @@ export interface AnalyzerResult {
     entries: SampleEntry[];
     wordClass: Map<number, WordClass>;
     rangeStatus: Map<string, RangeStatus>;
+    grades: Map<number, SampleGrade>;
     merged: { index: number; bbox: number[][]; expected: number }[];
     counts: {
         photo: number;
@@ -46,6 +50,22 @@ export interface AnalyzerResult {
         notOnPhoto: number;
         duplicates: number;
     };
+}
+
+function lev(a: string, b: string): number {
+    if (a === b) return 0;
+    const m = a.length;
+    const n = b.length;
+    if (!m || !n) return m || n;
+    let prev = Array.from({ length: n + 1 }, (_, i) => i);
+    for (let i = 1; i <= m; i++) {
+        const cur = [i];
+        for (let j = 1; j <= n; j++) {
+            cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        }
+        prev = cur;
+    }
+    return prev[n];
 }
 
 export function analyzeSamples(
@@ -89,13 +109,52 @@ export function analyzeSamples(
             continue;
         }
         wordClass.set(row.sourceIndex, "sample");
-        entries.push({ index: row.sourceIndex, order: row.badge, number: n, bbox: row.bbox, rangeId: null });
+        entries.push({ index: row.sourceIndex, order: row.badge, number: n, bbox: row.bbox, confidence: row.confidence, rangeId: null });
     }
     entries.sort((a, b) => a.order - b.order);
     // Бейджи непрерывны по фактическим пробам: пустышки номер не съедают.
     entries.forEach((e, i) => {
         e.order = i + 1;
     });
+
+    const grades = new Map<number, SampleGrade>();
+    const rawOf = (i: number) => words[i]?.text ?? "";
+    const cleanFormatOf = (n: string) => {
+        const pf = validPrefixes.find((pp) => n.startsWith(pp));
+        return pf ? /^[0-9]+$/.test(n.slice(pf.length)) : false;
+    };
+    const listNums = ranges
+        .flatMap((r) => rangeNumbers(r).map((x) => normalizeToken(x, validPrefixes)))
+        .filter(cleanFormatOf);
+    const refNums = listNums.length
+        ? listNums
+        : entries
+            .filter((e) => !tokenWasAutoCorrected(rawOf(e.index)) && e.confidence >= 0.75 && cleanFormatOf(e.number))
+            .map((e) => e.number);
+    const modalLen = refNums.length
+        ? refNums.map((n) => n.length).sort((a, b) => a - b)[Math.floor(refNums.length / 2)]
+        : 0;
+    for (const e of entries) {
+        const pf = validPrefixes.find((pp) => e.number.startsWith(pp));
+        const tail = pf ? e.number.slice(pf.length) : null;
+        const cleanFormat = tail !== null && /^[0-9]+$/.test(tail);
+        // Разделители/буквы в хвосте или чужой префикс = нечитаемый номер → красный.
+        if (!cleanFormat) {
+            grades.set(e.index, "bad");
+            continue;
+        }
+        if (tokenWasAutoCorrected(rawOf(e.index))) {
+            grades.set(e.index, "fixed");
+            continue;
+        }
+        if (refNums.includes(e.number) || refNums.length < 3) {
+            grades.set(e.index, "ok");
+            continue;
+        }
+        const damage = Math.min(...refNums.slice(0, 40).map((r) => lev(e.number, r)));
+        const lenDiff = Math.abs(e.number.length - modalLen);
+        grades.set(e.index, damage <= 2 && lenDiff <= 2 ? "attention" : "bad");
+    }
 
     // Связка один-к-одному: точный матч, затем терпимый; строка не переиспользуется.
     const usedWord = new Set<number>();
@@ -144,6 +203,7 @@ export function analyzeSamples(
         entries,
         wordClass,
         rangeStatus,
+        grades,
         merged,
         counts: {
             photo: entries.length + merged.length,
@@ -175,6 +235,7 @@ export function adaptAnalyzer(
                 ? "anomaly"
                 : "covered") as SampleWordStatus,
             bbox: e.bbox,
+            grade: res.grades.get(e.index),
             text: words[e.index]?.text ?? "",
         }));
     return {

@@ -531,6 +531,7 @@ export default function OcrReviewPage() {
                         wordRefs={wordRefs}
                         edits={tokenEdits.edits}
                         activeWordIndex={highlightWord ?? sampleHints.activeWordIndex}
+                        grades={analyzer.grades}
                         onEditWord={tokenEdits.commitEdit}
                         onBboxClick={handleBboxClick}
                         onSampleClick={focusSampleFromPhoto}
