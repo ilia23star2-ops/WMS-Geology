@@ -100,6 +100,7 @@ class OcrMemoryEntry(models.Model):
         ('research_type', 'Тип исследования'),
         ('work_order_coded', 'Н/З (текущий)'),
         ('work_order_incoming', 'Н/З (входящий)'),
+        ('sample_char', 'Пара буква→цифра (пробы)'),
     ]
 
     zone_type = models.CharField(
