@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 48725393078
-- ветка: fix/3.x-ocr-rules-learned
+- run: 48726703412
+- ветка: feature/3.x-migration
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
 | Web (React) | success | — |
-| Mobile (Flutter) | success | — |
 | Backend (Django) | success | — |
+| Mobile (Flutter) | success | — |
 | Report (agent) | in_progress | — |
