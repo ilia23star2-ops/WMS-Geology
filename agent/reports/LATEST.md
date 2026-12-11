@@ -1,7 +1,7 @@
 # Отчёт CI
 
-- run: 48760016785
-- ветка: fix/3.x-ocr-analyzer-consensus
+- run: 48766925295
+- ветка: fix/3.x-ocr-list-photo-sync
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
