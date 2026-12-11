@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 48719981295
-- ветка: feature/3.x-migration
+- run: 48721827361
+- ветка: fix/3.x-ocr-edit-persist
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
 | Backend (Django) | success | — |
-| Mobile (Flutter) | success | — |
 | Web (React) | success | — |
+| Mobile (Flutter) | success | — |
 | Report (agent) | in_progress | — |

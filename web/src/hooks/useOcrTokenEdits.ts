@@ -4,11 +4,12 @@
  * новая добавляется только если такой пробы нет. Каждой правке даётся вердикт
  * относительно фото; расхождение требует явного подтверждения человеком.
  */
-import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 
 import type { OcrWord } from "../api/ocr";
 import type { RangeEntry } from "../components/ocr/RangesTable";
 import { parseSampleInput } from "../utils/parseSampleInput";
+import { deserializeEdits, editStorageKey, serializeEdits } from "../utils/ocrEditStorage";
 import { makeAllSeqs, makeRawRange, newRangeId } from "../utils/ocrRangeHelpers";
 import { classifyEdit, needsConfirmation, type EditVerdict } from "../utils/ocrEditVerdict";
 import {
@@ -21,6 +22,7 @@ import {
 } from "../utils/ocrTokenEdits";
 
 interface Options {
+    taskId: number;
     words: OcrWord[];
     ranges: RangeEntry[];
     setRanges: Dispatch<SetStateAction<RangeEntry[]>>;
@@ -37,6 +39,7 @@ interface LastChange {
 }
 
 export function useOcrTokenEdits({
+    taskId,
     words,
     ranges,
     setRanges,
@@ -48,6 +51,28 @@ export function useOcrTokenEdits({
     const [acknowledged, setAcknowledged] = useState<Set<number>>(new Set());
     const [lastChange, setLastChange] = useState<LastChange | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
+    const restoredRef = useRef(false);
+    useEffect(() => {
+        restoredRef.current = false;
+        if (typeof window === "undefined") return;
+        setEdits(deserializeEdits(window.localStorage.getItem(editStorageKey(taskId))));
+        restoredRef.current = true;
+    }, [taskId]);
+    useEffect(() => {
+        if (!restoredRef.current || typeof window === "undefined") return;
+        window.localStorage.setItem(editStorageKey(taskId), serializeEdits(edits));
+    }, [edits, taskId]);
+    const forgetPersisted = () => {
+        if (typeof window !== "undefined") window.localStorage.removeItem(editStorageKey(taskId));
+    };
+    const clearPersisted = () => {
+        if (typeof window !== "undefined") window.localStorage.removeItem(editStorageKey(taskId));
+        setEdits(new Map());
+        setAcknowledged(new Set());
+        setLastChange(null);
+        setNotice(null);
+    };
+
 
     const editedWords = useMemo(() => applyWordEdits(words, edits), [words, edits]);
     const editList = useMemo(() => collectWordEdits(words, edits), [words, edits]);
@@ -210,5 +235,7 @@ export function useOcrTokenEdits({
         revertEdit,
         acknowledge,
         undoAutoAdd: undoLast,
+        clearPersisted,
+        forgetPersisted,
     };
 }
