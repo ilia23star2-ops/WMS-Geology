@@ -293,8 +293,29 @@ export default function OcrReviewPage() {
         analyzer.entries.find((e) => e.number === num)?.index ?? null;
     const toggleHighlightWord = (idx: number | null) =>
         setHighlightWord((prev) => (prev === idx ? null : idx));
-    const handleMissingHighlight = (num: string) => toggleHighlightWord(wordIndexByNumber(num));
-    const handleMergedClick = (index: number) => toggleHighlightWord(index);
+    const rangeIdByNumber = (num: string) =>
+        ranges.find((r) => (numbersByRange.get(r.id) ?? []).includes(normalizeToken(num)))?.id ?? null;
+    const focusBoth = (rangeId: string | null, number: string | null) => {
+        if (rangeId) sampleHints.focusRange(rangeId);
+        const num = number ?? (rangeId ? (numbersByRange.get(rangeId) ?? [])[0] ?? null : null);
+        const idx = num ? wordIndexByNumber(num) : null;
+        if (num !== null && idx !== null) sampleHints.focusWord(idx, num);
+        setHighlightWord(idx);
+        setActiveField("sample");
+        setTab("samples");
+        if (rangeId) {
+            const rid = rangeId;
+            window.setTimeout(() => {
+                rowRefs.current.get(rid)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+            }, 60);
+        }
+    };
+    const handleMissingHighlight = (num: string) => focusBoth(rangeIdByNumber(num), num);
+    const handleMergedClick = (index: number) => {
+        setHighlightWord(index);
+        setActiveField("sample");
+        setTab("samples");
+    };
     const handleHintView = (rangeId: string) => {
         sampleHints.focusRange(rangeId);
         const h = sampleHints.hints.find((x) => x.rangeId === rangeId);
@@ -394,10 +415,7 @@ export default function OcrReviewPage() {
         }
     };
 
-    const focusSampleFromRow = (rangeId: string) => {
-        sampleHints.focusRange(rangeId);
-        setActiveField("sample");
-    };
+    const focusSampleFromRow = (rangeId: string) => focusBoth(rangeId, null);
 
     const handleBboxClick = (type: string) => {
         sampleHints.clearFocus();
@@ -637,12 +655,12 @@ export default function OcrReviewPage() {
                                 onRemove={removeRange}
                                 anomalies={sampleHints.anomalies}
                                 hints={sampleHints.hints}
-                                onAnomalyClick={sampleHints.focusRange}
+                                onAnomalyClick={(id) => focusBoth(id, null)}
                                 onHintView={handleHintView}
                                 onHintFix={sampleHints.fixHint}
                                 prefixIssues={sampleHints.prefixIssues}
                                 countMismatch={sampleHints.countMismatch}
-                                onPrefixClick={sampleHints.focusRange}
+                                onPrefixClick={(id) => focusBoth(id, null)}
                                 onMergedClick={handleMergedClick}
                                 onMissingHighlight={handleMissingHighlight}
                             />
