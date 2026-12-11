@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 48712597504
-- ветка: fix/3.x-ocr-analyzer-grading
+- run: 48719981295
+- ветка: feature/3.x-migration
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Web (React) | success | — |
 | Backend (Django) | success | — |
 | Mobile (Flutter) | success | — |
+| Web (React) | success | — |
 | Report (agent) | in_progress | — |
