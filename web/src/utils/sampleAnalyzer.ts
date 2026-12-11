@@ -43,7 +43,7 @@ export interface AnalyzerResult {
     rangeStatus: Map<string, RangeStatus>;
     grades: Map<number, SampleGrade>;
     errorReasons: Map<number, string[]>;
-    merged: { index: number; bbox: number[][]; expected: number }[];
+    merged: { index: number; bbox: number[][]; expected: number; badge: number }[];
     counts: {
         photo: number;
         list: number;
@@ -88,12 +88,12 @@ export function analyzeSamples(
 
     const wordClass = new Map<number, WordClass>();
     const entries: SampleEntry[] = [];
-    const merged: { index: number; bbox: number[][]; expected: number }[] = [];
+    const merged: { index: number; bbox: number[][]; expected: number; badge: number }[] = [];
 
     for (const row of rows) {
         // Вторая половина склейки: текста нет, но физически это проба — ждёт ввода.
         if (row.split && row.raw === "") {
-            merged.push({ index: row.sourceIndex, bbox: row.bbox, expected: 2 });
+            merged.push({ index: row.sourceIndex, bbox: row.bbox, expected: 2, badge: row.badge });
             wordClass.set(row.sourceIndex, "sample");
             continue;
         }
@@ -113,10 +113,12 @@ export function analyzeSamples(
         entries.push({ index: row.sourceIndex, order: row.badge, number: n, bbox: row.bbox, confidence: row.confidence, rangeId: null });
     }
     entries.sort((a, b) => a.order - b.order);
-    // Бейджи непрерывны по фактическим пробам: пустышки номер не съедают.
-    entries.forEach((e, i) => {
-        e.order = i + 1;
-    });
+    // Бейджи непрерывны по пробам (включая половины склеек): пустышки номер не съедают.
+    const badgeSeq = [
+        ...entries.map((e) => ({ row: e.order, set: (n: number) => { e.order = n; } })),
+        ...merged.map((m) => ({ row: m.badge, set: (n: number) => { m.badge = n; } })),
+    ].sort((a, b) => a.row - b.row);
+    badgeSeq.forEach((s, i) => s.set(i + 1));
 
     const grades = new Map<number, SampleGrade>();
     const cleanFormatOf = (n: string) => {

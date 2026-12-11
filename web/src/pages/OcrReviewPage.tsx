@@ -328,7 +328,10 @@ export default function OcrReviewPage() {
     const sampleNumbers = useMemo(() => rangeNumberSet(ranges), [ranges]);
 
     const sampleOrder = useMemo(
-        () => new Map(analyzer.entries.map((e) => [e.index, e.order])),
+        () => new Map([
+            ...analyzer.entries.map((e) => [e.index, e.order] as [number, number]),
+            ...analyzer.merged.map((m) => [m.index, m.badge] as [number, number]),
+        ]),
         [analyzer],
     );
     const links = adapt.links;
