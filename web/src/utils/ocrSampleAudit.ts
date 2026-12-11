@@ -12,6 +12,7 @@
  * Чистая логика, без UI — покрывается тестами.
  */
 import type { OcrWord } from "../api/ocr";
+import { alignPrefix, normalizeSampleTail } from "./sampleConfusables";
 
 export interface AuditRange {
     id: string;
@@ -82,13 +83,12 @@ export function normalizeToken(
     const m = s.match(LETTER_HEAD_RE);
     if (m) {
         const head = m[0];
-        const tail = s
-            .slice(head.length)
-            .replace(/[OО]/g, "0")
-            .replace(/[ILІ]/g, "1");
+        const tail = normalizeSampleTail(
+            s.slice(head.length).replace(/О/g, "O").replace(/І/g, "I"),
+        );
         s = head + tail;
     }
-    return s;
+    return alignPrefix(s, prefixes);
 }
 
 function isSampleLike(rawToken: string, prefixes: string[]): string | null {
