@@ -8,10 +8,11 @@
 import type { OcrWord } from "../api/ocr";
 import type { RangeEntry } from "../components/ocr/RangesTable";
 import { rangeNumbers } from "./ocrSampleAudit";
+import { cyrToLat } from "./sampleCanonicalizer";
 
 /** Канонический вид номера для сравнения: верхний регистр, без пробелов. */
 function canon(raw: string): string {
-    return (raw ?? "").toUpperCase().replace(/\s+/g, "");
+    return cyrToLat((raw ?? "").toUpperCase().replace(/\s+/g, ""));
 }
 
 export interface WordEdit {
