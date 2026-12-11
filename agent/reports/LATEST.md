@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 48726942542
+- run: 48728699035
 - ветка: fix/3.x-ocr-rules-persist
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
 | Backend (Django) | success | — |
-| Mobile (Flutter) | success | — |
 | Web (React) | success | — |
+| Mobile (Flutter) | success | — |
 | Report (agent) | in_progress | — |
