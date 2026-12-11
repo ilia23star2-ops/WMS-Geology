@@ -470,6 +470,7 @@ export default function OcrReviewPage() {
         approve.mutate(payload, {
             onSuccess: (res) => {
                 setApprovedContainerId(res.container_id);
+                tokenEdits.forgetPersisted();
                 setSubmitOk(
                     `Создана тара #${res.container_id}, проб: ${res.samples_created}.` +
                     (res.batch_completed ? " Батч закрыт." : ""),

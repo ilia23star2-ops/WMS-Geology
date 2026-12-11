@@ -62,6 +62,9 @@ export function useOcrTokenEdits({
         if (!restoredRef.current || typeof window === "undefined") return;
         window.localStorage.setItem(editStorageKey(taskId), serializeEdits(edits));
     }, [edits, taskId]);
+    const forgetPersisted = () => {
+        if (typeof window !== "undefined") window.localStorage.removeItem(editStorageKey(taskId));
+    };
     const clearPersisted = () => {
         if (typeof window !== "undefined") window.localStorage.removeItem(editStorageKey(taskId));
         setEdits(new Map());
@@ -233,5 +236,6 @@ export function useOcrTokenEdits({
         acknowledge,
         undoAutoAdd: undoLast,
         clearPersisted,
+        forgetPersisted,
     };
 }
