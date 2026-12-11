@@ -1,7 +1,7 @@
 # Отчёт CI
 
-- run: 48712597504
-- ветка: fix/3.x-ocr-analyzer-grading
+- run: 48720247596
+- ветка: fix/3.x-ocr-edit-persist
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
