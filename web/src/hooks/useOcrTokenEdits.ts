@@ -10,6 +10,7 @@ import type { OcrWord } from "../api/ocr";
 import type { RangeEntry } from "../components/ocr/RangesTable";
 import { parseSampleInput } from "../utils/parseSampleInput";
 import { deserializeEdits, editStorageKey, serializeEdits } from "../utils/ocrEditStorage";
+import { learnFromEdits, mergeLearned } from "../utils/learnedRules";
 import { makeAllSeqs, makeRawRange, newRangeId } from "../utils/ocrRangeHelpers";
 import { classifyEdit, needsConfirmation, type EditVerdict } from "../utils/ocrEditVerdict";
 import {
@@ -63,7 +64,12 @@ export function useOcrTokenEdits({
         window.localStorage.setItem(editStorageKey(taskId), serializeEdits(edits));
     }, [edits, taskId]);
     const forgetPersisted = () => {
-        if (typeof window !== "undefined") window.localStorage.removeItem(editStorageKey(taskId));
+        if (typeof window !== "undefined") {
+            window.localStorage.removeItem(editStorageKey(taskId));
+            mergeLearned(
+                learnFromEdits(editList.map((e) => ({ original: e.original, clean: e.text }))),
+            );
+        }
     };
     const clearPersisted = () => {
         if (typeof window !== "undefined") window.localStorage.removeItem(editStorageKey(taskId));
