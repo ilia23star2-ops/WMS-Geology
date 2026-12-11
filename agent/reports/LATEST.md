@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 48760016785
-- ветка: fix/3.x-ocr-analyzer-consensus
+- run: 48766885022
+- ветка: feature/3.x-migration
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Backend (Django) | success | — |
 | Web (React) | success | — |
 | Mobile (Flutter) | success | — |
+| Backend (Django) | success | — |
 | Report (agent) | in_progress | — |
