@@ -67,4 +67,14 @@ export function mergeLearned(pairs: LearnedPair[]): void {
         byKey.set(k, cur);
     }
     window.localStorage.setItem(KEY, JSON.stringify(Array.from(byKey.values())));
+    invalidateLearned();
+}
+let cache: Map<string, string> | null = null;
+/** Кэш выученного словаря (читаем localStorage один раз). */
+export function learnedMap(): Map<string, string> {
+    if (!cache) cache = loadLearned();
+    return cache;
+}
+export function invalidateLearned(): void {
+    cache = null;
 }

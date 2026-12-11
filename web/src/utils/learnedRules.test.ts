@@ -1,6 +1,7 @@
 /** Обучение на подтверждённых правках (rules-learned, заход 3). Node-окружение: window стаббится. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { learnFromEdits, loadLearned, mergeLearned } from "./learnedRules";
+import { invalidateLearned, learnFromEdits, learnedMap, loadLearned, mergeLearned } from "./learnedRules";
+import { normalizeToken } from "./ocrSampleAudit";
 
 function mockStorage() {
     const m = new Map<string, string>();
@@ -15,6 +16,7 @@ function mockStorage() {
 describe("learnedRules", () => {
     beforeEach(() => {
         vi.stubGlobal("window", { localStorage: mockStorage() });
+        invalidateLearned();
     });
     afterEach(() => {
         vi.unstubAllGlobals();
@@ -40,5 +42,14 @@ describe("learnedRules", () => {
     it("битое хранилище → пусто", () => {
         window.localStorage.setItem("wms-ocr-learned", "{oops");
         expect(loadLearned().size).toBe(0);
+    });
+
+    it("learnedMap кэширует выученную пару", () => {
+        mergeLearned([{ from: "S", to: "5", count: 2 }]);
+        expect(learnedMap().get("S")).toBe("5");
+    });
+    it("normalizeToken применяет выученную пару в хвосте", () => {
+        mergeLearned([{ from: "S", to: "5", count: 2 }]);
+        expect(normalizeToken("KBS1140121S9", ["KBS"])).toBe("KBS114012159");
     });
 });

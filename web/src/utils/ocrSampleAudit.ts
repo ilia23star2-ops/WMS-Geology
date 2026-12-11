@@ -13,6 +13,7 @@
  */
 import type { OcrWord } from "../api/ocr";
 import { alignPrefix, normalizeSampleTail } from "./sampleConfusables";
+import { learnedMap } from "./learnedRules";
 
 export interface AuditRange {
     id: string;
@@ -83,9 +84,13 @@ export function normalizeToken(
     const m = s.match(LETTER_HEAD_RE);
     if (m) {
         const head = m[0];
+        const learned = learnedMap();
         const tail = normalizeSampleTail(
             s.slice(head.length).replace(/О/g, "O").replace(/І/g, "I"),
-        );
+        )
+            .split("")
+            .map((ch) => learned.get(ch) ?? ch)
+            .join("");
         s = head + tail;
     }
     return alignPrefix(s, prefixes);
