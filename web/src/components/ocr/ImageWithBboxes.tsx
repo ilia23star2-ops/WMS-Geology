@@ -44,6 +44,7 @@ import {
     type OcrZoneType,
 } from "../../api/ocr";
 import { matchesSampleNumber, type SampleWordLink } from "../../utils/ocrSampleAudit";
+import { canonTokenLossless } from "../../utils/sampleCanonicalizer";
 import { SAMPLE_COLOR_ATTENTION, SAMPLE_COLOR_FIXED, SAMPLE_COLOR_OK, SAMPLE_COLOR_PROBLEM, sampleGradeColor, sampleWordColor } from "../../utils/ocrRangeHelpers";
 import {
     MAX_SCALE,
@@ -595,17 +596,14 @@ export default function ImageWithBboxes({
                                     );
                                 })}
                                 {task.raw_ocr_data?.words.map((w, i) => {
-                                    const text = edits.get(i) ?? w.text;
-                                    const isEdited = edits.has(i) && edits.get(i) !== w.text;
+                                    const text = edits.get(i) ?? canonTokenLossless(w.text);
+                                    const isEdited = edits.has(i) && edits.get(i) !== canonTokenLossless(w.text);
                                     const link = linkByIndex.get(i);
                                     const status = link?.status ?? null;
-                                    const confirmedByHuman = edits.has(i) && edits.get(i) !== w.text;
                                     const grade = grades?.get(i) ?? link?.grade;
-                                    const statusColor = confirmedByHuman
-                                        ? SAMPLE_COLOR_OK
-                                        : grade
-                                            ? sampleGradeColor(grade)
-                                            : sampleWordColor(status, edits.get(i) ?? w.text ?? "");
+                                    const statusColor = grade
+                                        ? sampleGradeColor(grade)
+                                        : sampleWordColor(status, text);
                                     const isActiveSample = activeWordIndex === i;
                                     const isSelectedInList = link != null && activeSample === link.number;
                                     const targetField = link
@@ -629,6 +627,7 @@ export default function ImageWithBboxes({
                                     const ys = w.bbox.map((p) => p[1]);
                                     return (
                                         <g key={`word-${i}`}>
+                                            <title>{w.text}</title>
                                             <polygon
                                                 ref={(el) => {
                                                     wordRefs.current.set(i, el);
