@@ -34,6 +34,7 @@ export default function SamplesPanel({
     duplicateSet,
     linksByRange,
     numbersByRange,
+    reasonsByRange,
     activeSample,
     rowRefs,
     anomalies,
@@ -68,6 +69,7 @@ export default function SamplesPanel({
     duplicateSet: Set<string>;
     linksByRange: Map<string, SampleWordLink[]>;
     numbersByRange: Map<string, string[]>;
+    reasonsByRange: Map<string, string[]>;
     activeSample: string | null;
     rowRefs: MutableRefObject<Map<string, HTMLTableRowElement | null>>;
     anomalies: AnomalyChip[];
@@ -116,6 +118,7 @@ export default function SamplesPanel({
                     duplicateSet={duplicateSet}
                     linksByRange={linksByRange}
                     numbersByRange={numbersByRange}
+                    reasonsByRange={reasonsByRange}
                     activeSample={activeSample}
                     rowRefs={rowRefs}
                     onRowClick={onRowClick}

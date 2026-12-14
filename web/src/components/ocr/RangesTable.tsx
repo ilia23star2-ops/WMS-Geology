@@ -41,6 +41,7 @@ export default function RangesTable({
     duplicateSet,
     linksByRange,
     numbersByRange,
+    reasonsByRange,
     activeSample,
     rowRefs,
     onRowClick,
@@ -54,6 +55,7 @@ export default function RangesTable({
     duplicateSet: Set<string>;
     linksByRange: Map<string, SampleWordLink[]>;
     numbersByRange: Map<string, string[]>;
+    reasonsByRange?: Map<string, string[]>;
     activeSample: string | null;
     rowRefs: MutableRefObject<Map<string, HTMLTableRowElement | null>>;
     onRowClick: (rangeId: string) => void;
@@ -115,7 +117,8 @@ export default function RangesTable({
                                         : rowStatus
                                             ? STATUS_COLORS[rowStatus]
                                             : null;
-                                const rowLabel = isDuplicate
+                                const rowReasons = reasonsByRange?.get(r.id) ?? [];
+                                const rowLabel = rowReasons.length > 0 ? rowReasons.join("; ") : isDuplicate
                                     ? "дубль — такой номер уже есть в списке, удали лишнюю строку"
                                     : isAnomaly
                                         ? `проба ${STATUS_LABELS.anomaly}`
