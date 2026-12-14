@@ -52,6 +52,21 @@ interface Options {
     photoSampleCount: number;
 }
 
+/** Честные счётчики: сырые строки = ждут ручной правки; не хватает = номера вне списка и вне сырых (заход 6). */
+export function honestCounts(
+    ranges: RangeEntry[],
+    photoCount: number,
+    missing: string[],
+): { awaiting: number; covered: number; missingHonest: number; extra: number; parsedCount: number } {
+    const raw = ranges.filter((r) => r.prefix === "");
+    const rawKeys = new Set(raw.map((r) => canonNumber(r.rawInput)));
+    const missingHonest = missing.filter((m) => !rawKeys.has(canonNumber(m))).length;
+    const parsedCount = listSampleCount(ranges.filter((r) => r.prefix !== ""));
+    const covered = Math.max(0, photoCount - raw.length - missingHonest);
+    const extra = Math.max(0, parsedCount - covered);
+    return { awaiting: raw.length, covered, missingHonest, extra, parsedCount };
+}
+
 export function useSampleHints({
     ranges,
     setRanges,
@@ -90,20 +105,18 @@ export function useSampleHints({
     );
 
     const countMismatch = useMemo<CountMismatch | null>(() => {
-        const listCount = listSampleCount(ranges);
-        if (photoSampleCount <= 0 || listCount <= 0) return null;
-        if (listCount === photoSampleCount) return null;
-        const diff = listCount - photoSampleCount;
+        const hc = honestCounts(ranges, photoSampleCount, missing);
+        if (photoSampleCount <= 0) return null;
+        if (hc.missingHonest === 0 && hc.extra === 0) return null;
         return {
-            listCount,
+            listCount: hc.parsedCount + hc.awaiting,
             photoCount: photoSampleCount,
             message:
-                `На фото проб: ${photoSampleCount}, в списке: ${listCount}. ` +
-                (diff > 0
-                    ? `Лишних: ${diff} — проверь дубли и номера, которых нет на фото.`
-                    : `Не хватает: ${-diff} — внеси пробы с фото.`),
+                "На фото проб: " + photoSampleCount + " · покрыто: " + hc.covered + " · ждут ручной правки: " + hc.awaiting + ". " +
+                (hc.missingHonest > 0 ? "Не хватает: " + hc.missingHonest + " — внеси пробы с фото. " : "") +
+                (hc.extra > 0 ? "Лишних: " + hc.extra + " — проверь дубли и номера, которых нет на фото." : ""),
         };
-    }, [ranges, photoSampleCount]);
+    }, [ranges, photoSampleCount, missing]);
 
     const anomalies = useMemo<AnomalyChip[]>(() => {
         const ids = new Set(anomalyIds);

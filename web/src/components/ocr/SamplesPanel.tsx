@@ -93,6 +93,7 @@ export default function SamplesPanel({
                 <Typography variant="subtitle1">Пробы ({rangesCount})</Typography>
                 <Typography variant="caption" color="text.secondary">
                     На фото распознано: {audit.photoSamples.length} · в списке: {rangesCount}
+                    {parseErrors.length > 0 && " · ждут ручной правки: " + parseErrors.length}
                     {audit.duplicateNumbers.length > 0 && ` · дублей: ${audit.duplicateNumbers.length}`}
                     {audit.notOnPhotoIds.length > 0 && ` · нет на фото: ${audit.notOnPhotoIds.length}`}
                     {hints.length > 0 && ` · похожих на ошибку OCR: ${hints.length}`}
