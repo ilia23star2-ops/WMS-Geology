@@ -17,6 +17,7 @@ import {
     applyWordEdits,
     cleanEditText,
     collectWordEdits,
+    findStaleRange,
     numbersOf,
     planSampleEdit,
     withoutEdit,
@@ -196,6 +197,20 @@ export function useOcrTokenEdits({
         }
 
         if (plan.kind === "add") {
+            const stale = findStaleRange(ranges, original, clean);
+            if (stale) {
+                const before = stale;
+                setRanges((prev) =>
+                    prev.map((r) =>
+                        r.id === stale.id
+                            ? { ...r, rawInput: clean, ...v, allSeqs, skippedSeqs: [], selectedSeqs: [] }
+                            : r,
+                    ),
+                );
+                setLastChange({ index, kind: "update", rangeId: stale.id, before });
+                setNotice("Проба «" + original + "» исправлена на «" + clean + "» — строка обновлена." + tail);
+                return;
+            }
             const rangeId = newRangeId();
             setRanges((prev) => [
                 ...prev,

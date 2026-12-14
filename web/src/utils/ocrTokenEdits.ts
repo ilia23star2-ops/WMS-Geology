@@ -117,3 +117,34 @@ export function planSampleEdit(
     if (duplicate) return { kind: "none" };
     return { kind: "add" };
 }
+/** Сырые строки для неразобранных токенов: дедуп по канону rawInput (list-photo-sync, заход 5). */
+export function makeRawRows(failed: string[], existingRawInputs: string[]): RangeEntry[] {
+    const seen = new Set(existingRawInputs.map(canon));
+    const out: RangeEntry[] = [];
+    for (const raw of failed) {
+        const k = canon(raw);
+        if (!k || seen.has(k)) continue;
+        seen.add(k);
+        out.push({
+            id: "raw-" + k,
+            rawInput: raw,
+            prefix: "",
+            middle: raw,
+            sequenceFrom: 1,
+            sequenceTo: 1,
+            sequenceDigits: 1,
+            wellName: null,
+            allSeqs: [1],
+            skippedSeqs: [],
+            selectedSeqs: [],
+        });
+    }
+    return out;
+}
+
+/** Строка-кандидат на update вместо add: тот же канон rawInput или номер (list-photo-sync, заход 5). */
+export function findStaleRange(ranges: RangeEntry[], originalText: string, cleanText: string): RangeEntry | undefined {
+    const o = canon(originalText);
+    const cc = canon(cleanText);
+    return ranges.find((r) => canon(r.rawInput) === o || rangeNumbers(r).some((n) => canon(n) === cc));
+}

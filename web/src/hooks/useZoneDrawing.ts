@@ -25,6 +25,7 @@ import type { RangeEntry } from "../components/ocr/RangesTable";
 import { parseSampleInput } from "../utils/parseSampleInput";
 import { preNormalize } from "../utils/samplePreNormalize";
 import { makeAllSeqs, newRangeId } from "../utils/ocrRangeHelpers";
+import { makeRawRows } from "../utils/ocrTokenEdits";
 import { rangeNumberSet } from "../utils/ocrSampleAudit";
 import {
     extractFromZones,
@@ -294,7 +295,8 @@ export function useZoneDrawing({
                 selectedSeqs: [],
             });
         }
-        if (added.length > 0) setRanges((prev) => [...prev, ...added]);
+        const rawRows = makeRawRows(failed, ranges.map((r) => r.rawInput));
+        if (added.length > 0 || rawRows.length > 0) setRanges((prev) => [...prev, ...added, ...rawRows]);
 
         const parts: string[] = [];
         if (filled.length > 0) parts.push(`поля: ${filled.join(", ")}`);
