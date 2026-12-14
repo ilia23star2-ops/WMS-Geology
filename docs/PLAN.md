@@ -627,3 +627,6 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 
 - [x] fix/3.x-samples-check-existing (1 заход) — влита 2026-12-14.
 - [ ] fix/3.x-analyzer-db-crosscheck — web: флаг «уже в БД» на строках/чипах OCR-review + идемпотентность подтверждения через check-existing.
+
+- [x] fix/3.x-analyzer-db-crosscheck (3 захода) — влита 2026-12-14.
+- [ ] fix/3.x-approve-skip-existing — backend: скип существующих номеров при approve (чистый помощник + approve_task + тест «повторный approve не плодит пробы»).
