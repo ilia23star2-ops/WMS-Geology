@@ -4,7 +4,7 @@ ViewSets приложения samples.
 
 from collections import OrderedDict
 
-from django.db.models import ProtectedError
+from django.db.models import ProtectedError, Q
 from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -113,7 +113,7 @@ class SampleViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
         # RBAC: Кладовщик и выше могут изменять статусы и удалять.
         # Лабораториям доступно только чтение.
-        if self.action in ("list", "retrieve", "grouped"):
+        if self.action in ("list", "retrieve", "grouped", "check_existing"):
             permission_classes = [IsWorkerOrLabWorkerOrHigher] # lab_worker пропускается через get_queryset
         elif self.action == "encrypt":
             permission_classes = [IsManagerOrAdmin]
@@ -463,6 +463,36 @@ class SampleViewSet(viewsets.ModelViewSet):
             "results": SampleGroupSerializer(results, many=True).data,
         })
 
+
+    @action(detail=False, methods=["post"], url_path="check-existing")
+    def check_existing(self, request):
+        """Пакетная сверка номеров с БД: какие пробы уже есть (3.x-migration)."""
+        numbers = request.data.get("numbers")
+        if not isinstance(numbers, list) or not all(isinstance(n, str) for n in numbers):
+            return Response({"error": "numbers должен быть списком строк."}, status=status.HTTP_400_BAD_REQUEST)
+        cleaned = sorted({n.strip().upper() for n in numbers if n and n.strip()})
+        if not cleaned:
+            return Response({"existing": []})
+        if len(cleaned) > 2000:
+            return Response({"error": "Слишком много номеров (максимум 2000)."}, status=status.HTTP_400_BAD_REQUEST)
+        qs = self.get_queryset()
+        if request.data.get("work_order"):
+            qs = qs.filter(work_order_links__work_order__order_number=request.data["work_order"])
+        if request.data.get("well_name"):
+            qs = qs.filter(well__well_name__iexact=request.data["well_name"])
+        if request.data.get("research_type"):
+            qs = qs.filter(research_type_id=request.data["research_type"])
+        cond = Q()
+        for n in cleaned:
+            cond |= Q(sample_number__iexact=n)
+        existing = [
+            {"id": s.id, "sample_number": s.sample_number, "research_type": s.research_type_id,
+             "container_number": s.container.container_number, "status": s.status,
+             "well_name": s.well.well_name if s.well else None,
+             "work_order_number": s.current_work_order.order_number if s.current_work_order else None}
+            for s in qs.filter(cond).distinct()
+        ]
+        return Response({"existing": existing})
 
 class SampleWorkOrderViewSet(viewsets.ModelViewSet):
     serializer_class = SampleWorkOrderSerializer
