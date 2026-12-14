@@ -672,3 +672,11 @@ PDF «Акт приёмки». Только `Receipt.status=CONFIRMED`.
 ### offline-uuid-4д: зоны/ряды/стопки по схеме эпика
 - `POST /storage/zones/`, `/storage/zone-rows/`, `/storage/floor-places/` принимают необязательное поле `uuid`; идемпотентность работает до валидаторов уникальности: идентичный повтор возвращает существующую запись, а не 400.
 - Миграция 0018 — трёхшаговая, роздан всем существующим строкам.
+
+## samples: check-existing (3.x-migration, 2026-12-14)
+POST /api/v1/samples/check-existing/ — пакетная сверка номеров проб с БД.
+Тело: numbers (список строк, обязательно, максимум 2000), work_order (номер Н/З, опц.), well_name (скважина, опц.), research_type (id типа, опц.).
+Ответ 200: existing[] с id, sample_number, research_type, container_number, status, well_name, work_order_number.
+400: numbers не список строк или больше 2000. Пустой numbers → existing: [].
+RBAC как у чтения (IsWorkerOrLabWorkerOrHigher); утилизированные исключены; lab_worker видит только свою лабораторию.
+Номер пробы не уникален: сверка сужается типом исследования / нарядом / скважиной.
