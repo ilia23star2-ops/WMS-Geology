@@ -35,6 +35,7 @@ export default function SamplesPanel({
     linksByRange,
     numbersByRange,
     reasonsByRange,
+    existingIds,
     activeSample,
     rowRefs,
     anomalies,
@@ -70,6 +71,7 @@ export default function SamplesPanel({
     linksByRange: Map<string, SampleWordLink[]>;
     numbersByRange: Map<string, string[]>;
     reasonsByRange: Map<string, string[]>;
+    existingIds: Set<string>;
     activeSample: string | null;
     rowRefs: MutableRefObject<Map<string, HTMLTableRowElement | null>>;
     anomalies: AnomalyChip[];
@@ -120,6 +122,7 @@ export default function SamplesPanel({
                     linksByRange={linksByRange}
                     numbersByRange={numbersByRange}
                     reasonsByRange={reasonsByRange}
+                    existingIds={existingIds}
                     activeSample={activeSample}
                     rowRefs={rowRefs}
                     onRowClick={onRowClick}
