@@ -59,7 +59,7 @@ import ReadinessPanel from "../components/ocr/ReadinessPanel";
 import ContainerHeaderFields from "../components/ocr/ContainerHeaderFields";
 import SamplesPanel from "../components/ocr/SamplesPanel";
 import { useCheckExisting } from "../api/samples";
-import { existingNumberSet, existingRangeIds } from "../utils/dbCrosscheck";
+import { existingNumberSet, existingNumbers, existingRangeIds } from "../utils/dbCrosscheck";
 import TokenEditsPanel from "../components/ocr/TokenEditsPanel";
 import ReviewTabs, { type ReviewTab } from "../components/ocr/ReviewTabs";
 import { useZoneDrawing } from "../hooks/useZoneDrawing";
@@ -362,6 +362,10 @@ export default function OcrReviewPage() {
     const existingIds = useMemo(
         () => existingRangeIds(ranges, existingNumberSet(existingQuery.data ?? [])),
         [ranges, existingQuery.data],
+    );
+    const existingNumbersList = useMemo(
+        () => existingNumbers(checkNumbers, existingNumberSet(existingQuery.data ?? [])),
+        [checkNumbers, existingQuery.data],
     );
     const numbersByRange = useMemo(() => {
         const m = new Map<string, string[]>();
@@ -671,6 +675,7 @@ export default function OcrReviewPage() {
                                 numbersByRange={numbersByRange}
                                 reasonsByRange={reasonsByRange}
                                 existingIds={existingIds}
+                                existingNumbers={existingNumbersList}
                                 activeSample={activeSample}
                                 rowRefs={rowRefs}
                                 onRowClick={focusSampleFromRow}

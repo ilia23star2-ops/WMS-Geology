@@ -25,6 +25,7 @@ const HINT_COLOR = "#EF6C00";
 const PREFIX_COLOR = "#8E24AA";
 const PARSE_COLOR = "#5D4037";
 const CHIP_COLOR = "#455A64";
+const EXISTING_COLOR = "#1E88E5";
 
 interface Item {
     key: string;
@@ -102,6 +103,7 @@ export default function AuditAlerts({
     onHintView,
     onHintFix,
     onPrefixClick,
+    existing,
     merged,
     onMergedClick,
 }: {
@@ -118,6 +120,7 @@ export default function AuditAlerts({
     onHintView: (rangeId: string) => void;
     onHintFix: (hint: SampleHint) => void;
     onPrefixClick: (rangeId: string) => void;
+    existing?: string[];
     merged: { index: number; bbox: number[][]; expected: number }[];
     onMergedClick: (wordIndex: number) => void;
 }) {
@@ -138,8 +141,16 @@ export default function AuditAlerts({
     const canonKey = (s: string) => normalizeToken(s ?? "").replace(/[^A-Z0-9]/g, "");
     const parseKeys = new Set(parseErrors.map(canonKey));
     const prefixKeys = new Set(prefixIssues.map((p) => canonKey(p.number)));
+    const existingKeys = new Set((existing ?? []).map(canonKey));
+    const existingItems = take(existing ?? [], (e) => [e], seen).map((e) => ({
+        key: e,
+        label: e,
+        color: EXISTING_COLOR,
+        mono: true,
+        onClick: () => onMissingClick(e),
+    }));
     const missingItems = take(
-        missing.filter((m) => !parseKeys.has(canonKey(m)) && !prefixKeys.has(canonKey(m))),
+        missing.filter((m) => !parseKeys.has(canonKey(m)) && !prefixKeys.has(canonKey(m)) && !existingKeys.has(canonKey(m))),
         (m) => [m],
         seen,
     ).map((m) => ({
@@ -201,6 +212,13 @@ export default function AuditAlerts({
                     ? () => take(hints, (h) => [h.candidate, h.missing], new Set()).forEach((h) => onHintFix(h))
                     : undefined,
             items: hintItems,
+        },
+        {
+            key: "existing",
+            title: "Уже в БД",
+            color: EXISTING_COLOR,
+            note: "Пробы уже существуют в БД — повторно не создаются.",
+            items: existingItems,
         },
         {
             key: "missing",
