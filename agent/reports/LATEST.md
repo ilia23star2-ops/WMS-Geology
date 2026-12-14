@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 48776718886
+- run: 49245008782
 - ветка: fix/3.x-ocr-list-photo-sync
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Backend (Django) | success | — |
 | Web (React) | success | — |
+| Backend (Django) | success | — |
 | Mobile (Flutter) | success | — |
 | Report (agent) | in_progress | — |
