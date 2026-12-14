@@ -45,7 +45,7 @@ import {
 } from "../../api/ocr";
 import { matchesSampleNumber, type SampleWordLink } from "../../utils/ocrSampleAudit";
 import { canonTokenLossless } from "../../utils/sampleCanonicalizer";
-import { SAMPLE_COLOR_ATTENTION, SAMPLE_COLOR_FIXED, SAMPLE_COLOR_OK, SAMPLE_COLOR_PROBLEM, sampleGradeColor, sampleWordColor } from "../../utils/ocrRangeHelpers";
+import { SAMPLE_COLOR_OK, SAMPLE_COLOR_PROBLEM, sampleGradeColor, sampleWordColor } from "../../utils/ocrRangeHelpers";
 import {
     MAX_SCALE,
     MIN_SCALE,
@@ -807,9 +807,8 @@ export default function ImageWithBboxes({
                     variant="caption"
                     sx={{ display: "block", mt: 0.5, color: "text.secondary" }}
                 >
-                    Пробы: <b style={{ color: SAMPLE_COLOR_OK }}>зелёный</b> — чисто, есть в списке ·{" "}
-                    <b style={{ color: SAMPLE_COLOR_FIXED }}>фиолетовый</b> — исправлено автоматически ·{" "}
-                    <b style={{ color: SAMPLE_COLOR_PROBLEM }}>красный</b> — проблема (нет в списке / выбивается). <b style={{ color: SAMPLE_COLOR_ATTENTION }}>жёлтый</b> — мелкие повреждения, проверь.
+                    Пробы: <b style={{ color: SAMPLE_COLOR_OK }}>зелёный</b> — ошибок нет ·{" "}
+                    <b style={{ color: SAMPLE_COLOR_PROBLEM }}>красный</b> — ошибка: не разбирается / нет консенсуса / отклонение от группы / повреждение номера / нет в списке.
                     Выбранная — <b style={{ color: "#0097A7" }}>голубая рамка</b>.{" "}
                     <b style={{ color: EDIT_COLOR }}>Двойной клик по слову — правка</b> (✎).
                     Вид: колесо к курсору, при увеличении — тяни мышью или стрелки
