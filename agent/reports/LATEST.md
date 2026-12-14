@@ -1,7 +1,7 @@
 # Отчёт CI
 
-- run: 49256028865
-- ветка: feature/3.x-migration
+- run: 49267635798
+- ветка: fix/3.x-samples-check-existing
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
