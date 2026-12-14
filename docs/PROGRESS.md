@@ -700,3 +700,5 @@
 2026-12-14 — fix/3.x-ocr-errors-ui (6 заходов): причины авто-фиксов/префикса, middle только цифры, цвет строки бинарно + причины в тултипе, дедуп чипов + plain, честные счётчики (honestCounts). 506 vitest, tsc 21. Device-check #81: счётчики сходятся (покрыто+ждут+не хватает=фото), чипы без повторов, бинарные цвета, фокус бейдж↔фото↔строка, F5.
 
 2026-12-14 — fix/3.x-samples-check-existing (1 заход): экшен check-existing + RBAC + Q, 5 pytest-тестов (совпадение, тип сужает, пустой список, bad payload, disposed исключён). 1176 pytest. Device-check: fetch 200 existing[] с тарой/статусом, чужой тип → пусто, пустой numbers → пусто.
+
+2026-12-14 — fix/3.x-analyzer-db-crosscheck (3 захода): помощник dbCrosscheck + хук useCheckExisting, синяя строка «уже в БД», группа «Уже в БД» в AuditAlerts (дедуп, фокус). 509 vitest, tsc 21. Device-check: оба сценария (с номерами в БД и без), POST check-existing 200, F5.
