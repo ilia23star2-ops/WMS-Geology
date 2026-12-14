@@ -12,6 +12,8 @@ from django.utils import timezone
 from apps.ocr.services import memory
 from apps.storage.models import Container, ContainerType
 from apps.storage.services import fill_container_with_samples
+from apps.samples.models import Sample
+from apps.ocr.services.existing_skip import group_numbers, split_groups_skipping_existing
 from apps.storage.services.bulk_place import bulk_place_containers
 from apps.users.services import log_audit
 
@@ -52,6 +54,19 @@ def approve_task(task, payload, user):
             status=Container.STATUS_PENDING_FILLING,
         )
 
+        candidate_numbers = [
+            n for g in payload['sample_groups'] for n in group_numbers(g)
+        ]
+        existing_numbers = list(
+            Sample.objects.filter(
+                research_type_id=payload['research_type_id'],
+                sample_number__in=candidate_numbers,
+            ).values_list('sample_number', flat=True)
+        )
+        sample_groups, skipped_existing = split_groups_skipping_existing(
+            payload['sample_groups'], existing_numbers
+        )
+
         samples = fill_container_with_samples(
             container=container,
             container_number=payload.get('container_number'),
@@ -59,7 +74,7 @@ def approve_task(task, payload, user):
             work_order_incoming=payload.get('work_order_incoming', ''),
             research_type_id=payload['research_type_id'],
             site_id=payload.get('site_id'),
-            sample_groups=payload['sample_groups'],
+            sample_groups=sample_groups,
         )
 
         # topology-ocr-create заход 3: шапка карточки читает draft-поля тары.
@@ -126,5 +141,6 @@ def approve_task(task, payload, user):
     return {
         'container_id': container.pk,
         'samples_created': len(samples),
+        'samples_skipped_existing': skipped_existing,
         'batch_completed': batch_completed,
     }
