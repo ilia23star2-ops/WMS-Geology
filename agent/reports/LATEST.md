@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 49248749670
+- run: 49249756122
 - ветка: fix/3.x-ocr-errors-ui
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
 | Mobile (Flutter) | success | — |
-| Backend (Django) | success | — |
 | Web (React) | success | — |
+| Backend (Django) | success | — |
 | Report (agent) | in_progress | — |
