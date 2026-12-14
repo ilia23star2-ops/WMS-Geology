@@ -345,6 +345,13 @@ export default function OcrReviewPage() {
         }
         return m;
     }, [links]);
+    const reasonsByRange = useMemo(() => {
+        const m = new Map<string, string[]>();
+        for (const [rid, ls] of linksByRange) {
+            m.set(rid, ls.flatMap((l) => analyzer.errorReasons.get(l.index) ?? []));
+        }
+        return m;
+    }, [linksByRange, analyzer]);
     const numbersByRange = useMemo(() => {
         const m = new Map<string, string[]>();
         for (const r of ranges) {
@@ -651,6 +658,7 @@ export default function OcrReviewPage() {
                                 duplicateSet={duplicateSet}
                                 linksByRange={linksByRange}
                                 numbersByRange={numbersByRange}
+                                reasonsByRange={reasonsByRange}
                                 activeSample={activeSample}
                                 rowRefs={rowRefs}
                                 onRowClick={focusSampleFromRow}

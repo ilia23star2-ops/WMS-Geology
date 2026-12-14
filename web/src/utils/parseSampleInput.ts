@@ -160,6 +160,9 @@ export function parseSampleInput(
     if (!middle) {
         return { ok: false, error: "Пустое значение скважины/серии." };
     }
+    if (!/^[0-9]+$/.test(middle)) {
+        return { ok: false, error: "Скважина (середина номера) должна состоять из цифр." };
+    }
 
     const count = sequenceTo - sequenceFrom + 1;
     if (count > MAX_RANGE) {

@@ -24,6 +24,7 @@ const NOT_ON_PHOTO_COLOR = "#546E7A";
 const HINT_COLOR = "#EF6C00";
 const PREFIX_COLOR = "#8E24AA";
 const PARSE_COLOR = "#5D4037";
+const CHIP_COLOR = "#455A64";
 
 interface Item {
     key: string;
@@ -49,7 +50,7 @@ interface Group {
 /** Оставить только элементы, чьи номера ещё не заняты более приоритетной группой. */
 function take<T>(arr: T[], keys: (t: T) => string[], seen: Set<string>): T[] {
     return arr.filter((t) => {
-        const ks = keys(t).map((k) => normalizeToken(k ?? ""));
+        const ks = keys(t).map((k) => normalizeToken(k ?? "").replace(/[^A-Z0-9]/g, ""));
         if (ks.some((k) => k && seen.has(k))) return false;
         ks.forEach((k) => k && seen.add(k));
         return true;
@@ -65,8 +66,8 @@ function ItemChip({ it }: { it: Item }) {
                 label={it.label}
                 onClick={it.onClick}
                 sx={{
-                    borderColor: it.color,
-                    color: it.color,
+                    borderColor: CHIP_COLOR,
+                    color: CHIP_COLOR,
                     fontFamily: it.mono ? "monospace" : undefined,
                     fontStyle: it.italic ? "italic" : undefined,
                     fontWeight: 700,
@@ -134,7 +135,14 @@ export default function AuditAlerts({
         fixLabel: "Исправить",
         onFix: () => onHintFix(h),
     }));
-    const missingItems = take(missing, (m) => [m], seen).map((m) => ({
+    const canonKey = (s: string) => normalizeToken(s ?? "").replace(/[^A-Z0-9]/g, "");
+    const parseKeys = new Set(parseErrors.map(canonKey));
+    const prefixKeys = new Set(prefixIssues.map((p) => canonKey(p.number)));
+    const missingItems = take(
+        missing.filter((m) => !parseKeys.has(canonKey(m)) && !prefixKeys.has(canonKey(m))),
+        (m) => [m],
+        seen,
+    ).map((m) => ({
         key: m,
         label: m,
         color: STATUS_COLORS.missing,

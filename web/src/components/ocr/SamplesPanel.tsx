@@ -34,6 +34,7 @@ export default function SamplesPanel({
     duplicateSet,
     linksByRange,
     numbersByRange,
+    reasonsByRange,
     activeSample,
     rowRefs,
     anomalies,
@@ -68,6 +69,7 @@ export default function SamplesPanel({
     duplicateSet: Set<string>;
     linksByRange: Map<string, SampleWordLink[]>;
     numbersByRange: Map<string, string[]>;
+    reasonsByRange: Map<string, string[]>;
     activeSample: string | null;
     rowRefs: MutableRefObject<Map<string, HTMLTableRowElement | null>>;
     anomalies: AnomalyChip[];
@@ -91,6 +93,7 @@ export default function SamplesPanel({
                 <Typography variant="subtitle1">Пробы ({rangesCount})</Typography>
                 <Typography variant="caption" color="text.secondary">
                     На фото распознано: {audit.photoSamples.length} · в списке: {rangesCount}
+                    {parseErrors.length > 0 && " · ждут ручной правки: " + parseErrors.length}
                     {audit.duplicateNumbers.length > 0 && ` · дублей: ${audit.duplicateNumbers.length}`}
                     {audit.notOnPhotoIds.length > 0 && ` · нет на фото: ${audit.notOnPhotoIds.length}`}
                     {hints.length > 0 && ` · похожих на ошибку OCR: ${hints.length}`}
@@ -116,6 +119,7 @@ export default function SamplesPanel({
                     duplicateSet={duplicateSet}
                     linksByRange={linksByRange}
                     numbersByRange={numbersByRange}
+                    reasonsByRange={reasonsByRange}
                     activeSample={activeSample}
                     rowRefs={rowRefs}
                     onRowClick={onRowClick}
