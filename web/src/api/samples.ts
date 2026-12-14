@@ -11,6 +11,7 @@ import {
 
 import { apiClient } from "./client";
 import type { PaginatedResponse } from "./types";
+import type { ExistingSampleBrief } from "../utils/dbCrosscheck";
 
 export type SampleStatus =
     | "IN_STORAGE"
@@ -297,5 +298,33 @@ export function useRestoreSample() {
             void qc.invalidateQueries({ queryKey: ["samples-grouped"] });
             void qc.invalidateQueries({ queryKey: ["sample", id] });
         },
+    });
+}
+// ============================================================
+// Сверка с БД (3.x-migration, пачка 2)
+// ============================================================
+
+export interface CheckExistingParams {
+    numbers: string[];
+    work_order?: string;
+    well_name?: string;
+    research_type?: number;
+}
+
+export async function checkExisting(params: CheckExistingParams): Promise<ExistingSampleBrief[]> {
+    const { data } = await apiClient.post<{ existing: ExistingSampleBrief[] }>(
+        "/samples/check-existing/",
+        params,
+    );
+    return data.existing;
+}
+
+export function useCheckExisting(params: CheckExistingParams) {
+    const key = [...params.numbers].sort().join("|");
+    return useQuery({
+        queryKey: ["samples", "check-existing", key, params.work_order ?? "", params.well_name ?? "", params.research_type ?? 0],
+        queryFn: () => checkExisting(params),
+        enabled: params.numbers.length > 0,
+        staleTime: 30_000,
     });
 }

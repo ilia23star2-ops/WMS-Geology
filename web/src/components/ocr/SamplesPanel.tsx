@@ -35,6 +35,8 @@ export default function SamplesPanel({
     linksByRange,
     numbersByRange,
     reasonsByRange,
+    existingIds,
+    existingNumbers,
     activeSample,
     rowRefs,
     anomalies,
@@ -70,6 +72,8 @@ export default function SamplesPanel({
     linksByRange: Map<string, SampleWordLink[]>;
     numbersByRange: Map<string, string[]>;
     reasonsByRange: Map<string, string[]>;
+    existingIds: Set<string>;
+    existingNumbers: string[];
     activeSample: string | null;
     rowRefs: MutableRefObject<Map<string, HTMLTableRowElement | null>>;
     anomalies: AnomalyChip[];
@@ -120,6 +124,7 @@ export default function SamplesPanel({
                     linksByRange={linksByRange}
                     numbersByRange={numbersByRange}
                     reasonsByRange={reasonsByRange}
+                    existingIds={existingIds}
                     activeSample={activeSample}
                     rowRefs={rowRefs}
                     onRowClick={onRowClick}
@@ -145,6 +150,7 @@ export default function SamplesPanel({
                 onHintView={onHintView}
                 onHintFix={onHintFix}
                 onPrefixClick={onPrefixClick}
+                existing={existingNumbers}
                 merged={merged}
                 onMergedClick={onMergedClick}
             />

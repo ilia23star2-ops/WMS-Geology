@@ -25,6 +25,7 @@ import { STATUS_COLORS, STATUS_LABELS } from "./ImageWithBboxes";
 
 /** fix6: цвета статусов, которых нет на фото (они только у строк списка). */
 const DUPLICATE_COLOR = "#C62828";
+const EXISTING_COLOR = "#1E88E5";
 
 export interface RangeEntry extends ParsedSampleRange {
     id: string;
@@ -42,6 +43,7 @@ export default function RangesTable({
     linksByRange,
     numbersByRange,
     reasonsByRange,
+    existingIds,
     activeSample,
     rowRefs,
     onRowClick,
@@ -56,6 +58,7 @@ export default function RangesTable({
     linksByRange: Map<string, SampleWordLink[]>;
     numbersByRange: Map<string, string[]>;
     reasonsByRange?: Map<string, string[]>;
+    existingIds?: Set<string>;
     activeSample: string | null;
     rowRefs: MutableRefObject<Map<string, HTMLTableRowElement | null>>;
     onRowClick: (rangeId: string) => void;
@@ -109,16 +112,19 @@ export default function RangesTable({
                                 // Приоритет: дубль → аномалия → нет на фото →普通的 статус.
                                 const isProblem =
                                     isDuplicate || isAnomaly || isNotOnPhoto || r.prefix === "";
+                                const isExisting = existingIds?.has(r.id) ?? false;
                                 const rowGrade = rowLinks[0]?.grade;
                                 const rowColor = isProblem
                                     ? DUPLICATE_COLOR
-                                    : rowGrade
+                                    : isExisting
+                                        ? EXISTING_COLOR
+                                        : rowGrade
                                         ? sampleGradeColor(rowGrade)
                                         : rowStatus
                                             ? STATUS_COLORS[rowStatus]
                                             : null;
                                 const rowReasons = reasonsByRange?.get(r.id) ?? [];
-                                const rowLabel = rowReasons.length > 0 ? rowReasons.join("; ") : isDuplicate
+                                const rowLabel = isExisting ? "уже в БД — проба существует, повторно не создаётся" : rowReasons.length > 0 ? rowReasons.join("; ") : isDuplicate
                                     ? "дубль — такой номер уже есть в списке, удали лишнюю строку"
                                     : isAnomaly
                                         ? `проба ${STATUS_LABELS.anomaly}`

@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 49267754157
-- ветка: feature/3.x-migration
+- run: 49270772019
+- ветка: fix/3.x-analyzer-db-crosscheck
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
+| Backend (Django) | success | — |
 | Mobile (Flutter) | success | — |
 | Web (React) | success | — |
-| Backend (Django) | success | — |
 | Report (agent) | in_progress | — |

@@ -58,6 +58,8 @@ import ImageWithBboxes from "../components/ocr/ImageWithBboxes";
 import ReadinessPanel from "../components/ocr/ReadinessPanel";
 import ContainerHeaderFields from "../components/ocr/ContainerHeaderFields";
 import SamplesPanel from "../components/ocr/SamplesPanel";
+import { useCheckExisting } from "../api/samples";
+import { existingNumberSet, existingNumbers, existingRangeIds } from "../utils/dbCrosscheck";
 import TokenEditsPanel from "../components/ocr/TokenEditsPanel";
 import ReviewTabs, { type ReviewTab } from "../components/ocr/ReviewTabs";
 import { useZoneDrawing } from "../hooks/useZoneDrawing";
@@ -352,6 +354,19 @@ export default function OcrReviewPage() {
         }
         return m;
     }, [linksByRange, analyzer]);
+    const checkNumbers = useMemo(
+        () => [...new Set([...analyzer.entries.map((e) => e.number), ...ranges.flatMap((r) => rangeNumbers(r))])],
+        [analyzer, ranges],
+    );
+    const existingQuery = useCheckExisting({ numbers: checkNumbers });
+    const existingIds = useMemo(
+        () => existingRangeIds(ranges, existingNumberSet(existingQuery.data ?? [])),
+        [ranges, existingQuery.data],
+    );
+    const existingNumbersList = useMemo(
+        () => existingNumbers(checkNumbers, existingNumberSet(existingQuery.data ?? [])),
+        [checkNumbers, existingQuery.data],
+    );
     const numbersByRange = useMemo(() => {
         const m = new Map<string, string[]>();
         for (const r of ranges) {
@@ -659,6 +674,8 @@ export default function OcrReviewPage() {
                                 linksByRange={linksByRange}
                                 numbersByRange={numbersByRange}
                                 reasonsByRange={reasonsByRange}
+                                existingIds={existingIds}
+                                existingNumbers={existingNumbersList}
                                 activeSample={activeSample}
                                 rowRefs={rowRefs}
                                 onRowClick={focusSampleFromRow}
