@@ -1,7 +1,7 @@
 # Отчёт CI
 
-- run: 49507342198
-- ветка: feature/3.x-migration
+- run: 49508463541
+- ветка: fix/3.x-ocr-zones-autofill
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
