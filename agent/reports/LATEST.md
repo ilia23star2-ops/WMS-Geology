@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 49457542996
-- ветка: fix/3.x-tsc-debt-2
+- run: 49472267026
+- ветка: feature/3.x-migration
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Web (React) | success | — |
 | Mobile (Flutter) | success | — |
 | Backend (Django) | success | — |
+| Web (React) | success | — |
 | Report (agent) | in_progress | — |
