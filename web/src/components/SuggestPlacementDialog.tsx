@@ -81,6 +81,8 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
         },
         onSuccess: (_data, variables) => {
             void queryClient.invalidateQueries({ queryKey: ["containers"] });
+            void queryClient.invalidateQueries({ queryKey: ["container"] });
+            void queryClient.invalidateQueries({ queryKey: ["container-history"] });
 
             const newPlaced = new Set(placedIds);
             variables.ids.forEach(id => newPlaced.add(id));
@@ -107,17 +109,19 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
 
     const placeFloorMutation = useMutation({
         mutationFn: async ({ placeId, ids, freeLevel }: { placeId: number; ids: number[]; freeLevel: number }) => {
-            for (let i = 0; i < ids.length; i++) {
-                await apiClient.patch("/storage/containers/" + ids[i] + "/", {
+            await Promise.all(ids.map((id, i) =>
+                apiClient.patch("/storage/containers/" + id + "/", {
                     pallet: null,
                     floor_place: placeId,
                     floor_level: freeLevel + i,
                     status: "ACTIVE",
-                });
-            }
+                })
+            ));
         },
         onSuccess: (_d, variables) => {
             void queryClient.invalidateQueries({ queryKey: ["containers"] });
+            void queryClient.invalidateQueries({ queryKey: ["container"] });
+            void queryClient.invalidateQueries({ queryKey: ["container-history"] });
             void queryClient.invalidateQueries({ queryKey: ["zone-scheme"] });
             const newPlaced = new Set(placedIds);
             variables.ids.forEach((id) => newPlaced.add(id));
@@ -184,6 +188,8 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
             }));
 
             void queryClient.invalidateQueries({ queryKey: ["containers"] });
+            void queryClient.invalidateQueries({ queryKey: ["container"] });
+            void queryClient.invalidateQueries({ queryKey: ["container-history"] });
             onSuccess(isMove ? "Все тары успешно перемещены." : "Все тары успешно размещены.");
             onClose();
         } catch {
@@ -240,11 +246,11 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
                                 </Box>
                                 <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                                     <Chip label={"Свободный ярус: " + fs.free_level} size="small" variant="outlined" />
-                                    <Button variant="outlined" color={isMove ? "warning" : "primary"} disabled={selected.length === 0} onClick={() => {
+                                    <Button variant="outlined" color={isMove ? "warning" : "primary"} disabled={selected.length === 0 || placeFloorMutation.isPending || isPlacingAll} onClick={() => {
                                         if (isMove && !window.confirm("Переместить выбранные тары в стопку?")) return;
                                         placeFloorMutation.mutate({ placeId: fs.place_id, ids: selected, freeLevel: fs.free_level });
                                     }}>
-                                        {isMove ? "Переместить" : "Разместить"} {selected.length ? "(" + selected.length + ")" : ""}
+                                        {placeFloorMutation.isPending ? "Размещаем..." : (isMove ? "Переместить" : "Разместить") + (selected.length ? " (" + selected.length + ")" : "")}
                                     </Button>
                                 </Box>
                             </Box>
@@ -340,6 +346,7 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
                                     />
                                     <Button
                                         variant="contained"
+                                        startIcon={placeMutation.isPending ? <CircularProgress size={14} /> : undefined}
                                         color={isOverCapacity ? "error" : (isMove ? "warning" : "primary")}
                                         disabled={!hasSelectedForThisCell || placeMutation.isPending || isPlacingAll}
                                         onClick={() => {
@@ -347,7 +354,7 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
                                             handlePlace(s.cell_id, selectedForThisCell);
                                         }}
                                     >
-                                        {placeMutation.isPending ? "..." : (isMove ? "Переместить" : "Разместить")} {hasSelectedForThisCell ? `(${selectedForThisCell.length})` : ''}
+                                        {placeMutation.isPending ? "Размещаем..." : (isMove ? "Переместить" : "Разместить")} {hasSelectedForThisCell ? `(${selectedForThisCell.length})` : ''}
                                     </Button>
                                 </Box>
                             </Box>
