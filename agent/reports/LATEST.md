@@ -1,7 +1,7 @@
 # Отчёт CI
 
-- run: 49472267026
-- ветка: feature/3.x-migration
+- run: 49473145726
+- ветка: fix/3.x-ocr-speed-baseline
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
