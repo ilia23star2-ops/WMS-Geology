@@ -629,15 +629,28 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - [ ] fix/3.x-analyzer-db-crosscheck — web: флаг «уже в БД» на строках/чипах OCR-review + идемпотентность подтверждения через check-existing.
 
 - [x] fix/3.x-analyzer-db-crosscheck (3 захода) — влита 2026-12-14.
-- [ ] fix/3.x-approve-skip-existing — backend: скип существующих номеров при approve (чистый помощник + approve_task + тест «повторный approve не плодит пробы»).
-
 - [x] fix/3.x-approve-skip-existing (2 захода) — влита 2026-12-14.
 
+
 - [x] fix/3.x-tsc-debt-1 (1 заход) — влита 2026-12-15, tsc 21→12.
-- [ ] fix/3.x-placement-feedback — мгновенная реакция кнопки «Разместить»: isPending у стопки, спиннер + «Размещаем...» у ячейки и «Разместить все». Источник: device-check tsc-debt-1, 2026-12-15.
-- [ ] fix/3.x-tsc-debt-2 — ZoneEntityDialog + CreateNodeDialog + SamplesTreeTable (5 ошибок tsc).
+- [x] fix/3.x-placement-feedback (2 захода) — влита 2026-12-15.
+- [x] fix/3.x-tsc-debt-2 (1 заход) — влита 2026-12-15, tsc 12→7.
 - [ ] fix/3.x-tsc-debt-3 — тесты zoneScheme/schemeRows/cellOrder + страницы Shipments/Pool/Containers (7 ошибок tsc).
 
-- [x] fix/3.x-placement-feedback (2 захода) — влита 2026-12-15.
-- [ ] fix/3.x-tsc-debt-2 — ZoneEntityDialog + CreateNodeDialog + SamplesTreeTable (5 ошибок tsc).
-- [ ] fix/3.x-tsc-debt-3 — тесты zoneScheme/schemeRows/cellOrder + страницы Shipments/Pool/Containers (7 ошибок tsc).
+
+## OCR-роадмап 2026-12-15 (приоритеты П1–П6)
+- [ ] П1 fix/3.x-ocr-speed-baseline — тайминги этапов распознавания (preprocess / init Reader / readtext).
+- [ ] П1 fix/3.x-ocr-speed-params — batch_size, canvas_size, потоки torch; A/B на 3 фото.
+- [ ] П1 fix/3.x-ocr-warm-worker — постоянный процесс, модели грузятся один раз.
+- [ ] П2 fix/3.x-ocr-zones-auto — авто-детект зон при пустых + подтверждение.
+- [ ] П2 fix/3.x-ocr-zones-validation — слова вне зон, пустые и пересекающиеся зоны.
+- [ ] П3 fix/3.x-mobile-place-picker — ручной выбор ячейки/зоны при оцифровке (блокер метода).
+- [ ] П4 fix/3.x-ocr-header-first — шапка затем пробы, язык и allowlist по зонам.
+- [ ] П4 fix/3.x-ocr-crosscheck — префикс/скважина/НЗ шапки против проб.
+- [ ] П5 fix/3.x-ocr-problem-model — инварианты × уровни × операции, находки/журнал/правила + миграция.
+- [ ] П5 fix/3.x-ocr-findings-intake — приём находок пачкой.
+- [ ] П5 fix/3.x-ocr-resolution-journal — журнал решений и обобщение в кандидат.
+- [ ] П5 fix/3.x-ocr-rule-matcher — применение L1/L2, откат, бейдж на фото.
+- [ ] П5 fix/3.x-ocr-rule-promotion — промоушен (2 подтверждения), понижение, метрики.
+- [ ] П6 доп. пачки — пре-флайт фото, серверный черновик, паритет планшета, шаблоны зон, дедуп фото, пакетный режим.
+Техдолг OCR: python_exe захардкожен под рабочий ПК; CLI-хвост auto_detector.py (модуль не используется); калибровка порога уверенности 0.3; проба GPU Quadro P620 (2 ГБ); ревизия CONTEXT (499 строк).
