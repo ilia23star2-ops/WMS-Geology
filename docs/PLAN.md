@@ -637,3 +637,7 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - [ ] fix/3.x-placement-feedback — мгновенная реакция кнопки «Разместить»: isPending у стопки, спиннер + «Размещаем...» у ячейки и «Разместить все». Источник: device-check tsc-debt-1, 2026-12-15.
 - [ ] fix/3.x-tsc-debt-2 — ZoneEntityDialog + CreateNodeDialog + SamplesTreeTable (5 ошибок tsc).
 - [ ] fix/3.x-tsc-debt-3 — тесты zoneScheme/schemeRows/cellOrder + страницы Shipments/Pool/Containers (7 ошибок tsc).
+
+- [x] fix/3.x-placement-feedback (2 захода) — влита 2026-12-15.
+- [ ] fix/3.x-tsc-debt-2 — ZoneEntityDialog + CreateNodeDialog + SamplesTreeTable (5 ошибок tsc).
+- [ ] fix/3.x-tsc-debt-3 — тесты zoneScheme/schemeRows/cellOrder + страницы Shipments/Pool/Containers (7 ошибок tsc).
