@@ -14,3 +14,14 @@
     cd backend && poetry run pytest -q
     cd web && npx vitest run
     cd mobile && flutter analyze && flutter test
+
+## Железо рабочего ПК (замер 2026-12-15)
+
+| Компонент | Значение |
+| --- | --- |
+| CPU | Intel Core i7-8700, 6 ядер / 12 потоков, 3.20 ГГц (турбо до 4.3) |
+| RAM | 16 ГБ DDR4-2666, свободно около 7.6 ГБ |
+| GPU | NVIDIA Quadro P620 2 ГБ (Pascal, CUDA) + Intel UHD 630 |
+| Диск C: | SSD SK hynix SC401 SATA 256 ГБ (система, модели EasyOCR) |
+| Диск D: | HDD WDC WD5000AZLX 500 ГБ (проект, venv, Android SDK) |
+| Вывод для OCR | easyocr gpu=False; 2 ГБ VRAM тесно; приоритет — CPU-оптимизации и тёплый воркер |
