@@ -170,7 +170,7 @@ async function fetchAllPages<T>(
     let nextParams: Record<string, string | number> | undefined = params;
     let guard = 0;
     while (nextUrl !== null && guard < 100) {
-        const { data } = await apiClient.get<PaginatedResponse<T>>(nextUrl, {
+        const { data }: { data: PaginatedResponse<T> } = await apiClient.get<PaginatedResponse<T>>(nextUrl, {
             params: nextParams,
         });
         out.push(...data.results);

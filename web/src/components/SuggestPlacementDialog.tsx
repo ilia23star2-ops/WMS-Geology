@@ -38,6 +38,11 @@ interface FloorSuggestion {
     containers: ContainerBrief[];
 }
 
+interface SuggestResponse {
+    suggestions: Suggestion[];
+    floor_suggestions: FloorSuggestion[];
+}
+
 interface SuggestPlacementDialogProps {
     containerIds: number[] | null;
     isMove: boolean;
@@ -56,8 +61,8 @@ export default function SuggestPlacementDialog({ containerIds, isMove, onClose, 
 
     const { data, isLoading, isError } = useQuery({
         queryKey: ["suggest-placement", containerIds],
-        queryFn: async () => {
-            if (!containerIds || containerIds.length === 0) return { suggestions: [] };
+        queryFn: async (): Promise<SuggestResponse> => {
+            if (!containerIds || containerIds.length === 0) return { suggestions: [], floor_suggestions: [] };
             const idsStr = containerIds.join(",");
             const { data } = await apiClient.get<{ suggestions: Suggestion[]; floor_suggestions: FloorSuggestion[] }>(
                 `/storage/containers/suggest-placement/?container_ids=${idsStr}`
