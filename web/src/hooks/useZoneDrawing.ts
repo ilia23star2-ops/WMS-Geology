@@ -35,6 +35,7 @@ import {
 } from "../utils/zoneExtract";
 import { detectZones, matchResearchCode, matchSiteCode, researchFromParen, siteFromSamplePrefix } from "../utils/zoneAutoDetect";
 import { compareZoneSets } from "../utils/zoneCompare";
+import { mergeMissingZones } from "../utils/zoneAutofill";
 
 interface CatalogSite {
     id: number;
@@ -114,10 +115,14 @@ export function useZoneDrawing({
 
     // Авто-зоны сразу после OCR: один раз на задачу, если разметки нет.
     const autoRanFor = useRef<number | null>(null);
+    const autoHadCatalogs = useRef<boolean>(false);
     useEffect(() => {
         if (taskId === 0 || words.length === 0) return;
-        if (autoRanFor.current === taskId) return;
+        const catalogsReady = !!researchTypes && !!sites;
+        const rerunForCatalogs = autoRanFor.current === taskId && autoHadCatalogs.current === false && catalogsReady;
+        if (autoRanFor.current === taskId && !rerunForCatalogs) return;
         autoRanFor.current = taskId;
+        autoHadCatalogs.current = catalogsReady;
         const res = detectZones(words, undefined, {
             researchTypes,
             containerTypes,
@@ -132,7 +137,18 @@ export function useZoneDrawing({
                 res.sampleCount,
                 extractFromZones(words, savedZones, containerTypes).samples.length,
             );
-            if (cmp.hasIssues) {
+            const fill = mergeMissingZones(savedZones, res.zones);
+            if (fill.addedTypes.length > 0) {
+                setZones(fill.merged);
+                setSavedCount(null);
+                const addedLabels = fill.addedTypes.map((x) => OCR_ZONE_LABELS[x]).join(", ");
+                const restMissing = cmp.missingTypes.filter((x) => !fill.addedTypes.includes(x));
+                setNotice(
+                    "Добавлены отсутствующие зоны: " + addedLabels +
+                        (restMissing.length > 0 ? ". Не отмечены: " + restMissing.map((x) => OCR_ZONE_LABELS[x]).join(", ") : "") +
+                        ". Ручные не тронуты — проверь и нажми «Сохранить».",
+                );
+            } else if (cmp.hasIssues) {
                 const missLabels = cmp.missingTypes.map((x) => OCR_ZONE_LABELS[x]).join(", ");
                 setNotice(
                     "Проверка зон: авто-детект нашёл больше, чем размечено." +
@@ -149,7 +165,7 @@ export function useZoneDrawing({
             );
             return;
         }
-        setZones(res.zones);
+        setZones((prev) => (prev.length > 0 ? mergeMissingZones(prev, res.zones).merged : res.zones));
         setSavedCount(null);
         const labels = res.found.map((x) => OCR_ZONE_LABELS[x]).join(", ");
         setNotice(
@@ -157,7 +173,7 @@ export function useZoneDrawing({
                 "Номеров проб: " + res.sampleCount + ". Проверь рамки и нажми «Применить к полям».",
         );
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [taskId, words]);
+    }, [taskId, words, researchTypes, sites]);
 
     const original = task?.zones ?? [];
     const dirty = useMemo(
@@ -222,7 +238,7 @@ export function useZoneDrawing({
             );
             return;
         }
-        setZones(res.zones);
+        setZones((prev) => (prev.length > 0 ? mergeMissingZones(prev, res.zones).merged : res.zones));
         setSavedCount(null);
         setMode("draw");
         const labels = res.found.map((t) => OCR_ZONE_LABELS[t]).join(", ");
