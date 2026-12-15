@@ -34,6 +34,7 @@ import {
     type ZoneExtracted,
 } from "../utils/zoneExtract";
 import { detectZones, matchResearchCode, matchSiteCode, researchFromParen, siteFromSamplePrefix } from "../utils/zoneAutoDetect";
+import { compareZoneSets } from "../utils/zoneCompare";
 
 interface CatalogSite {
     id: number;
@@ -117,13 +118,37 @@ export function useZoneDrawing({
         if (taskId === 0 || words.length === 0) return;
         if (autoRanFor.current === taskId) return;
         autoRanFor.current = taskId;
-        if ((task?.zones ?? []).length > 0) return;
         const res = detectZones(words, undefined, {
             researchTypes,
             containerTypes,
             sites,
         });
-        if (res.zones.length === 0) return;
+        const savedZones = task?.zones ?? [];
+        if (savedZones.length > 0) {
+            // Разметка есть — не перетираем, только проверяем полноту.
+            const cmp = compareZoneSets(
+                res.zones.map((z) => z.type),
+                savedZones.map((z) => z.type),
+                res.sampleCount,
+                extractFromZones(words, savedZones, containerTypes).samples.length,
+            );
+            if (cmp.hasIssues) {
+                const missLabels = cmp.missingTypes.map((x) => OCR_ZONE_LABELS[x]).join(", ");
+                setNotice(
+                    "Проверка зон: авто-детект нашёл больше, чем размечено." +
+                        (missLabels ? " Не отмечены: " + missLabels + "." : "") +
+                        (cmp.sampleGap > 0 ? " Номеров проб у авто на " + cmp.sampleGap + " больше." : "") +
+                        " Нажми «Авто-зоны» для перестройки или дорисуй вручную.",
+                );
+            }
+            return;
+        }
+        if (res.zones.length === 0) {
+            setError(
+                "Авто-зоны не найдены: нет меток («Уч:», «Н/З:», «Исп:», «№:»), значений справочников и номеров проб. Нажми «Авто-зоны» после ручной правки или нарисуй зоны сам.",
+            );
+            return;
+        }
         setZones(res.zones);
         setSavedCount(null);
         const labels = res.found.map((x) => OCR_ZONE_LABELS[x]).join(", ");
