@@ -11,6 +11,8 @@ import easyocr
 
 from bbox import safe_bbox
 from ocr_preprocess import preprocess_image
+import time
+from ocr_timings import build_timings, format_timings
 
 
 def main():
@@ -27,17 +29,23 @@ def main():
     preprocessed_path = None
     scale_x = 1.0
     scale_y = 1.0
+    t_pre = time.perf_counter()
     try:
         preprocessed_path, scale_x, scale_y = preprocess_image(image_path)
         read_path = preprocessed_path
     except Exception as e:
         print(f"[preprocess] fallback to original: {e}", file=sys.stderr)
         read_path = image_path
+    preprocess_s = time.perf_counter() - t_pre
 
     try:
         with contextlib.redirect_stdout(sys.stderr):
+            t_init = time.perf_counter()
             reader = easyocr.Reader(['ru', 'en'], gpu=False)
+            init_s = time.perf_counter() - t_init
+            t_read = time.perf_counter()
             results = reader.readtext(read_path)
+            read_s = time.perf_counter() - t_read
     finally:
         if preprocessed_path and os.path.exists(preprocessed_path):
             try:
@@ -57,9 +65,16 @@ def main():
         })
         full_text.append(str(text))
 
+    timings = build_timings([
+        ("preprocess", preprocess_s),
+        ("reader_init", init_s),
+        ("readtext", read_s),
+    ])
+    print("[timings] " + format_timings(timings), file=sys.stderr)
     output = {
         "text": " ".join(full_text),
         "words": words,
+        "timings": timings,
     }
     print(json.dumps(output))  # ASCII-safe: stdout сабпроцесса cp1251 (6e-a3-pre)
 
