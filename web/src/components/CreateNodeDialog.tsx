@@ -19,6 +19,7 @@ import {
 import { useCreateCell, useCreateRack, useCreateSection, useCreateTier } from "../api";
 import { useCreateFloorPlace, useCreateZone, useCreateZoneRow } from "../api/zones";
 import { buildCreatePlan, childAddress } from "../utils/topologyCreatePlan";
+import type { TierCode } from "../api/topology";
 
 export interface CreateNodeRoom {
     id: number;
@@ -98,10 +99,10 @@ export default function CreateNodeDialog({
                     const parentPrefix = st.parentStep === -1 ? base : prefixOf[st.parentStep];
                     let createdId: number;
                     if (st.kind === "section") {
-                        const r = await createSection.mutateAsync({ rack: parent, code: st.code, description: "" });
+                        const r = await createSection.mutateAsync({ rack: parent, code: st.code, qr_code: null, description: "" });
                         createdId = r.id;
                     } else if (st.kind === "tier") {
-                        const r = await createTier.mutateAsync({ section: parent, code: st.code, level_number: null, description: "" });
+                        const r = await createTier.mutateAsync({ section: parent, code: st.code as TierCode, level_number: null, description: "" });
                         createdId = r.id;
                     } else {
                         const r = await createCell.mutateAsync({ tier: parent, code: st.code, full_address: childAddress(parentPrefix, st.code), cell_type: "STANDARD", qr_code: null, is_active: true });
