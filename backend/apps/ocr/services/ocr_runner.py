@@ -8,6 +8,9 @@ if _THIS_DIR not in sys.path:
     sys.path.insert(0, _THIS_DIR)
 
 import easyocr
+import torch
+
+torch.set_num_threads(6)
 
 from bbox import safe_bbox
 from ocr_preprocess import preprocess_image
@@ -44,7 +47,7 @@ def main():
             reader = easyocr.Reader(['ru', 'en'], gpu=False)
             init_s = time.perf_counter() - t_init
             t_read = time.perf_counter()
-            results = reader.readtext(read_path)
+            results = reader.readtext(read_path, batch_size=16, canvas_size=1600)
             read_s = time.perf_counter() - t_read
     finally:
         if preprocessed_path and os.path.exists(preprocessed_path):
