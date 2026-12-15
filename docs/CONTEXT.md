@@ -493,3 +493,5 @@ Payload QR новых этикеток всё ещё не подтверждён
 2026-12-14 — пачка fix/3.x-analyzer-db-crosscheck закрыта (3 захода, влита). Web: сверка с БД через POST /api/v1/samples/check-existing/ (хук useCheckExisting); флаг «уже в БД» — синяя информационная строка списка + группа «Уже в БД» в панели проблем (чипы без повторов, клик → фокус). Идемпотентность на уровне задачи есть (status DONE); межзадачный скип существующих — пачка fix/3.x-approve-skip-existing. 509 vitest, tsc 21.
 
 2026-12-14 — пачка fix/3.x-approve-skip-existing закрыта (2 захода, влита). approve_task режет существующие номера (в рамках типа исследования) помощником split_groups_skipping_existing; ответ дополнен samples_skipped_existing. Межзадачные дубли проб предотвращены. 1182 pytest. OCR-линейка 3.x-migration: сверка с БД (флаг «уже в БД») + скип при подтверждении завершены.
+
+2026-12-15 — пачка fix/3.x-tsc-debt-1 закрыта (1 заход, влита): аннотация data в fetchAllPages (TS7022) + единый тип SuggestResponse в диалоге подсказок. tsc 21→12, vitest 509. Device-check пройден; замечание: кнопка «Разместить» без мгновенной реакции — пачка placement-feedback.

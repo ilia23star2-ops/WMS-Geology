@@ -704,3 +704,5 @@
 2026-12-14 — fix/3.x-analyzer-db-crosscheck (3 захода): помощник dbCrosscheck + хук useCheckExisting, синяя строка «уже в БД», группа «Уже в БД» в AuditAlerts (дедуп, фокус). 509 vitest, tsc 21. Device-check: оба сценария (с номерами в БД и без), POST check-existing 200, F5.
 
 2026-12-14 — fix/3.x-approve-skip-existing (2 захода): помощник скипа (4 теста) + approve_task (2 интеграционных: частичный и полный скип). 1182 pytest. Device-check: approve с существующими номерами → skipped>0, дублей нет; свежая задача → skipped 0.
+
+2026-12-15 — fix/3.x-tsc-debt-1 (1 заход): topology.ts аннотация деструктуризации data; SuggestPlacementDialog — SuggestResponse, ранний возврат с floor_suggestions. Рефакторинг без изменения поведения, новых тестов нет. tsc 12, vitest 509.

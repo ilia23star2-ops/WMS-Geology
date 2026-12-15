@@ -632,3 +632,8 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - [ ] fix/3.x-approve-skip-existing — backend: скип существующих номеров при approve (чистый помощник + approve_task + тест «повторный approve не плодит пробы»).
 
 - [x] fix/3.x-approve-skip-existing (2 захода) — влита 2026-12-14.
+
+- [x] fix/3.x-tsc-debt-1 (1 заход) — влита 2026-12-15, tsc 21→12.
+- [ ] fix/3.x-placement-feedback — мгновенная реакция кнопки «Разместить»: isPending у стопки, спиннер + «Размещаем...» у ячейки и «Разместить все». Источник: device-check tsc-debt-1, 2026-12-15.
+- [ ] fix/3.x-tsc-debt-2 — ZoneEntityDialog + CreateNodeDialog + SamplesTreeTable (5 ошибок tsc).
+- [ ] fix/3.x-tsc-debt-3 — тесты zoneScheme/schemeRows/cellOrder + страницы Shipments/Pool/Containers (7 ошибок tsc).
