@@ -639,9 +639,9 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 
 
 ## OCR-роадмап 2026-12-15 (приоритеты П1–П6)
-- [ ] П1 fix/3.x-ocr-speed-baseline — тайминги этапов распознавания (preprocess / init Reader / readtext).
-- [ ] П1 fix/3.x-ocr-speed-params — batch_size, canvas_size, потоки torch; A/B на 3 фото.
-- [ ] П1 fix/3.x-ocr-warm-worker — постоянный процесс, модели грузятся один раз.
+- [x] П1 fix/3.x-ocr-speed-baseline (влита 2026-12-15) — тайминги этапов распознавания (preprocess / init Reader / readtext).
+- [x] П1 fix/3.x-ocr-speed-params (влита 2026-12-15) — batch_size, canvas_size, потоки torch; A/B на 3 фото.
+- [x] П1 fix/3.x-ocr-warm-worker (влита 2026-12-15) — постоянный процесс, модели грузятся один раз.
 - [ ] П2 fix/3.x-ocr-zones-auto — авто-детект зон при пустых + подтверждение.
 - [ ] П2 fix/3.x-ocr-zones-validation — слова вне зон, пустые и пересекающиеся зоны.
 - [ ] П3 fix/3.x-mobile-place-picker — ручной выбор ячейки/зоны при оцифровке (блокер метода).

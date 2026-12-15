@@ -710,3 +710,5 @@
 2026-12-15 — fix/3.x-placement-feedback (2 захода): мгновенная реакция кнопок (isPending стопки, спиннер ячейки), Promise.all для стопки, инвалидация карточки/истории в трёх onSuccess. UI-wiring, новых тестов нет; vitest 509, tsc 12. Device-check: реакция сразу, статус карточки без F5, уровни 1..N.
 
 2026-12-15 — fix/3.x-tsc-debt-2 (1 заход): ZoneEntityDialog — типизирован payload ряда; CreateNodeDialog — qr_code секции и TierCode яруса; SamplesTreeTable — удалён мёртвый импорт. tsc 12→7, vitest 509. Device-check: создание стеллажа и зоны из «+» работает; ориентация ряда — отдельный дефект (ISSUES).
+
+2026-12-15 — fix/3.x-ocr-speed-baseline (3 захода): 1) тайминги этапов; 2) batch_size=16, canvas_size=1600, torch 6 потоков (readtext −27%); 3) тёплый воркер-демон с фолбэком (−6.4 с на фото). 10 тестов протокола+таймингов, регресс recognize-view зелёный. Device-check: 7.6–8.0 с на фото, пакет последовательно.
