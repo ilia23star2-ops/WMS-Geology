@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 49479743553
-- ветка: fix/3.x-ocr-speed-baseline
+- run: 49497423833
+- ветка: feature/3.x-migration
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Backend (Django) | success | — |
 | Mobile (Flutter) | success | — |
 | Web (React) | success | — |
+| Backend (Django) | success | — |
 | Report (agent) | in_progress | — |
