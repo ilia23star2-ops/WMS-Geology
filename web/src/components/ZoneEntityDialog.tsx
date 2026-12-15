@@ -23,6 +23,7 @@ import {
     useUpdateZoneRow,
     useUpdateFloorPlace,
 } from "../api/zones";
+import type { RowOrientation } from "../api/zones";
 
 export type ZoneEntityKind = "zone" | "zone-row" | "floor-place";
 
@@ -109,7 +110,7 @@ export default function ZoneEntityDialog({
                     await createZone.mutateAsync({ ...payload, room: state.parentId });
                 }
             } else if (state.kind === "zone-row") {
-                const payload = { code: form.code, orientation: form.orientation === "vertical" ? "vertical" : "horizontal", description: form.description };
+                const payload: { code: string; orientation: RowOrientation; description: string } = { code: form.code, orientation: form.orientation === "vertical" ? "vertical" : "horizontal", description: form.description };
                 if (state.initial) {
                     await updateRow.mutateAsync({ id: state.initial.id, payload });
                 } else {

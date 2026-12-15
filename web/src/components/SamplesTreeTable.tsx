@@ -27,7 +27,6 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import Inventory2Icon from "@mui/icons-material/Inventory2";
 import ScienceIcon from "@mui/icons-material/Science";
-import PlaylistAddCheckIcon from "@mui/icons-material/PlaylistAddCheck";
 import PlaceIcon from "@mui/icons-material/Place";
 import PlaylistAddIcon from "@mui/icons-material/PlaylistAdd";
 import { useNavigate } from "react-router-dom";
