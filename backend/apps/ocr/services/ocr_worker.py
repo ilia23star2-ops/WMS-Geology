@@ -8,6 +8,9 @@ TCP-порту: одна JSON-строка туда, одна обратно. О
 Протокол и решение о фолбэке — чистые функции без easyocr, чтобы тесты
 не тянули тяжёлые зависимости. EasyOCR импортируется только внутри
 демона при старте.
+
+П4 zone-reread-hints: запрос может нести options (allowlist/mag_ratio/
+paragraph) — подсказки распознавания для одиночных цифр и дробей.
 """
 import json
 import os
@@ -23,8 +26,11 @@ PORT = 51901
 REQUEST_TIMEOUT = 120.0
 
 
-def encode_request(image_path):
-    return json.dumps({'image_path': image_path}) + '\n'
+def encode_request(image_path, options=None):
+    payload = {'image_path': image_path}
+    if options:
+        payload['options'] = options
+    return json.dumps(payload) + '\n'
 
 
 def decode_request(line):
@@ -32,7 +38,38 @@ def decode_request(line):
     path = data.get('image_path') if isinstance(data, dict) else None
     if not isinstance(path, str) or not path:
         raise ValueError('bad request: image_path')
-    return path
+    options = data.get('options')
+    return path, options if isinstance(options, dict) else {}
+
+
+def readtext_kwargs(options):
+    """Параметры readtext из options запроса (чистая функция, тестируется)."""
+    kwargs = {'batch_size': 16, 'canvas_size': 1600}
+    if not isinstance(options, dict):
+        return kwargs
+    if options.get('allowlist'):
+        kwargs['allowlist'] = str(options['allowlist'])
+    if options.get('mag_ratio'):
+        kwargs['mag_ratio'] = float(options['mag_ratio'])
+    if options.get('paragraph'):
+        kwargs['paragraph'] = True
+    return kwargs
+
+
+def should_preprocess(options):
+    """Препроцесс по умолчанию включён; для тары выключен (бинаризация стирает цифру)."""
+    if not isinstance(options, dict):
+        return True
+    return bool(options.get("preprocess", True))
+
+
+def unpack_result(item):
+    """EasyOCR: тройка (bbox, text, conf) или пара при paragraph."""
+    if len(item) == 3:
+        return item[0], item[1], float(item[2])
+    if len(item) == 2:
+        return item[0], item[1], 0.0
+    raise ValueError("bad readtext item")
 
 
 def encode_response(payload):
@@ -63,7 +100,7 @@ def _read_line(conn):
     return b''.join(chunks).decode('utf-8')
 
 
-def _process(reader, image_path):
+def _process(reader, image_path, options=None):
     import contextlib
     import os
     import sys
@@ -87,7 +124,7 @@ def _process(reader, image_path):
     try:
         with contextlib.redirect_stdout(sys.stderr):
             t_read = time.perf_counter()
-            results = reader.readtext(read_path, batch_size=16, canvas_size=1600)
+            results = reader.readtext(read_path, **readtext_kwargs(options))
             read_s = time.perf_counter() - t_read
     finally:
         if preprocessed_path and os.path.exists(preprocessed_path):
@@ -98,7 +135,8 @@ def _process(reader, image_path):
 
     words = []
     full_text = []
-    for bbox, text, conf in results:
+    for item in results:
+        bbox, text, conf = unpack_result(item)
         scaled = [[float(p[0]) * scale_x, float(p[1]) * scale_y] for p in bbox]
         words.append({
             'text': str(text),
@@ -140,7 +178,8 @@ def _serve():
                 if not line:
                     continue
                 try:
-                    payload = _process(reader, decode_request(line))
+                    path, options = decode_request(line)
+                    payload = _process(reader, path, options)
                 except Exception as e:
                     import traceback
                     traceback.print_exc()

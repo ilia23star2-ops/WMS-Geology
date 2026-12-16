@@ -1,18 +1,30 @@
 # Module: zone_reread.py
-# Version: 1.1.0
+# Version: 1.2.0
 # Description: Перечтение зоны OCR (П4 zone-reread): чистые хелперы
-# (бокс кропа, разбор значения, средняя уверенность) + I/O-клиент:
-# кроп Pillow во временный файл и вызов ocr_runner (тёплый демон).
+# (бокс кропа, разбор значения, средняя уверенность, подсказки по типу)
+# + I/O-клиент: кроп Pillow во временный файл, запрос тёплому демону
+# с options (zone-reread-hints), фолбэк на ocr_runner без подсказок.
 
 import json
 import os
 import re
+import socket
 import subprocess
 import tempfile
 from pathlib import Path
 from typing import Sequence, Tuple
 
 from PIL import Image
+
+from .ocr_runner import _read_line, _wait_worker
+from .ocr_worker import (
+    HOST,
+    PORT,
+    REQUEST_TIMEOUT,
+    decode_response,
+    encode_request,
+    should_fallback,
+)
 
 # Интерпретатор с easyocr (как в views.recognize); на другой машине — env OCR_PYTHON.
 OCR_PYTHON = os.environ.get("OCR_PYTHON", r"D:\Dev\python312\python.exe")
@@ -44,6 +56,17 @@ def mean_confidence(words: Sequence[dict]) -> float:
     return sum(float(w.get("confidence", 0.0)) for w in words) / len(words)
 
 
+def options_for_zone(zone_type: str):
+    """Подсказки распознавания по типу зоны (чистая функция, тестируется).
+
+    Тара — одиночная цифра или дробь: без allowlist цифр OCR читает её
+    буквой (замер: 'C', conf 0.17); с allowlist + mag_ratio 2 читает '3'.
+    """
+    if zone_type == "container_number":
+        return {"allowlist": "0123456789/", "mag_ratio": 2.0, "preprocess": False}
+    return None
+
+
 def parse_zone_value(zone_type: str, raw_text: str) -> str:
     """Разбор ожидаемого значения зоны. Пустая строка = не разобрано.
 
@@ -68,7 +91,7 @@ def parse_zone_value(zone_type: str, raw_text: str) -> str:
 
 
 def crop_zone_to_temp(image_path: str, points: Sequence[Sequence[float]]) -> str:
-    """Вырезать зону во временный JPEG; вернуть путь (удалляет вызывающий)."""
+    """Вырезать зону во временный JPEG; вернуть абсолютный путь."""
     with Image.open(image_path) as img:
         rgb = img.convert("RGB")
         box = zone_crop_box(points, rgb.width, rgb.height)
@@ -76,12 +99,34 @@ def crop_zone_to_temp(image_path: str, points: Sequence[Sequence[float]]) -> str
         fd, path = tempfile.mkstemp(suffix=".jpg", prefix="wms_zone_")
         os.close(fd)
         crop.save(path, format="JPEG", quality=92)
-    return path
+    return os.path.abspath(path)
 
 
-def reread_zone(image_path: str, points: Sequence[Sequence[float]], zone_type: str) -> dict:
-    """Перечитать зону: кроп → ocr_runner (тёплый демон) → разбор значения."""
-    crop_path = crop_zone_to_temp(image_path, points)
+def _spawn_worker():
+    """Поднять демон интерпретатором с easyocr (OCR_PYTHON), не текущим venv."""
+    log = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ocr_worker.log"), "ab")
+    kwargs = {}
+    if os.name == "nt":
+        kwargs["creationflags"] = 0x00000008
+    subprocess.Popen(
+        [OCR_PYTHON, str(Path(__file__).with_name("ocr_worker.py"))],
+        stdin=subprocess.DEVNULL, stdout=log, stderr=log, **kwargs,
+    )
+
+
+def _daemon_request(image_path: str, options) -> dict:
+    """Один запрос тёплому демону: JSON-строка туда, одна обратно."""
+    sock = socket.create_connection((HOST, PORT), timeout=2)
+    try:
+        sock.settimeout(REQUEST_TIMEOUT)
+        sock.sendall(encode_request(image_path, options).encode("utf-8"))
+        return decode_response(_read_line(sock))
+    finally:
+        sock.close()
+
+
+def _runner_fallback(crop_path: str) -> dict:
+    """Крайний фолбэк: ocr_runner отдельным процессом (без подсказок)."""
     try:
         proc = subprocess.run(
             [OCR_PYTHON, str(_RUNNER), crop_path],
@@ -89,21 +134,48 @@ def reread_zone(image_path: str, points: Sequence[Sequence[float]], zone_type: s
             timeout=REREAD_TIMEOUT,
         )
     except subprocess.TimeoutExpired:
-        return {"text": "", "value": "", "confidence": 0.0, "error": "timeout перечтения зоны"}
+        return {"ok": False, "error": "timeout перечтения зоны"}
+    if proc.returncode != 0:
+        return {"ok": False, "error": (proc.stderr or proc.stdout or "")[-500:]}
+    try:
+        data = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return {"ok": False, "error": "не JSON от runner"}
+    data["ok"] = not data.get("error")
+    return data
+
+
+def _recognize_crop(crop_path: str, options) -> dict:
+    """Демон с подсказками → подъём демона → runner без подсказок."""
+    try:
+        return _daemon_request(crop_path, options)
+    except Exception as exc:
+        if not should_fallback(exc):
+            raise
+    try:
+        _spawn_worker()
+        if _wait_worker():
+            return _daemon_request(crop_path, options)
+    except Exception:
+        pass
+    return _runner_fallback(crop_path)
+
+
+def reread_zone(image_path: str, points: Sequence[Sequence[float]], zone_type: str) -> dict:
+    """Перечитать зону: кроп → демон с подсказками → разбор значения."""
+    crop_path = crop_zone_to_temp(image_path, points)
+    try:
+        data = _recognize_crop(crop_path, options_for_zone(zone_type))
     finally:
         try:
             os.unlink(crop_path)
         except OSError:
             pass
-    if proc.returncode != 0:
-        tail = (proc.stderr or proc.stdout or "")[-500:]
-        return {"text": "", "value": "", "confidence": 0.0, "error": tail}
-    try:
-        data = json.loads(proc.stdout)
-    except json.JSONDecodeError:
-        return {"text": "", "value": "", "confidence": 0.0, "error": "не JSON от runner"}
-    if data.get("error"):
-        return {"text": "", "value": "", "confidence": 0.0, "error": data["error"]}
+    if not data.get("ok") or data.get("error"):
+        return {
+            "text": "", "value": "", "confidence": 0.0,
+            "error": data.get("error") or "ошибка распознавания",
+        }
     text = data.get("text", "")
     return {
         "text": text,
