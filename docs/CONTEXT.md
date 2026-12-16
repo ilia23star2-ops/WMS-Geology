@@ -515,3 +515,5 @@ Payload QR новых этикеток всё ещё не подтверждён
 2026-12-16 — пачка zone-reread закрыта целиком (заходы 1, hints, web): перечтение зоны кнопкой у чипа, подсказки демона, проводка в поля. Далее по плану: reread-verdicts (плашка+ТИ/участок), header-zones, zones-validation, zones-ui, zone-reread-quality.
 
 2026-12-16 — пачка reread-verdicts влита: перечтение зон полностью автоматизировано (кнопка у чипа, авто-перечтение в применении, авто-применение при загрузке, память перечтений гасит photo-предупреждение). Далее по плану: header-zones, zones-validation, zones-ui, zone-reread-quality.
+
+2026-12-16 — пачка zones-validation влита. Далее: prefill-canon (Н/З сразу канон + порядок авто-применения), затем zones-ui (эскиз обсудить), header-zones (формат обсудить), zone-reread-quality.
