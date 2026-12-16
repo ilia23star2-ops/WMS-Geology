@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .views_char_rules import OcrCharRulesView
+from .views_zone_reread import OcrZoneRereadView
 from .views import (
     OcrBatchDetailView,
     OcrBatchListCreateView,
@@ -17,5 +18,6 @@ urlpatterns = [
     path('tasks/<int:pk>/', OcrTaskDetailView.as_view(), name='ocr-task-detail'),
     path('tasks/<int:pk>/approve/', OcrTaskApproveView.as_view(), name='ocr-task-approve'),
     path('tasks/<int:pk>/zones/', OcrTaskZonesView.as_view(), name='ocr-task-zones'),
+    path('tasks/<int:pk>/reread-zone/', OcrZoneRereadView.as_view(), name='ocr-task-reread-zone'),
     path('char-rules/', OcrCharRulesView.as_view(), name='ocr-char-rules'),
 ]
