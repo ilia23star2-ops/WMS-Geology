@@ -3,6 +3,8 @@
  * Слова вне зон (потенциально потерянный контент), пустые зоны (рамка без
  * слов), пересекающиеся зоны (двойное покрытие). Чистая логика, без UI —
  * покрывается тестами. Принадлежность слова зоне — как в zoneExtract (центр).
+ * Зона с перечитанным значением не считается пустой: одиночную цифру тары
+ * общий OCR не читает, но перечтение зоны её даёт (память перечтений).
  */
 import type { OcrWord, OcrZone } from "../api/ocr";
 import { wordsInZone } from "./zoneExtract";
@@ -35,13 +37,17 @@ export function rectsOverlap(a: ZoneRect, b: ZoneRect): boolean {
 export interface ZoneValidation {
     /** Индексы слов OCR, не попавших ни в одну зону. */
     outside: number[];
-    /** Индексы зон, внутри которых нет ни одного слова. */
+    /** Индексы зон, внутри которых нет ни одного слова и нет перечтения. */
     empty: number[];
     /** Пары индексов пересекающихся зон. */
     overlaps: [number, number][];
 }
 
-export function validateZones(words: OcrWord[], zones: OcrZone[]): ZoneValidation {
+export function validateZones(
+    words: OcrWord[],
+    zones: OcrZone[],
+    reread: Record<string, string> = {},
+): ZoneValidation {
     const ws = words ?? [];
     const zs = zones ?? [];
     const rects = zs.map((z) => zoneRect(z.bbox));
@@ -54,7 +60,7 @@ export function validateZones(words: OcrWord[], zones: OcrZone[]): ZoneValidatio
 
     const empty: number[] = [];
     zs.forEach((z, i) => {
-        if (wordsInZone(ws, z.bbox).length === 0) empty.push(i);
+        if (wordsInZone(ws, z.bbox).length === 0 && !reread[z.type]) empty.push(i);
     });
 
     const overlaps: [number, number][] = [];
@@ -66,4 +72,18 @@ export function validateZones(words: OcrWord[], zones: OcrZone[]): ZoneValidatio
         }
     }
     return { outside, empty, overlaps };
+}
+
+/** Текст предупреждающей плашки; null — проблем нет (чистая функция, тесты). */
+export function formatZoneValidation(v: ZoneValidation, labels: string[]): string | null {
+    const parts: string[] = [];
+    if (v.outside.length > 0) parts.push("слов вне зон: " + v.outside.length);
+    if (v.empty.length > 0) {
+        parts.push("пустые зоны: " + v.empty.map((i) => labels[i] ?? String(i + 1)).join(", "));
+    }
+    if (v.overlaps.length > 0) {
+        parts.push("пересечения: " + v.overlaps.map(([a, b]) => (a + 1) + "–" + (b + 1)).join(", "));
+    }
+    if (parts.length === 0) return null;
+    return "Проверка зон: " + parts.join(" · ");
 }

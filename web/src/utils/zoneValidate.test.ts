@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { OcrWord, OcrZone } from "../api/ocr";
-import { rectsOverlap, validateZones, zoneRect } from "./zoneValidate";
+import { formatZoneValidation, rectsOverlap, validateZones, zoneRect } from "./zoneValidate";
 
 const word = (text: string, x: number, y: number): OcrWord =>
     ({
@@ -88,5 +88,32 @@ describe("validateZones", () => {
         ]);
         expect(v.empty).toEqual([1]);
         expect(v.overlaps).toEqual([]);
+    });
+});
+
+describe("formatZoneValidation", () => {
+    it("без проблем null", () => {
+        expect(formatZoneValidation({ outside: [], empty: [], overlaps: [] }, [])).toBeNull();
+    });
+    it("считает слова вне зон и называет пустые зоны и пересечения", () => {
+        const s2 = formatZoneValidation({ outside: [0, 1], empty: [1], overlaps: [[0, 2]] }, ["1. Пробы", "2. Номер тары", "3. ТИ"]);
+        expect(s2).toContain("слов вне зон: 2");
+        expect(s2).toContain("пустые зоны: 2. Номер тары");
+        expect(s2).toContain("пересечения: 1–3");
+    });
+    it("без подписи зоны показывает номер", () => {
+        const s3 = formatZoneValidation({ outside: [], empty: [4], overlaps: [] }, []);
+        expect(s3).toContain("пустые зоны: 5");
+    });
+});
+
+describe("validateZones с памятью перечтений", () => {
+    it("зона без слов, но с перечтанным значением не пустая", () => {
+        const v = validateZones([], [zone("container_number", box(0, 0, 10, 10))], { container_number: "3" });
+        expect(v.empty).toEqual([]);
+    });
+    it("зона без слов и без перечтения пустая", () => {
+        const v = validateZones([], [zone("container_number", box(0, 0, 10, 10))], {});
+        expect(v.empty).toEqual([0]);
     });
 });
