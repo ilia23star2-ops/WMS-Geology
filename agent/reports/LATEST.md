@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 49767321005
-- ветка: feature/3.x-migration
+- run: 49782474083
+- ветка: fix/3.x-ocr-zones-autosave-guard
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Mobile (Flutter) | success | — |
 | Backend (Django) | success | — |
 | Web (React) | success | — |
+| Mobile (Flutter) | success | — |
 | Report (agent) | in_progress | — |
