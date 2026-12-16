@@ -20,7 +20,7 @@ import {
     type OcrZone,
     type OcrZoneType,
 } from "../api/ocr";
-import { useSaveOcrZones } from "../api/ocrZones";
+import { rereadFieldPatch, useSaveOcrZones, type OcrRereadResult } from "../api/ocrZones";
 import type { RangeEntry } from "../components/ocr/RangesTable";
 import { parseSampleInput } from "../utils/parseSampleInput";
 import { preNormalize } from "../utils/samplePreNormalize";
@@ -350,6 +350,15 @@ export function useZoneDrawing({
         );
     };
 
+    /** Перечтение зоны → сразу в поле шапки (П4 zone-reread-web). */
+    const applyReread = (zoneType: OcrZoneType, result: OcrRereadResult) => {
+        const patch = rereadFieldPatch(zoneType, result);
+        if (!patch) return;
+        if (patch.field === "container_number") setContainerNumber(patch.value);
+        else if (patch.field === "work_order_coded") setWorkOrderCoded(patch.value);
+        else if (patch.field === "work_order_incoming") setWorkOrderIncoming(patch.value);
+    };
+
     const save = () => {
         setError(null);
         saveZones.mutate(zones, {
@@ -387,6 +396,7 @@ export function useZoneDrawing({
         reset,
         autoDetect,
         apply,
+        applyReread,
         save,
     };
 }

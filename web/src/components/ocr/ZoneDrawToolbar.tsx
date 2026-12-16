@@ -8,6 +8,7 @@ import {
     Box,
     Button,
     Chip,
+    IconButton,
     MenuItem,
     Stack,
     Switch,
@@ -16,6 +17,9 @@ import {
     Typography,
 } from "@mui/material";
 import AutoFixHighIcon from "@mui/icons-material/AutoFixHigh";
+import RefreshIcon from "@mui/icons-material/Refresh";
+import { useState } from "react";
+import { formatRereadNotice, useRereadZone } from "../../api/ocrZones";
 
 import { OCR_ZONE_LABELS, type OcrZoneType } from "../../api/ocr";
 import type { ZoneDrawing } from "../../hooks/useZoneDrawing";
@@ -31,7 +35,9 @@ const TYPE_ORDER: OcrZoneType[] = [
     "well",
 ];
 
-export default function ZoneDrawToolbar({ drawing }: { drawing: ZoneDrawing }) {
+export default function ZoneDrawToolbar({ drawing, taskId }: { drawing: ZoneDrawing; taskId: number }) {
+    const reread = useRereadZone(taskId);
+    const [rereadNotice, setRereadNotice] = useState<string | null>(null);
     const drawingOn = drawing.mode === "draw";
     return (
         <Box
@@ -165,6 +171,7 @@ export default function ZoneDrawToolbar({ drawing }: { drawing: ZoneDrawing }) {
                     {drawing.zones.map((z, i) => {
                         const color = ZONE_COLORS[z.type] ?? "#1E3A5F";
                         return (
+                            <Stack key={z.type + "-" + i} direction="row" spacing={0.25} sx={{ alignItems: "center" }}>
                             <Chip
                                 key={`${z.type}-${i}`}
                                 size="small"
@@ -174,11 +181,22 @@ export default function ZoneDrawToolbar({ drawing }: { drawing: ZoneDrawing }) {
                                 onClick={() => drawing.changeType(i, drawing.type)}
                                 sx={{ borderColor: color, color, fontWeight: 600 }}
                             />
+                            <Tooltip title="Перечитать зону через OCR">
+                                <IconButton size="small" disabled={reread.isPending} onClick={() => reread.mutate(i, { onSuccess: (d) => { drawing.applyReread(z.type, d); setRereadNotice(formatRereadNotice(OCR_ZONE_LABELS[z.type], d)); }, onError: (e) => setRereadNotice("Ошибка перечтения: " + String(e)) })}>
+                                    <RefreshIcon fontSize="small" />
+                                </IconButton>
+                            </Tooltip>
+                            </Stack>
                         );
                     })}
                 </Box>
             )}
 
+            {rereadNotice && (
+                <Alert severity="info" sx={{ mt: 1, py: 0 }} onClose={() => setRereadNotice(null)}>
+                    {rereadNotice}
+                </Alert>
+            )}
             {drawing.notice && (
                 <Alert severity="success" sx={{ mt: 1, py: 0 }}>
                     {drawing.notice}

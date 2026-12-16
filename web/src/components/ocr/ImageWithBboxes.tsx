@@ -386,7 +386,7 @@ export default function ImageWithBboxes({
             }}
         >
             <CardContent sx={{ position: "relative" }}>
-                {drawing && <ZoneDrawToolbar drawing={drawing} />}
+                {drawing && <ZoneDrawToolbar drawing={drawing} taskId={task.id} />}
 
                 <Stack
                     direction="row"
