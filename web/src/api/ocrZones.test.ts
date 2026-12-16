@@ -5,6 +5,7 @@ import {
     rereadFieldPatch,
     zonesNeedingReread,
     withRereadValue,
+    resolvePhotoContainerNumber,
     type OcrRereadResult,
 } from "./ocrZones";
 
@@ -101,5 +102,15 @@ describe("withRereadValue", () => {
     });
     it("перезаписывает прежнее значение", () => {
         expect(withRereadValue({ container_number: "7" }, "container_number", "3")).toEqual({ container_number: "3" });
+    });
+});
+
+describe("resolvePhotoContainerNumber", () => {
+    it("память перечтения важнее серверного номера", () => {
+        expect(resolvePhotoContainerNumber("7", "3")).toBe("3");
+    });
+    it("без перечтения берёт серверный номер", () => {
+        expect(resolvePhotoContainerNumber(null, undefined)).toBeNull();
+        expect(resolvePhotoContainerNumber("7", undefined)).toBe("7");
     });
 });

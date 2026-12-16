@@ -116,3 +116,8 @@ export function useRereadZone(taskId: number | null) {
 export function withRereadValue(map: Record<string, string>, field: string, value: string): Record<string, string> {
     return { ...map, [field]: value };
 }
+
+/** Фото-номер готовности: память перечтения важнее серверного (П4 reread-verdicts 3b). */
+export function resolvePhotoContainerNumber(server: string | null, reread: string | undefined): string | null {
+    return reread ?? server;
+}
