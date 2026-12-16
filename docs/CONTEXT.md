@@ -3,7 +3,7 @@
 Одна страница. Обновляется в конце каждой сессии.
 ИИ читает третьим (после `RULES.md` и `PROJECT.md`).
 
-**Дата обновления:** 2026-11-26
+**Дата обновления:** 2026-12-16
 
 ---
 
@@ -13,7 +13,7 @@
 **Ветка:** `feature/3.x-migration`.
 
 **Текущий заход:** серия `3.x-topology-redesign`: ux-mobile ✅, ux-web ✅, cell-count ✅, cell-card-ui ✅ (веб), cell-card-ui-mobile ✅ (мобилка), cell-select-mobile ✅, topology-scheme ✅, topology-capacity ✅ (N/лимит + градация; миграция 0013 max_on_floor_pallet), topology-scan ✅ (веб: все типы; мобилка: ячейка), topology-labels ✅ (section_code/tier_code на плитках). Далее: topology-scheme-mobile (схема стеллажа/секции на мобилке), затем topology-zones, topology-constructor, topology-cell-edit, topology-stats. Известная мелочь: на очень широком экране карточки не растягиваются (auto-fit) — вернёмся в topology-stats.
-Остаток OCR: `6e-2-dup`, `6k`, `6e-4`.
+Остаток OCR: роадмап П1–П6 в PLAN.md (6e-4 закрыт; открыты 6k, 6f-2, mobile SyncQueue OCR, 8 fallback).
 
 **Тесты (замерено 2026-11-23, run.sh all на рабочем ПК):**
 - **Backend: 1054** (в т.ч. **149** в `apps.ocr`)
