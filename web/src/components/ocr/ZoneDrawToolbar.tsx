@@ -20,6 +20,7 @@ import AutoFixHighIcon from "@mui/icons-material/AutoFixHigh";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import { useState } from "react";
 import { formatRereadNotice, useRereadZone } from "../../api/ocrZones";
+import { formatZoneValidation } from "../../utils/zoneValidate";
 
 import { OCR_ZONE_LABELS, type OcrZoneType } from "../../api/ocr";
 import type { ZoneDrawing } from "../../hooks/useZoneDrawing";
@@ -38,6 +39,7 @@ const TYPE_ORDER: OcrZoneType[] = [
 export default function ZoneDrawToolbar({ drawing, taskId }: { drawing: ZoneDrawing; taskId: number }) {
     const reread = useRereadZone(taskId);
     const [rereadNotice, setRereadNotice] = useState<string | null>(null);
+    const validationNotice = formatZoneValidation(drawing.validation, drawing.zones.map((z, i) => (i + 1) + ". " + OCR_ZONE_LABELS[z.type]));
     const drawingOn = drawing.mode === "draw";
     return (
         <Box
@@ -192,6 +194,11 @@ export default function ZoneDrawToolbar({ drawing, taskId }: { drawing: ZoneDraw
                 </Box>
             )}
 
+            {validationNotice && (
+                <Alert severity="warning" sx={{ mt: 1, py: 0 }}>
+                    {validationNotice}
+                </Alert>
+            )}
             {rereadNotice && (
                 <Alert severity="info" sx={{ mt: 1, py: 0 }} onClose={() => setRereadNotice(null)}>
                     {rereadNotice}

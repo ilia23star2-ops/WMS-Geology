@@ -35,6 +35,8 @@ import {
 } from "../utils/zoneExtract";
 import { detectZones, matchResearchCode, matchSiteCode, researchFromParen, siteFromSamplePrefix } from "../utils/zoneAutoDetect";
 import { compareZoneSets } from "../utils/zoneCompare";
+import { validateZones } from "../utils/zoneValidate";
+import { compactList } from "../utils/zoneNotice";
 import { mergeMissingZones } from "../utils/zoneAutofill";
 
 interface CatalogSite {
@@ -197,6 +199,8 @@ export function useZoneDrawing({
         () => extractFromZones(words, zones, containerTypes),
         [words, zones, containerTypes],
     );
+
+    const validation = useMemo(() => validateZones(words, zones, rereadValues), [words, zones, rereadValues]);
 
     const previewCount =
         [
@@ -365,8 +369,7 @@ export function useZoneDrawing({
 
         const parts: string[] = [];
         if (filled.length > 0) parts.push(`поля: ${filled.join(", ")}`);
-        if (added.length > 0) parts.push(`проб добавлено: ${added.length}`);
-        if (failed.length > 0) parts.push(`не разобрано: ${failed.join(", ")}`);
+        if (failed.length > 0) parts.push("не разобрано: " + compactList(failed));
         if (rereadLabels.length > 0) parts.push("перечитано: " + rereadLabels.join(", "));
         setNotice(
             parts.length > 0
@@ -418,6 +421,7 @@ export function useZoneDrawing({
         zones,
         dirty,
         extracted,
+        validation,
         previewCount,
         notice,
         error,
