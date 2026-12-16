@@ -20,7 +20,7 @@ import {
     type OcrZone,
     type OcrZoneType,
 } from "../api/ocr";
-import { rereadFieldPatch, useSaveOcrZones, type OcrRereadResult } from "../api/ocrZones";
+import { rereadFieldPatch, useRereadZone, useSaveOcrZones, withRereadValue, zonesNeedingReread, type OcrRereadResult } from "../api/ocrZones";
 import type { RangeEntry } from "../components/ocr/RangesTable";
 import { parseSampleInput } from "../utils/parseSampleInput";
 import { preNormalize } from "../utils/samplePreNormalize";
@@ -100,7 +100,9 @@ export function useZoneDrawing({
     const [notice, setNotice] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [savedCount, setSavedCount] = useState<number | null>(null);
+    const [rereadValues, setRereadValues] = useState<Record<string, string>>({});
     const saveZones = useSaveOcrZones(task?.id ?? null);
+    const rereadZone = useRereadZone(task?.id ?? null);
 
     const taskId = task?.id ?? 0;
     // Синхронизация только при смене задачи — черновик не перезатираем.
@@ -112,6 +114,16 @@ export function useZoneDrawing({
         setMode("view");
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [taskId]);
+
+    // Авто-применение при загрузке: зоны есть — поля и пробы заполняются сами (П4 reread-verdicts).
+    const autoAppliedFor = useRef<number | null>(null);
+    useEffect(() => {
+        if (taskId === 0 || words.length === 0 || zones.length === 0) return;
+        if (autoAppliedFor.current === taskId) return;
+        autoAppliedFor.current = taskId;
+        void apply();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [taskId, words, zones]);
 
     // Авто-зоны сразу после OCR: один раз на задачу, если разметки нет.
     const autoRanFor = useRef<number | null>(null);
@@ -250,8 +262,7 @@ export function useZoneDrawing({
         );
     };
 
-    /** Заполнить шапку и пробы значениями из зон. */
-    const apply = () => {
+    const apply = async () => {
         setError(null);
         if (zones.length === 0) {
             setError("Нарисуй хотя бы одну зону или нажми «Авто-зоны».");
@@ -338,11 +349,25 @@ export function useZoneDrawing({
         }
         const rawRows = makeRawRows(failed, ranges.map((r) => r.rawInput));
         if (added.length > 0 || rawRows.length > 0) setRanges((prev) => [...prev, ...added, ...rawRows]);
+        const needs = zonesNeedingReread(zones, ex);
+        const rereadLabels: string[] = [];
+        for (const need of needs) {
+            try {
+                const res = await rereadZone.mutateAsync(need.index);
+                if (rereadFieldPatch(need.zoneType, res)) {
+                    applyReread(need.zoneType, res);
+                    rereadLabels.push(OCR_ZONE_LABELS[need.zoneType as OcrZoneType]);
+                }
+            } catch {
+                /* зона не перечиталась — пропускаем, оператор добьёт кнопкой */
+            }
+        }
 
         const parts: string[] = [];
         if (filled.length > 0) parts.push(`поля: ${filled.join(", ")}`);
         if (added.length > 0) parts.push(`проб добавлено: ${added.length}`);
         if (failed.length > 0) parts.push(`не разобрано: ${failed.join(", ")}`);
+        if (rereadLabels.length > 0) parts.push("перечитано: " + rereadLabels.join(", "));
         setNotice(
             parts.length > 0
                 ? `Применено из зон — ${parts.join(" · ")}.`
@@ -354,9 +379,19 @@ export function useZoneDrawing({
     const applyReread = (zoneType: OcrZoneType, result: OcrRereadResult) => {
         const patch = rereadFieldPatch(zoneType, result);
         if (!patch) return;
+        setRereadValues((prev) => withRereadValue(prev, patch.field, patch.value));
         if (patch.field === "container_number") setContainerNumber(patch.value);
         else if (patch.field === "work_order_coded") setWorkOrderCoded(patch.value);
         else if (patch.field === "work_order_incoming") setWorkOrderIncoming(patch.value);
+        else if (patch.field === "research_type") {
+            const code = matchResearchCode(patch.value, researchTypes ?? []);
+            const rt = researchTypes?.find((x) => x.code === code);
+            setResearchTypeName(rt ? rt.code + " — " + rt.name : patch.value);
+        } else if (patch.field === "site") {
+            const code = matchSiteCode(patch.value, sites ?? []);
+            const s = sites?.find((x) => x.code === code);
+            setSiteName(s ? s.code + " — " + s.name : patch.value);
+        }
     };
 
     const save = () => {
@@ -397,6 +432,7 @@ export function useZoneDrawing({
         autoDetect,
         apply,
         applyReread,
+        rereadValues,
         save,
     };
 }
