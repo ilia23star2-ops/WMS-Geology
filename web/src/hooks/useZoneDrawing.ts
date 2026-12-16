@@ -36,7 +36,7 @@ import {
 import { detectZones, matchResearchCode, matchSiteCode, researchFromParen, siteFromSamplePrefix } from "../utils/zoneAutoDetect";
 import { compareZoneSets } from "../utils/zoneCompare";
 import { validateZones, zonePresence } from "../utils/zoneValidate";
-import { compactList } from "../utils/zoneNotice";
+import { compactList, shouldAutoFill } from "../utils/zoneNotice";
 import { mergeMissingZones } from "../utils/zoneAutofill";
 
 interface CatalogSite {
@@ -61,6 +61,10 @@ interface Options {
     siteMatchPatterns: string[];
     workOrderIncoming: string;
     siteName: string;
+    researchTypeName: string;
+    workOrderCoded: string;
+    containerNumber: string;
+    containerTypeName: string;
     sites: CatalogSite[] | undefined;
     researchTypes: CatalogResearchType[] | undefined;
     containerTypes: string[];
@@ -88,6 +92,10 @@ export function useZoneDrawing({
     siteMatchPatterns,
     workOrderIncoming,
     siteName,
+    researchTypeName,
+    workOrderCoded,
+    containerNumber,
+    containerTypeName,
     sites,
     researchTypes,
     containerTypes,
@@ -106,6 +114,7 @@ export function useZoneDrawing({
     const [savedCount, setSavedCount] = useState<number | null>(null);
     const [applying, setApplying] = useState(false);
     const applyingRef = useRef(false);
+    const lastAutoRef = useRef<Record<string, string>>({});
     const [rereadValues, setRereadValues] = useState<Record<string, string>>({});
     const saveZones = useSaveOcrZones(task?.id ?? null);
     const rereadZone = useRereadZone(task?.id ?? null);
@@ -297,51 +306,63 @@ export function useZoneDrawing({
         const ex = extractFromZones(words, zones, containerTypes);
         const filled: string[] = [];
 
-        if (ex.work_order_coded) {
+        if (ex.work_order_coded && shouldAutoFill(workOrderCoded, lastAutoRef.current.work_order_coded)) {
             setWorkOrderCoded(ex.work_order_coded);
+            lastAutoRef.current.work_order_coded = ex.work_order_coded;
             filled.push("Н/З");
         }
-        if (ex.work_order_incoming) {
+        if (ex.work_order_incoming && shouldAutoFill(workOrderIncoming, lastAutoRef.current.work_order_incoming)) {
             setWorkOrderIncoming(ex.work_order_incoming);
+            lastAutoRef.current.work_order_incoming = ex.work_order_incoming;
             filled.push("Н/З входящий");
         }
-        if (ex.container_number) {
+        if (ex.container_number && shouldAutoFill(containerNumber, lastAutoRef.current.container_number)) {
             setContainerNumber(ex.container_number);
+            lastAutoRef.current.container_number = ex.container_number;
             filled.push("№ тары");
         }
-        if (ex.container_type) {
+        if (ex.container_type && shouldAutoFill(containerTypeName, lastAutoRef.current.container_type)) {
             setContainerTypeName(ex.container_type);
+            lastAutoRef.current.container_type = ex.container_type;
             filled.push("тип тары");
         }
-        if (ex.research_type) {
+        if (ex.research_type && shouldAutoFill(researchTypeName, lastAutoRef.current.research_type)) {
             const code = matchResearchCode(ex.research_type, researchTypes ?? []);
             const rt = researchTypes?.find((x) => x.code === code);
-            setResearchTypeName(rt ? `${rt.code} — ${rt.name}` : ex.research_type);
+            const val = rt ? rt.code + " — " + rt.name : ex.research_type;
+            setResearchTypeName(val);
+            lastAutoRef.current.research_type = val;
             filled.push("ТИ");
-        } else {
+        } else if (!ex.research_type) {
             const wz = zones.find((z) => z.type === "work_order_coded");
             const wtext = wz ? joinZoneText(wordsInZone(words, wz.bbox)) : "";
             const pc = researchFromParen(wtext, researchTypes ?? []);
-            if (pc) {
+            if (pc && shouldAutoFill(researchTypeName, lastAutoRef.current.research_type)) {
                 const rt = researchTypes?.find((x) => x.code === pc);
-                setResearchTypeName(rt ? rt.code + " — " + rt.name : pc);
+                const val = rt ? rt.code + " — " + rt.name : pc;
+                setResearchTypeName(val);
+                lastAutoRef.current.research_type = val;
                 filled.push("ТИ");
             }
         }
-        if (ex.site) {
+        if (ex.site && shouldAutoFill(siteName, lastAutoRef.current.site)) {
             const code = matchSiteCode(ex.site, sites ?? []);
             const s = sites?.find((x) => x.code === code);
-            setSiteName(s ? `${s.code} — ${s.name}` : ex.site);
+            const val = s ? s.code + " — " + s.name : ex.site;
+            setSiteName(val);
+            lastAutoRef.current.site = val;
             filled.push("участок");
-        } else {
+        }
+        else {
             const sc = siteFromSamplePrefix(ex.samples, sites ?? []);
-            if (sc) {
+            if (sc && shouldAutoFill(siteName, lastAutoRef.current.site)) {
                 const s = sites?.find((x) => x.code === sc);
-                setSiteName(s ? s.code + " — " + s.name : sc);
+                const val = s ? s.code + " — " + s.name : sc;
+                setSiteName(val);
+                lastAutoRef.current.site = val;
                 filled.push("участок");
             }
         }
-
         const existing = new Set([...rangeNumberSet(ranges)].map(canon));
         const opts = {
             laboratoryPrefixes,
@@ -410,6 +431,7 @@ export function useZoneDrawing({
         const patch = rereadFieldPatch(zoneType, result);
         if (!patch) return;
         setRereadValues((prev) => withRereadValue(prev, patch.field, patch.value));
+        lastAutoRef.current[patch.field] = patch.value;
         if (patch.field === "container_number") setContainerNumber(patch.value);
         else if (patch.field === "work_order_coded") setWorkOrderCoded(patch.value);
         else if (patch.field === "work_order_incoming") setWorkOrderIncoming(patch.value);
