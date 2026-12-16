@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 49734098480
-- ветка: fix/3.x-ocr-reread-verdicts
+- run: 49739268398
+- ветка: feature/3.x-migration
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Mobile (Flutter) | success | — |
-| Web (React) | success | — |
 | Backend (Django) | success | — |
+| Web (React) | success | — |
+| Mobile (Flutter) | success | — |
 | Report (agent) | in_progress | — |
