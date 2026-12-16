@@ -69,6 +69,7 @@ import {
 } from "../../utils/zoneDraw";
 import { usePhotoZoom } from "../../hooks/usePhotoZoom";
 import { unitsPerScreenPx } from "../../utils/zoneScreenPx";
+import { reasonsSuffix } from "../../utils/wordTooltip";
 import type { ZoneDrawing } from "../../hooks/useZoneDrawing";
 import ZoneDrawToolbar from "./ZoneDrawToolbar";
 
@@ -126,6 +127,7 @@ export default function ImageWithBboxes({
     onSampleClick,
     sampleOrder,
     grades,
+    errorReasons,
 }: {
     task: OcrTask;
     activeField: string | null;
@@ -143,6 +145,7 @@ export default function ImageWithBboxes({
     onSampleClick: (link: SampleWordLink) => void;
     sampleOrder?: Map<number, number>;
     grades?: Map<number, "ok" | "attention" | "bad" | "fixed">;
+    errorReasons?: Map<number, string[]>;
 }) {
     const imgRef = useRef<HTMLImageElement | null>(null);
     const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -654,6 +657,7 @@ export default function ImageWithBboxes({
                                                     {link ? `${text} — ${STATUS_LABELS[link.status]}` : text}
                                                     {isEdited ? " (исправлено)" : ""}
                                                     {isSelectedInList ? " · выбрано в списке" : ""}{" · двойной клик — правка"}
+                                                    {reasonsSuffix(errorReasons?.get(i))}
                                                 </title>
                                             </polygon>
                                             {isActiveSample && (
