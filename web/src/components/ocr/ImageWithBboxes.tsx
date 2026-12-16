@@ -68,6 +68,7 @@ import {
     type Rect,
 } from "../../utils/zoneDraw";
 import { usePhotoZoom } from "../../hooks/usePhotoZoom";
+import { unitsPerScreenPx } from "../../utils/zoneScreenPx";
 import type { ZoneDrawing } from "../../hooks/useZoneDrawing";
 import ZoneDrawToolbar from "./ZoneDrawToolbar";
 
@@ -367,6 +368,7 @@ export default function ImageWithBboxes({
         : 0;
     const overlayEvents = drawMode ? "none" : "all";
     const overlayCursor = drawMode ? "crosshair" : "pointer";
+    const upp = unitsPerScreenPx(dims?.w ?? 0, base.w, scale);
 
     return (
         <Card
@@ -573,7 +575,7 @@ export default function ImageWithBboxes({
                                                 points={zone.bbox.map(([x, y]) => `${x},${y}`).join(" ")}
                                                 fill={active ? "rgba(255, 152, 0, 0.22)" : `${color}18`}
                                                 stroke={color}
-                                                strokeWidth={(active ? 3 : 2) / scale}
+                                                strokeWidth={(active ? 2.5 : 1.6) * upp}
                                                 strokeDasharray={zone.source === "manual" ? "10 5" : undefined}
                                                 style={{ pointerEvents: overlayEvents, cursor: overlayCursor }}
                                                 onClick={() => {
@@ -581,12 +583,12 @@ export default function ImageWithBboxes({
                                                     onBboxClick(zone.type);
                                                 }}
                                             />
-                                            {drawMode && (
+                                            {(showZones || drawMode) && (
                                                 <text
                                                     x={r.x}
                                                     y={Math.max(r.y - dims.h / 200, dims.h / 60)}
                                                     fill={color}
-                                                    fontSize={dims.h / 45 / scale}
+                                                    fontSize={13 * upp}
                                                     style={{ pointerEvents: "none", fontWeight: 700 }}
                                                 >
                                                     {i + 1}. {OCR_ZONE_LABELS[zone.type as OcrZoneType] ?? zone.type}
