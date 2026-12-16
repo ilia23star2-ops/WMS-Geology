@@ -529,3 +529,5 @@ Payload QR новых этикеток всё ещё не подтверждён
 2026-12-16 — list-integrity закрыт оценкой. Открыта reasons-visibility (причины в тултипах). Далее: zones-ui (эскиз), header-zones (формат), zone-reread-quality.
 
 2026-12-16 — reasons-visibility влита; розовый = авто-фикс ждёт подтверждения (правдивая оценка). Открыта confirm-autofix-bulk. Далее: zones-ui (эскиз), header-zones (формат), zone-reread-quality.
+
+2026-12-16 — reasons-visibility влита; розовый = авто-фикс ждёт подтверждения (правдивая оценка). Открыта confirm-autofix-bulk. Далее: zones-ui (эскиз), header-zones (формат), zone-reread-quality.
