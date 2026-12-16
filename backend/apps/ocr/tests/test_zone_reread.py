@@ -1,9 +1,10 @@
-"""Тесты чистых хелперов перечтения зоны (П4 zone-reread)."""
+"""Тесты чистых хелперов перечтения зоны (П4 zone-reread + hints)."""
 
 import pytest
 
 from apps.ocr.services.zone_reread import (
     mean_confidence,
+    options_for_zone,
     parse_zone_value,
     zone_crop_box,
 )
@@ -51,3 +52,16 @@ def test_mean_confidence_average():
 
 def test_mean_confidence_empty():
     assert mean_confidence([]) == 0.0
+
+
+def test_options_for_container_digits_allowlist():
+    opts = options_for_zone("container_number")
+    assert opts["allowlist"] == "0123456789/"
+    assert opts["mag_ratio"] == 2.0
+    assert "paragraph" not in opts
+    assert opts["preprocess"] is False
+
+
+def test_options_for_other_zones_none():
+    assert options_for_zone("sample") is None
+    assert options_for_zone("research_type") is None
