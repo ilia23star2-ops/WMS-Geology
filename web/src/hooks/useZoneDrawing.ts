@@ -35,7 +35,7 @@ import {
 } from "../utils/zoneExtract";
 import { detectZones, matchResearchCode, matchSiteCode, researchFromParen, siteFromSamplePrefix } from "../utils/zoneAutoDetect";
 import { compareZoneSets } from "../utils/zoneCompare";
-import { validateZones } from "../utils/zoneValidate";
+import { validateZones, zonePresence } from "../utils/zoneValidate";
 import { compactList } from "../utils/zoneNotice";
 import { mergeMissingZones } from "../utils/zoneAutofill";
 
@@ -60,6 +60,7 @@ interface Options {
     laboratoryPrefixes: string[];
     siteMatchPatterns: string[];
     workOrderIncoming: string;
+    siteName: string;
     sites: CatalogSite[] | undefined;
     researchTypes: CatalogResearchType[] | undefined;
     containerTypes: string[];
@@ -86,6 +87,7 @@ export function useZoneDrawing({
     laboratoryPrefixes,
     siteMatchPatterns,
     workOrderIncoming,
+    siteName,
     sites,
     researchTypes,
     containerTypes,
@@ -102,6 +104,8 @@ export function useZoneDrawing({
     const [notice, setNotice] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [savedCount, setSavedCount] = useState<number | null>(null);
+    const [applying, setApplying] = useState(false);
+    const applyingRef = useRef(false);
     const [rereadValues, setRereadValues] = useState<Record<string, string>>({});
     const saveZones = useSaveOcrZones(task?.id ?? null);
     const rereadZone = useRereadZone(task?.id ?? null);
@@ -110,6 +114,7 @@ export function useZoneDrawing({
     // Синхронизация только при смене задачи — черновик не перезатираем.
     useEffect(() => {
         setZones(task?.zones ?? []);
+        setBaseline(task?.zones ?? []);
         setNotice(null);
         setError(null);
         setSavedCount(null);
@@ -117,16 +122,6 @@ export function useZoneDrawing({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [taskId]);
 
-    // Авто-применение при загрузке: зоны есть — поля и пробы заполняются сами (П4 reread-verdicts).
-    const autoAppliedFor = useRef<number | null>(null);
-    useEffect(() => {
-        if (taskId === 0 || words.length === 0 || zones.length === 0) return;
-        if (!sites || !researchTypes || laboratoryPrefixes.length === 0) return;
-        if (autoAppliedFor.current === taskId) return;
-        autoAppliedFor.current = taskId;
-        void apply();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [taskId, words, zones, sites, researchTypes, laboratoryPrefixes]);
 
     // Авто-зоны сразу после OCR: один раз на задачу, если разметки нет.
     const autoRanFor = useRef<number | null>(null);
@@ -190,16 +185,37 @@ export function useZoneDrawing({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [taskId, words, researchTypes, sites]);
 
-    const original = task?.zones ?? [];
+    const [baseline, setBaseline] = useState<OcrZone[]>(task?.zones ?? []);
     const dirty = useMemo(
-        () => JSON.stringify(zones) !== JSON.stringify(original),
-        [zones, original],
+        () => JSON.stringify(zones) !== JSON.stringify(baseline),
+        [zones, baseline],
     );
 
+    // Авто-применение и авто-сохранение при изменениях (П2 zones-autosave, режим А).
+    const autoTimer = useRef<number | null>(null);
+    useEffect(() => {
+        if (taskId === 0 || words.length === 0 || zones.length === 0) return;
+        if (!sites || !researchTypes || laboratoryPrefixes.length === 0) return;
+        if (autoTimer.current !== null) window.clearTimeout(autoTimer.current);
+        autoTimer.current = window.setTimeout(() => {
+            autoTimer.current = null;
+            void apply();
+            if (dirty) saveZones.mutate(zones, {
+                onSuccess: (res) => { setSavedCount(res.zones_count); setBaseline(zones); },
+                onError: (e) => setError((e as { response?: { data?: { error?: string } } })?.response?.data?.error ?? String(e)),
+            });
+        }, 900);
+        return () => {
+            if (autoTimer.current !== null) window.clearTimeout(autoTimer.current);
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [taskId, words, zones, sites, researchTypes, laboratoryPrefixes, dirty]);
     const extracted: ZoneExtracted = useMemo(
         () => extractFromZones(words, zones, containerTypes),
         [words, zones, containerTypes],
     );
+
+    const presence = useMemo(() => zonePresence(zones, { siteDerived: siteName.trim() !== "" }), [zones, siteName]);
 
     const validation = useMemo(() => validateZones(words, zones, rereadValues), [words, zones, rereadValues]);
 
@@ -235,7 +251,7 @@ export function useZoneDrawing({
     };
 
     const reset = () => {
-        setZones(original);
+        setZones(baseline);
         setNotice("Вернул разметку, которая пришла с фото.");
         setError(null);
     };
@@ -268,9 +284,14 @@ export function useZoneDrawing({
     };
 
     const apply = async () => {
+        if (applyingRef.current) return;
+        applyingRef.current = true;
+        setApplying(true);
         setError(null);
         if (zones.length === 0) {
             setError("Нарисуй хотя бы одну зону или нажми «Авто-зоны».");
+            setApplying(false);
+            applyingRef.current = false;
             return;
         }
         const ex = extractFromZones(words, zones, containerTypes);
@@ -353,7 +374,14 @@ export function useZoneDrawing({
             });
         }
         const rawRows = makeRawRows(failed, ranges.map((r) => r.rawInput));
-        if (added.length > 0 || rawRows.length > 0) setRanges((prev) => [...prev, ...added, ...rawRows]);
+        if (added.length > 0 || rawRows.length > 0) {
+            setRanges((prev) => {
+                const have = new Set([...rangeNumberSet(prev)].map(canon));
+                const add = added.filter((r) => r.allSeqs.some((i) => !have.has(canon(r.prefix + r.middle + String(i).padStart(r.sequenceDigits, "0")))));
+                const raw = rawRows.filter((r) => !prev.some((p) => p.rawInput === r.rawInput));
+                return add.length > 0 || raw.length > 0 ? [...prev, ...add, ...raw] : prev;
+            });
+        }
         const needs = zonesNeedingReread(zones, ex);
         const rereadLabels: string[] = [];
         for (const need of needs) {
@@ -372,11 +400,9 @@ export function useZoneDrawing({
         if (filled.length > 0) parts.push(`поля: ${filled.join(", ")}`);
         if (failed.length > 0) parts.push("не разобрано: " + compactList(failed));
         if (rereadLabels.length > 0) parts.push("перечитано: " + rereadLabels.join(", "));
-        setNotice(
-            parts.length > 0
-                ? `Применено из зон — ${parts.join(" · ")}.`
-                : "В зонах не нашлось значений — проверь, что рамка накрывает текст.",
-        );
+        setNotice(null);
+        setApplying(false);
+        applyingRef.current = false;
     };
 
     /** Перечтение зоны → сразу в поле шапки (П4 zone-reread-web). */
@@ -403,6 +429,7 @@ export function useZoneDrawing({
         saveZones.mutate(zones, {
             onSuccess: (res) => {
                 setSavedCount(res.zones_count);
+                setBaseline(zones);
                 setNotice(`Разметка сохранена на сервере: зон ${res.zones_count}.`);
             },
             onError: (e) => {
@@ -423,6 +450,8 @@ export function useZoneDrawing({
         dirty,
         extracted,
         validation,
+        applying,
+        presence,
         previewCount,
         notice,
         error,

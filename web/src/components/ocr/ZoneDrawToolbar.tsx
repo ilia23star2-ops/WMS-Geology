@@ -1,6 +1,6 @@
 /**
  * Панель разметки зон (6e-2-web-5, +авто-зоны 5-c): режим, тип зоны,
- * «Авто-зоны», «Применить к полям», «Сохранить на сервер», возврат и очистка.
+ * «Авто-зоны», авто-сохранение и авто-применение при изменениях, возврат и очистка.
  * Живёт над фото — управление видно всегда, без прокрутки.
  */
 import {
@@ -10,6 +10,7 @@ import {
     Chip,
     IconButton,
     MenuItem,
+    LinearProgress,
     Stack,
     Switch,
     TextField,
@@ -20,7 +21,7 @@ import AutoFixHighIcon from "@mui/icons-material/AutoFixHigh";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import { useState } from "react";
 import { formatRereadNotice, useRereadZone } from "../../api/ocrZones";
-import { formatZoneValidation } from "../../utils/zoneValidate";
+import { formatZoneValidation, missingRequiredZones } from "../../utils/zoneValidate";
 
 import { OCR_ZONE_LABELS, type OcrZoneType } from "../../api/ocr";
 import type { ZoneDrawing } from "../../hooks/useZoneDrawing";
@@ -108,29 +109,11 @@ export default function ZoneDrawToolbar({ drawing, taskId }: { drawing: ZoneDraw
 
                 <Tooltip title="Заполнить шапку и пробы текстом из зон">
                     <span>
-                        <Button
-                            size="small"
-                            variant="contained"
-                            onClick={drawing.apply}
-                            disabled={drawing.zones.length === 0}
-                            sx={{ textTransform: "none" }}
-                        >
-                            Применить к полям
-                        </Button>
                     </span>
                 </Tooltip>
 
                 <Tooltip title="Отправить разметку на сервер (POST /zones/)">
                     <span>
-                        <Button
-                            size="small"
-                            variant="outlined"
-                            onClick={drawing.save}
-                            disabled={!drawing.dirty || drawing.saving}
-                            sx={{ textTransform: "none" }}
-                        >
-                            {drawing.saving ? "Сохраняем…" : "Сохранить зоны"}
-                        </Button>
                     </span>
                 </Tooltip>
 
@@ -164,7 +147,8 @@ export default function ZoneDrawToolbar({ drawing, taskId }: { drawing: ZoneDraw
                     : "«Авто-зоны» соберёт разметку по распознанным словам, режим рисования — вручную, когда OCR промахнулся."}
                 {" "}Зон: {drawing.zones.length}
                 {drawing.previewCount > 0 && ` · читается значений: ${drawing.previewCount}`}
-                {drawing.dirty && " · есть несохранённые изменения"}
+                {drawing.dirty && " · авто-сохранение…"}
+                {drawing.saving && " · сохраняем…"}
                 {drawing.savedCount !== null && ` · сохранено: ${drawing.savedCount}`}
             </Typography>
 
@@ -194,11 +178,22 @@ export default function ZoneDrawToolbar({ drawing, taskId }: { drawing: ZoneDraw
                 </Box>
             )}
 
-            {validationNotice && (
-                <Alert severity="warning" sx={{ mt: 1, py: 0 }}>
-                    {validationNotice}
-                </Alert>
+            {(drawing.applying || drawing.saving || drawing.dirty) && (
+                <LinearProgress sx={{ mt: 0.5, height: 2 }} />
             )}
+            <Alert severity={validationNotice ? "warning" : "success"} sx={{ mt: 1, py: 0 }}>
+                <Stack direction="row" spacing={0.5} sx={{ flexWrap: "wrap", gap: 0.5 }}>
+                    {drawing.presence.map((p) => (
+                        <Chip key={p.type} size="small" variant="outlined" color={p.present ? "success" : "default"} label={(p.present ? "✓ " : "✗ ") + OCR_ZONE_LABELS[p.type as keyof typeof OCR_ZONE_LABELS]} />
+                    ))}
+                </Stack>
+                {missingRequiredZones(drawing.presence).length > 0 && (
+                    <Typography variant="caption" sx={{ display: "block" }}>
+                        {"Не обнаружена зона: " + missingRequiredZones(drawing.presence).map((t) => OCR_ZONE_LABELS[t as keyof typeof OCR_ZONE_LABELS]).join(", ") + " — отметьте вручную"}
+                    </Typography>
+                )}
+                {validationNotice && <Typography variant="caption">{validationNotice}</Typography>}
+            </Alert>
             {rereadNotice && (
                 <Alert severity="info" sx={{ mt: 1, py: 0 }} onClose={() => setRereadNotice(null)}>
                     {rereadNotice}

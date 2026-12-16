@@ -5,6 +5,8 @@
  * покрывается тестами. Принадлежность слова зоне — как в zoneExtract (центр).
  * Зона с перечитанным значением не считается пустой: одиночную цифру тары
  * общий OCR не читает, но перечтение зоны её даёт (память перечтений).
+ * Схематичная карта наличия зон — для зелёной плашки панели (zones-autosave):
+ * участок считается найденным и без рамки, если его значение уже заполнено.
  */
 import type { OcrWord, OcrZone } from "../api/ocr";
 import { wordsInZone } from "./zoneExtract";
@@ -86,4 +88,37 @@ export function formatZoneValidation(v: ZoneValidation, labels: string[]): strin
     }
     if (parts.length === 0) return null;
     return "Проверка зон: " + parts.join(" · ");
+}
+
+/** Ожидаемые типы зон этикетки: участок необязателен, остальные — основные. */
+export const EXPECTED_ZONE_TYPES = [
+    "work_order_coded",
+    "research_type",
+    "sample",
+    "container_number",
+    "site",
+] as const;
+
+export interface ZonePresence {
+    type: string;
+    present: boolean;
+}
+
+/** Карта наличия зон для схематичной плашки (чистая функция, тесты).
+ *  siteDerived — участок найден без рамки (значение заполнено префиллом). */
+export function zonePresence(
+    zones: { type: string }[],
+    opts?: { siteDerived?: boolean },
+): ZonePresence[] {
+    return EXPECTED_ZONE_TYPES.map((t) => ({
+        type: t,
+        present:
+            (zones ?? []).some((z) => z.type === t) ||
+            (t === "site" && !!opts?.siteDerived),
+    }));
+}
+
+/** Основные зоны, которых нет в разметке (участок не требуем) — для памятки. */
+export function missingRequiredZones(presence: ZonePresence[]): string[] {
+    return presence.filter((p) => !p.present && p.type !== "site").map((p) => p.type);
 }

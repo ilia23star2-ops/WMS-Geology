@@ -193,6 +193,7 @@ export default function OcrReviewPage() {
         laboratoryPrefixes,
         siteMatchPatterns,
         workOrderIncoming,
+        siteName,
         sites: sites.data,
         researchTypes: researchTypes.data,
         setSiteName,
