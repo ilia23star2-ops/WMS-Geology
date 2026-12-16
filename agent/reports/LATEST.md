@@ -1,11 +1,11 @@
 # Отчёт CI
 
-- run: 49734098480
-- ветка: fix/3.x-ocr-reread-verdicts
+- run: 49749909022
+- ветка: fix/3.x-ocr-zones-validation
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Mobile (Flutter) | success | — |
 | Web (React) | success | — |
+| Mobile (Flutter) | success | — |
 | Backend (Django) | success | — |
 | Report (agent) | in_progress | — |
