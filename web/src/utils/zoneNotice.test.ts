@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { compactList } from "./zoneNotice";
+import { compactList, shouldAutoFill } from "./zoneNotice";
 
 describe("compactList", () => {
     it("короткий список без изменений", () => {
@@ -17,5 +17,17 @@ describe("compactList", () => {
 
     it("пустой список даёт пустую строку", () => {
         expect(compactList([])).toBe("");
+    });
+});
+
+describe("shouldAutoFill", () => {
+    it("пустое поле заполняется автоматом", () => {
+        expect(shouldAutoFill("", undefined)).toBe(true);
+    });
+    it("ручная правка не перезатирается", () => {
+        expect(shouldAutoFill("21-ПЕРШ00099", "21-ПЕРШ00046")).toBe(false);
+    });
+    it("поле равно прошлому авто-значению — обновляется", () => {
+        expect(shouldAutoFill("21-ПЕРШ00046", "21-ПЕРШ00046")).toBe(true);
     });
 });
