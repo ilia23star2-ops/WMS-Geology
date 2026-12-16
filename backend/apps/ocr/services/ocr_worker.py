@@ -115,8 +115,11 @@ def _process(reader, image_path, options=None):
     scale_y = 1.0
     t_pre = time.perf_counter()
     try:
-        preprocessed_path, scale_x, scale_y = preprocess_image(image_path)
-        read_path = preprocessed_path
+        if should_preprocess(options):
+            preprocessed_path, scale_x, scale_y = preprocess_image(image_path)
+            read_path = preprocessed_path
+        else:
+            read_path = image_path
     except Exception:
         read_path = image_path
     preprocess_s = time.perf_counter() - t_pre
