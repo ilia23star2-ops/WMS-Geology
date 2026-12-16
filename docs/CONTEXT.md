@@ -525,3 +525,5 @@ Payload QR новых этикеток всё ещё не подтверждён
 2026-12-16 — autosave-guard влит: авто-режим разметки полностью безопасен для ручных правок. Далее по порядку: check-existing-narrow (сужение сверки «Уже в БД» типом/Н/З задачи), zones-ui (эскиз обсудить), header-zones (формат обсудить), zone-reread-quality.
 
 2026-12-16 — narrow влит. Открыта list-integrity (список 29/PRS и розовые строки при смене ТИ). Далее: zones-ui (эскиз), header-zones (формат), zone-reread-quality. Данные тары #226 не трогали (нужно явное согласие).
+
+2026-12-16 — list-integrity закрыт оценкой. Открыта reasons-visibility (причины в тултипах). Далее: zones-ui (эскиз), header-zones (формат), zone-reread-quality.
