@@ -521,3 +521,5 @@ Payload QR новых этикеток всё ещё не подтверждён
 2026-12-16 — prefill-canon влита. Открыта zones-autosave (режим А): авто-сохранение+авто-применение при изменениях, кнопки убрать, защита ручных правок.
 
 2026-12-16 — zones-autosave влита. Источник «Уже в БД 29» — тара #226 (номер 3, ACTIVE, 60 проб от 23.11). Открыта zones-autosave-guard. Далее: check-existing-narrow, zones-ui, header-zones, zone-reread-quality.
+
+2026-12-16 — autosave-guard влит: авто-режим разметки полностью безопасен для ручных правок. Далее по порядку: check-existing-narrow (сужение сверки «Уже в БД» типом/Н/З задачи), zones-ui (эскиз обсудить), header-zones (формат обсудить), zone-reread-quality.
