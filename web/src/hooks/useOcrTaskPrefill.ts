@@ -11,6 +11,7 @@ import type { RangeEntry } from "../components/ocr/RangesTable";
 import { newRangeId } from "../utils/ocrRangeHelpers";
 import { analyzeSamples } from "../utils/sampleAnalyzer";
 import { buildPerRow } from "../utils/samplePerRow";
+import { normalizeWorkOrder } from "../utils/zoneExtract";
 
 interface CatalogSite { id: number; code: string; name: string }
 interface CatalogResearchType { id: number; code: string; name: string }
@@ -62,8 +63,8 @@ export function useOcrTaskPrefill({
             setPrefilled(true);
             return;
         }
-        if (ex.work_order_coded) setWorkOrderCoded(ex.work_order_coded);
-        if (ex.work_order_incoming) setWorkOrderIncoming(ex.work_order_incoming);
+        if (ex.work_order_coded) setWorkOrderCoded(normalizeWorkOrder(ex.work_order_coded) ?? ex.work_order_coded);
+        if (ex.work_order_incoming) setWorkOrderIncoming(normalizeWorkOrder(ex.work_order_incoming) ?? ex.work_order_incoming);
         if (!sites || !researchTypes || !containerTypes) return;
         if (ex.container_number) setContainerNumber(ex.container_number);
         if (ex.site) {

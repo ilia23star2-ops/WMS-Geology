@@ -121,11 +121,12 @@ export function useZoneDrawing({
     const autoAppliedFor = useRef<number | null>(null);
     useEffect(() => {
         if (taskId === 0 || words.length === 0 || zones.length === 0) return;
+        if (!sites || !researchTypes || laboratoryPrefixes.length === 0) return;
         if (autoAppliedFor.current === taskId) return;
         autoAppliedFor.current = taskId;
         void apply();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [taskId, words, zones]);
+    }, [taskId, words, zones, sites, researchTypes, laboratoryPrefixes]);
 
     // Авто-зоны сразу после OCR: один раз на задачу, если разметки нет.
     const autoRanFor = useRef<number | null>(null);
