@@ -364,7 +364,11 @@ export default function OcrReviewPage() {
         () => [...new Set([...analyzer.entries.map((e) => e.number), ...ranges.flatMap((r) => rangeNumbers(r))])],
         [analyzer, ranges],
     );
-    const existingQuery = useCheckExisting({ numbers: checkNumbers });
+    const existingQuery = useCheckExisting({
+        numbers: checkNumbers,
+        research_type: researchTypeId ?? undefined,
+        work_order: workOrderCoded.trim() || undefined,
+    });
     const existingIds = useMemo(
         () => existingRangeIds(ranges, existingNumberSet(existingQuery.data ?? [])),
         [ranges, existingQuery.data],
