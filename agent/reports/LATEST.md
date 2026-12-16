@@ -1,7 +1,7 @@
 # Отчёт CI
 
-- run: 49749909022
-- ветка: fix/3.x-ocr-zones-validation
+- run: 49756655113
+- ветка: feature/3.x-migration
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
