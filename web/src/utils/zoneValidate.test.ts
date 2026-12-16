@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { OcrWord, OcrZone } from "../api/ocr";
-import { formatZoneValidation, rectsOverlap, validateZones, zoneRect } from "./zoneValidate";
+import { formatZoneValidation, missingRequiredZones, rectsOverlap, validateZones, zonePresence, zoneRect } from "./zoneValidate";
 
 const word = (text: string, x: number, y: number): OcrWord =>
     ({
@@ -115,5 +115,35 @@ describe("validateZones с памятью перечтений", () => {
     it("зона без слов и без перечтения пустая", () => {
         const v = validateZones([], [zone("container_number", box(0, 0, 10, 10))], {});
         expect(v.empty).toEqual([0]);
+    });
+});
+
+describe("zonePresence", () => {
+    it("все зоны на месте", () => {
+        const z=[{type:"work_order_coded"},{type:"research_type"},{type:"sample"},{type:"container_number"},{type:"site"}];
+        expect(zonePresence(z).every((p)=>p.present)).toBe(true);
+    });
+    it("нет зоны тары — чип отсутствует", () => {
+        const p=zonePresence([{type:"sample"}]).find((x)=>x.type==="container_number");
+        expect(p?.present).toBe(false);
+    });
+    it("пустая разметка — все отсутствуют", () => {
+        expect(zonePresence([]).every((p)=>!p.present)).toBe(true);
+    });
+});
+
+describe("zonePresence с найденным участком", () => {
+    it("участок есть без рамки, если значение заполнено", () => {
+        const p=zonePresence([{type:"sample"}],{siteDerived:true}).find((x)=>x.type==="site");
+        expect(p?.present).toBe(true);
+    });
+});
+describe("missingRequiredZones", () => {
+    it("всё на месте — пусто", () => {
+        expect(missingRequiredZones(zonePresence([{type:"work_order_coded"},{type:"research_type"},{type:"sample"},{type:"container_number"}]))).toEqual([]);
+    });
+    it("нет тары — она в списке, участок не требуем", () => {
+        expect(missingRequiredZones(zonePresence([{type:"sample"}]))).toContain("container_number");
+        expect(missingRequiredZones(zonePresence([{type:"sample"}]))).not.toContain("site");
     });
 });
