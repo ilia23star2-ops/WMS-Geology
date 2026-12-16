@@ -1,7 +1,7 @@
 # Отчёт CI
 
-- run: 49733992896
-- ветка: feature/3.x-migration
+- run: 49734098480
+- ветка: fix/3.x-ocr-reread-verdicts
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|

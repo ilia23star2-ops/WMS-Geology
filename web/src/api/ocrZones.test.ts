@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
     formatRereadNotice,
     rereadFieldPatch,
+    zonesNeedingReread,
+    withRereadValue,
+    resolvePhotoContainerNumber,
     type OcrRereadResult,
 } from "./ocrZones";
 
@@ -55,11 +58,59 @@ describe("rereadFieldPatch", () => {
         ).toEqual({ field: "work_order_coded", value: "21-ПЕРШ00046" });
     });
 
+    it("ТИ ведёт в своё поле", () => {
+        expect(rereadFieldPatch("research_type", { ...base, value: "ДА" })).toEqual({
+            field: "research_type",
+            value: "ДА",
+        });
+    });
+
+    it("участок ведёт в своё поле", () => {
+        expect(rereadFieldPatch("site", { ...base, value: "PNS" })).toEqual({
+            field: "site",
+            value: "PNS",
+        });
+    });
+
     it("пробы не трогают поля шапки", () => {
         expect(rereadFieldPatch("sample", base)).toBeNull();
     });
 
     it("при ошибке ничего не заполняет", () => {
         expect(rereadFieldPatch("container_number", { ...base, error: "timeout" })).toBeNull();
+    });
+});
+
+describe("zonesNeedingReread", () => {
+    it("зона тары без значения попадает в перечень", () => {
+        expect(zonesNeedingReread([{ type: "container_number" }], { container_number: null })).toEqual([{ index: 0, zoneType: "container_number" }]);
+    });
+    it("зона со значением не перечитывается", () => {
+        expect(zonesNeedingReread([{ type: "container_number" }], { container_number: "3" })).toEqual([]);
+    });
+    it("пробы не перечитываются автоматически", () => {
+        expect(zonesNeedingReread([{ type: "sample" }], {})).toEqual([]);
+    });
+    it("входящий Н/З не перечитывается автоматически", () => {
+        expect(zonesNeedingReread([{ type: "work_order_incoming" }], {})).toEqual([]);
+    });
+});
+
+describe("withRereadValue", () => {
+    it("добавляет значение поля", () => {
+        expect(withRereadValue({}, "container_number", "3")).toEqual({ container_number: "3" });
+    });
+    it("перезаписывает прежнее значение", () => {
+        expect(withRereadValue({ container_number: "7" }, "container_number", "3")).toEqual({ container_number: "3" });
+    });
+});
+
+describe("resolvePhotoContainerNumber", () => {
+    it("память перечтения важнее серверного номера", () => {
+        expect(resolvePhotoContainerNumber("7", "3")).toBe("3");
+    });
+    it("без перечтения берёт серверный номер", () => {
+        expect(resolvePhotoContainerNumber(null, undefined)).toBeNull();
+        expect(resolvePhotoContainerNumber("7", undefined)).toBe("7");
     });
 });

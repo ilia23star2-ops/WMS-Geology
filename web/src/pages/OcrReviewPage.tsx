@@ -63,6 +63,7 @@ import { existingNumberSet, existingNumbers, existingRangeIds } from "../utils/d
 import TokenEditsPanel from "../components/ocr/TokenEditsPanel";
 import ReviewTabs, { type ReviewTab } from "../components/ocr/ReviewTabs";
 import { useZoneDrawing } from "../hooks/useZoneDrawing";
+import { resolvePhotoContainerNumber } from "../api/ocrZones";
 import { parseVerdicts } from "../utils/ocrVerdicts";
 import { applyWordEdits } from "../utils/wordEdits";
 import { buildPerRow } from "../utils/samplePerRow";
@@ -402,7 +403,7 @@ export default function OcrReviewPage() {
             workOrderCoded,
             containerTypeName,
             containerNumber,
-            photoContainerNumber: task?.raw_ocr_data?.extracted?.container_number ?? null,
+            photoContainerNumber: resolvePhotoContainerNumber(task?.raw_ocr_data?.extracted?.container_number ?? null, zoneDrawing.rereadValues.container_number),
             rangesCount: ranges.length,
             missingCount: adapt.missing.length,
             anomalyCount: audit.anomalyIds.length,
@@ -411,7 +412,7 @@ export default function OcrReviewPage() {
             unconfirmedEditCount: tokenEdits.unconfirmedCount,
         }),
         [siteName, researchTypeName, workOrderCoded, containerTypeName,
-            task, containerNumber, ranges.length, audit, tokenEdits.unconfirmedCount],
+            task, containerNumber, ranges.length, audit, tokenEdits.unconfirmedCount, zoneDrawing.rereadValues],
     );
     const issuesByKey = useMemo(() => readinessByKey(readiness), [readiness]);
 
