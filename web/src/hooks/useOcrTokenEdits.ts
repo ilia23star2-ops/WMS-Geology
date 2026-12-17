@@ -54,14 +54,22 @@ export function useOcrTokenEdits({
     const [lastChange, setLastChange] = useState<LastChange | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
     const restoredRef = useRef(false);
+    const restoredMapRef = useRef<Map<number, string> | null>(null);
+    const hydratedRef = useRef(false);
     useEffect(() => {
         restoredRef.current = false;
         if (typeof window === "undefined") return;
-        setEdits(deserializeEdits(window.localStorage.getItem(editStorageKey(taskId))));
+        const restored = deserializeEdits(window.localStorage.getItem(editStorageKey(taskId)));
+        restoredMapRef.current = restored;
+        setEdits(restored);
         restoredRef.current = true;
     }, [taskId]);
     useEffect(() => {
         if (!restoredRef.current || typeof window === "undefined") return;
+        if (!hydratedRef.current) {
+            if (edits === restoredMapRef.current) hydratedRef.current = true;
+            return;
+        }
         window.localStorage.setItem(editStorageKey(taskId), serializeEdits(edits));
     }, [edits, taskId]);
     const forgetPersisted = () => {
