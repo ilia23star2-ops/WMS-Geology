@@ -531,3 +531,5 @@ Payload QR новых этикеток всё ещё не подтверждён
 2026-12-16 — reasons-visibility влита; розовый = авто-фикс ждёт подтверждения (правдивая оценка). Открыта confirm-autofix-bulk. Далее: zones-ui (эскиз), header-zones (формат), zone-reread-quality.
 
 2026-12-16 — reasons-visibility влита; розовый = авто-фикс ждёт подтверждения (правдивая оценка). Открыта confirm-autofix-bulk. Далее: zones-ui (эскиз), header-zones (формат), zone-reread-quality.
+
+2026-12-17 — bulk откатан по §10. Открыта auto-fix-trusted (доверенные авто-фиксы в оценке). В плане: edits-persist, list-sync, edits-panel-collapse.
