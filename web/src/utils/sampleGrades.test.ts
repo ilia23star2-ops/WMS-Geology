@@ -53,11 +53,11 @@ describe("adaptAnalyzer: grade в связке", () => {
     });
 });
 describe("причины авто-фиксов и префикса (ocr-errors-ui, заход 1)", () => {
-    it("двойник I→1, покрытый списком → bad с причиной авто-фикса", () => {
+    it("двойник I→1, покрытый списком → ok: доверенный авто-фикс (auto-fix-trusted)", () => {
         const words = [w("KBS114012119", 100, 100, 120, 96), w("KBSi14012120", 100, 200, 120, 96)];
         const res = analyzeSamples(words, [R(119), R(120)], ["KBS"], ZONE);
-        expect(res.grades.get(1)).toBe("bad");
-        expect(res.errorReasons.get(1)).toContain("исправлено автоматически — проверь");
+        expect(res.grades.get(1)).toBe("ok");
+        expect(res.errorReasons.get(1)).toEqual([]);
     });
     it("чужой префикс формата буква+цифры → причина префикса", () => {
         const words = [w("KBS114012119", 100, 100, 120, 96), w("QQQ114012119", 100, 200, 120, 96)];

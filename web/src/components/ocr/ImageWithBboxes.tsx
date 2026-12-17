@@ -43,7 +43,7 @@ import {
     type OcrZone,
     type OcrZoneType,
 } from "../../api/ocr";
-import { matchesSampleNumber, type SampleWordLink } from "../../utils/ocrSampleAudit";
+import { matchesSampleNumber, normalizeToken, type SampleWordLink } from "../../utils/ocrSampleAudit";
 import { canonTokenLossless } from "../../utils/sampleCanonicalizer";
 import { SAMPLE_COLOR_OK, SAMPLE_COLOR_PROBLEM, sampleGradeColor, sampleWordColor } from "../../utils/ocrRangeHelpers";
 import {
@@ -601,8 +601,8 @@ export default function ImageWithBboxes({
                                     );
                                 })}
                                 {task.raw_ocr_data?.words.map((w, i) => {
-                                    const text = edits.get(i) ?? canonTokenLossless(w.text);
-                                    const isEdited = edits.has(i) && edits.get(i) !== canonTokenLossless(w.text);
+                                    const text = edits.get(i) ?? normalizeToken(canonTokenLossless(w.text), validPrefixes);
+                                    const isEdited = edits.has(i) && edits.get(i) !== normalizeToken(canonTokenLossless(w.text), validPrefixes);
                                     const link = linkByIndex.get(i);
                                     const status = link?.status ?? null;
                                     const grade = grades?.get(i) ?? link?.grade;
