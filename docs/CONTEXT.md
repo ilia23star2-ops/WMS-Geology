@@ -3,7 +3,7 @@
 Одна страница. Обновляется в конце каждой сессии.
 ИИ читает третьим (после `RULES.md` и `PROJECT.md`).
 
-**Дата обновления:** 2026-12-16
+**Дата обновления:** 2026-12-17
 
 ---
 
@@ -12,13 +12,13 @@
 **Активная серия:** `feature/3.x-migration` (OCR, переоткрыта 2026-11-13).
 **Ветка:** `feature/3.x-migration`.
 
-**Текущий заход:** серия `3.x-topology-redesign`: ux-mobile ✅, ux-web ✅, cell-count ✅, cell-card-ui ✅ (веб), cell-card-ui-mobile ✅ (мобилка), cell-select-mobile ✅, topology-scheme ✅, topology-capacity ✅ (N/лимит + градация; миграция 0013 max_on_floor_pallet), topology-scan ✅ (веб: все типы; мобилка: ячейка), topology-labels ✅ (section_code/tier_code на плитках). Далее: topology-scheme-mobile (схема стеллажа/секции на мобилке), затем topology-zones, topology-constructor, topology-cell-edit, topology-stats. Известная мелочь: на очень широком экране карточки не растягиваются (auto-fit) — вернёмся в topology-stats.
-Остаток OCR: роадмап П1–П6 в PLAN.md (6e-4 закрыт; открыты 6k, 6f-2, mobile SyncQueue OCR, 8 fallback).
+**Текущий заход:** линия OCR-проверки закрыта по panel-collapse (2026-12-17); очередь: confirm-free → header-zones → zones-ui → learned-ui → долг по докам. Топология: mobile-create-ux и mobile-tree-description отложены до планшета.
+Остаток OCR: очередь П2 в PLAN.md (confirm-free, header-zones, zones-ui, learned-ui, долг по докам). Наблюдение: пустой префилл списка после F5 — не воспроизводился после list-sync.
 
 **Тесты (замерено 2026-11-23, run.sh all на рабочем ПК):**
 - **Backend: 1054** (в т.ч. **149** в `apps.ocr`)
-- **Web: 242** (27 файлов)
-- **Mobile: 402**
+- **Web: 583** (87 файлов)
+- **Mobile: 603**
 
 ### Закрыто в серии OCR (последнее сверху)
 
@@ -530,7 +530,6 @@ Payload QR новых этикеток всё ещё не подтверждён
 
 2026-12-16 — reasons-visibility влита; розовый = авто-фикс ждёт подтверждения (правдивая оценка). Открыта confirm-autofix-bulk. Далее: zones-ui (эскиз), header-zones (формат), zone-reread-quality.
 
-2026-12-16 — reasons-visibility влита; розовый = авто-фикс ждёт подтверждения (правдивая оценка). Открыта confirm-autofix-bulk. Далее: zones-ui (эскиз), header-zones (формат), zone-reread-quality.
 
 2026-12-17 — bulk откатан по §10. Открыта auto-fix-trusted (доверенные авто-фиксы в оценке). В плане: edits-persist, list-sync, edits-panel-collapse.
 
@@ -538,7 +537,6 @@ Payload QR новых этикеток всё ещё не подтверждён
 
 2026-12-17 — edits-persist влита; открыта list-sync (префилл от edited words, сырая строка на месте, порядок). Вопрос подтверждений ручных правок открыт (текущий контракт = подтверждение только «другой проба»).
 
-2026-12-17 — edits-persist влита; открыта list-sync (префилл от edited words, сырая строка на месте, порядок). Вопрос подтверждений ручных правок открыт (текущий контракт = подтверждение только «другой проба»).
 
 2026-12-17 — list-sync влита; открыта ack-persist (подтверждения переживают F5). Далее panel-collapse; вопрос подтверждений ручных правок открыт.
 
