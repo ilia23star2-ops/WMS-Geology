@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import type { RangeEntry } from "../components/ocr/RangesTable";
 import { parseSampleInput } from "../utils/parseSampleInput";
 import { makeAllSeqs, newRangeId } from "../utils/ocrRangeHelpers";
+import { rangeOrderKey } from "../utils/wellOrder";
 
 interface Options {
     laboratoryPrefixes: string[];
@@ -45,7 +46,7 @@ export function useOcrRanges({
         );
         for (const [, list] of entries) {
             list.sort((a, b) =>
-                a.rawInput.localeCompare(b.rawInput, "ru", { numeric: true }),
+                rangeOrderKey(a).localeCompare(rangeOrderKey(b), "ru", { numeric: true }),
             );
         }
         return entries;

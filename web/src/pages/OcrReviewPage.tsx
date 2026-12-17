@@ -214,11 +214,11 @@ export default function OcrReviewPage() {
         const ex = task?.raw_ocr_data?.extracted;
         if (!ex || photoWords.length === 0 || zoneDrawing.zones.length === 0) return;
         samplesPrefilled.current = true;
-        const res = analyzeSamples(photoWords, [], validPrefixes, {
+        const res = analyzeSamples(auditWords, [], validPrefixes, {
             zones: zoneDrawing.zones,
             scalars: [ex.work_order_coded, ex.work_order_incoming, ex.container_number],
         }, []);
-        const pr = buildPerRow(res, photoWords, {
+        const pr = buildPerRow(res, auditWords, {
             laboratoryPrefixes,
             siteMatchPatterns,
             hasIncomingWorkOrder: (ex.work_order_incoming ?? "").trim() !== "",
@@ -243,7 +243,7 @@ export default function OcrReviewPage() {
         }
         setRanges(parsed);
         setParseErrors(errors);
-    }, [task, photoWords, zoneDrawing.zones, validPrefixes, laboratoryPrefixes, siteMatchPatterns, setRanges, setParseErrors]);
+    }, [task, auditWords, zoneDrawing.zones, validPrefixes, laboratoryPrefixes, siteMatchPatterns, setRanges, setParseErrors]);
 
     const siteId = useMemo(() => {
         if (!siteName) return null;
