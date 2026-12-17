@@ -164,10 +164,36 @@ jobs:
         run: flutter test
 
   # --------------------------------------------------------
+
+  docs-lint:
+    name: Docs lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Установить Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Проверить целостность доков (verify)
+        run: python scripts/wms_docs.py verify
+
+      - name: Проверить дубли (lint, мягкий режим)
+        run: python scripts/wms_docs.py lint || echo "⚠ Замечания lint (исторические, не блокируют мерж)"
+
   # Report: итог прогона файлом в репо.
   # Логи CI через raw недоступны (objects закрыт прокси),
   # поэтому агент читает итог проверок по стабильной ссылке
   # agent/reports/LATEST.md.
+  # --------------------------------------------------------
+
+  # --------------------------------------------------------
+  # Docs lint (блочная система доков)
+  # Проверяет целостность доков: заголовки, дубли строк/маркеров.
+  # Мягкий режим: печатает замечания, не блокирует мерж.
   # --------------------------------------------------------
   report:
     name: Report (agent)
