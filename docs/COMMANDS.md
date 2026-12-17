@@ -1331,6 +1331,20 @@ type wms-start-be
 <a id="s132"></a>
 ## 13.2. 🏢 РАБОЧИЙ ПК — полный список
 
+wms-docs() {
+  local root out rc
+  root="$(git rev-parse --show-toplevel)" || return 1
+  out=/tmp/wms_docs_out.txt
+  python "$root/scripts/wms_docs.py" "$@" > "$out" 2>&1
+  rc=$?
+  cat "$out"
+  base64 -w0 "$out" | powershell.exe -NoProfile -Command "[System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String([Console]::In.ReadToEnd())) | Set-Clipboard"
+  echo "===== ИТОГ ====="
+  if [ "$rc" -eq 0 ]; then echo "✅ WMS-DOCS ОК — вывод в буфере, Ctrl+V в чат"; else echo "❌ WMS-DOCS ОШИБКА — вывод в буфере, Ctrl+V в чат"; fi
+  return "$rc"
+}
+# docs-system П1: блочные доки: wms-docs index|find|append|counters|new issue
+
 > **Что такое алиас.** Сокращение. Пишешь `wms-start-be` — bash делает длинную команду.
 
 ### 📁 Навигация
@@ -1595,6 +1609,20 @@ export PATH="/d/Dev/nodejs/node:$PATH"
 
 <a id="s133"></a>
 ## 13.3. 🏠 ДОМАШНИЙ ПК — полный список
+
+wms-docs() {
+  local root out rc
+  root="$(git rev-parse --show-toplevel)" || return 1
+  out=/tmp/wms_docs_out.txt
+  python "$root/scripts/wms_docs.py" "$@" > "$out" 2>&1
+  rc=$?
+  cat "$out"
+  base64 -w0 "$out" | powershell.exe -NoProfile -Command "[System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String([Console]::In.ReadToEnd())) | Set-Clipboard"
+  echo "===== ИТОГ ====="
+  if [ "$rc" -eq 0 ]; then echo "✅ WMS-DOCS ОК — вывод в буфере, Ctrl+V в чат"; else echo "❌ WMS-DOCS ОШИБКА — вывод в буфере, Ctrl+V в чат"; fi
+  return "$rc"
+}
+# docs-system П1: блочные доки: wms-docs index|find|append|counters|new issue
 
 **Отличия:** пути `/c/Projert/...`, PostgreSQL в Docker, WiFi (без reverse).
 

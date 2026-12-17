@@ -479,3 +479,11 @@ text
 
 <Если есть правила, которые дополняют `RULES.md` —
 добавлять сюда отдельным разделом. Не менять `RULES.md`.>
+
+
+## 8. Блочный стандарт доков (docs-system, 2026-12-17)
+- Док = карточка (назначение, правило обновления, владелец) + блоки; блок = маркер <!-- b:<id> --> или <!-- b:<id> gen --> + заголовок ## [<название>] + строки-факты (одна строка = один факт); конец блока = следующий маркер, <!-- toc:auto --> или EOF.
+- Типовые блоки: CONTEXT where/queue/counters(gen)/pitfalls/reading; PLAN active/queue/techdebt/watch; PROGRESS series:<имя>; ISSUES open/archive; DECISIONS 1.N+glossary; TESTING counters(gen)/coverage/rules; COMMANDS aliases(gen).
+- Gen-блоки человек не правит: регенер wms-docs index|counters|aliases. Статусы ✅/🟡/❌/⚠ едины; устаревшее не удаляем (§13.4); чужой факт = ссылка [id] (§13.5).
+- Операции: append/replace/new issue/find/index/counters (П1); close/retire/resolve/lint/verify/handoff (П2); dc (П5). Обновление дока = 1–2 команды.
+- Скелеты доков — разделы 1–7; правило «шаблон не догма» сохраняется.
