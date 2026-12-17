@@ -5,6 +5,7 @@
 
 ---
 
+<!-- b:levels -->
 ## Три уровня тестов
 
 | Уровень | Что проверяет | Скорость | Зависимости |
@@ -17,6 +18,7 @@
 
 ---
 
+<!-- b:run -->
 ## Как запускать
 
 ### Backend
@@ -51,6 +53,7 @@ GitHub Actions: `.github/workflows/ci.yml`.
 
 ---
 
+<!-- b:state -->
 ## Текущее состояние
 
 **Backend: 1182 теста.**
@@ -104,6 +107,7 @@ UI (экраны, сканер, диалоги) — device-check на планш
 
 ---
 
+<!-- b:unit -->
 ## Unit-тесты (приоритет 1)
 
 ### Домен
@@ -297,3 +301,4 @@ UI (экраны, сканер, диалоги) — device-check на планш
 - Покрытие серии `3.x-offline` — по мере реализации (`c-8b-fix-2`, `c-8-catalog-create-offline`).
 - **ТД-68.** `api_client.dart` классифицирует `DioExceptionType.unknown` без `statusCode` как `isNetworkError = false`. `ContainerService.update` уже ловит `catch (_)`, но `fetchList` / `fetchHistory` / `fetchLabelPdf` — только `on ApiException if (!isNetworkError) rethrow`. Возможны ложные «не сетевые» ошибки офлайн. На device-check не воспроизвелось.
 - `ContainerService.update` — не покрыт unit-тестом на `catch (_)`.
+<!-- toc:auto -->
