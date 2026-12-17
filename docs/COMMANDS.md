@@ -1343,6 +1343,25 @@ wms-docs() {
   if [ "$rc" -eq 0 ]; then echo "✅ WMS-DOCS ОК — вывод в буфере, Ctrl+V в чат"; else echo "❌ WMS-DOCS ОШИБКА — вывод в буфере, Ctrl+V в чат"; fi
   return "$rc"
 }
+
+# Универсальная обёртка: любая команда/алиас -> вывод на экран + буфер + ИТОГ.
+# Примеры: wms-run pgstatus ; wms-run wms-check ; wms-run git status
+wms-run() {
+  if [ $# -eq 0 ]; then
+    echo "Использование: wms-run <команда>"
+    return 1
+  fi
+  local rc
+  wms_clear
+  eval "$@" > /tmp/wms_summary.txt 2>&1
+  rc=$?
+  if [ "$rc" -eq 0 ]; then
+    wms_report "✅ WMS-RUN ОК"
+  else
+    wms_report "❌ WMS-RUN ОШИБКА (код $rc)"
+  fi
+  return "$rc"
+}
 # docs-system П1: блочные доки: wms-docs index|find|append|counters|new issue
 
 > **Что такое алиас.** Сокращение. Пишешь `wms-start-be` — bash делает длинную команду.
@@ -1620,6 +1639,25 @@ wms-docs() {
   base64 -w0 "$out" | powershell.exe -NoProfile -Command "[System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String([Console]::In.ReadToEnd())) | Set-Clipboard"
   echo "===== ИТОГ ====="
   if [ "$rc" -eq 0 ]; then echo "✅ WMS-DOCS ОК — вывод в буфере, Ctrl+V в чат"; else echo "❌ WMS-DOCS ОШИБКА — вывод в буфере, Ctrl+V в чат"; fi
+  return "$rc"
+}
+
+# Универсальная обёртка: любая команда/алиас -> вывод на экран + буфер + ИТОГ.
+# Примеры: wms-run pgstatus ; wms-run wms-check ; wms-run git status
+wms-run() {
+  if [ $# -eq 0 ]; then
+    echo "Использование: wms-run <команда>"
+    return 1
+  fi
+  local rc
+  wms_clear
+  eval "$@" > /tmp/wms_summary.txt 2>&1
+  rc=$?
+  if [ "$rc" -eq 0 ]; then
+    wms_report "✅ WMS-RUN ОК"
+  else
+    wms_report "❌ WMS-RUN ОШИБКА (код $rc)"
+  fi
   return "$rc"
 }
 # docs-system П1: блочные доки: wms-docs index|find|append|counters|new issue

@@ -14,6 +14,7 @@ import wms_docs as wd
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
 except Exception:
     pass
 
@@ -125,6 +126,17 @@ def test_crlf_preserved():
     assert "Строка CRLF.\r\n".encode("utf-8") in p.read_bytes()
 
 
+def test_replace_refuses_huge_block():
+    body = "\n".join("строка " + str(i) for i in range(150))
+    doc = "# T.md — тест\n\n<!-- b:big -->\n## [биг]\n" + body + "\n"
+    root = make_root({"T.md": doc})
+    src = root / "small.md"
+    write(src, "мало\n")
+    rc = wd.cmd_replace(str(root / "docs" / "T.md"), "big", str(src))
+    assert rc == 1
+    lines, _ = wd.read_lines(root / "docs" / "T.md")
+    assert "строка 149" in lines
+
 def test_unknown_command_usage():
     assert wd.main([]) == 1
     assert wd.main(["bogus"]) == 1
@@ -139,6 +151,7 @@ TESTS = [
     test_counters_rewrites_gen_block,
     test_crlf_preserved,
     test_unknown_command_usage,
+    test_replace_refuses_huge_block,
 ]
 
 if __name__ == "__main__":

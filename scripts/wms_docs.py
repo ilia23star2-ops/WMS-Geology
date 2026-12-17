@@ -142,6 +142,9 @@ def cmd_replace(doc, bid, src):
         sys.stderr.write("нет блока " + bid + "\n")
         return 1
     s, e = spans[bid]
+    if e - (s + 1) > 100:
+        sys.stderr.write("блок " + bid + " больше 100 строк — проверь границы маркеров\n")
+        return 1
     new, _ = read_lines(Path(src))
     lines[s + 1:e] = new
     write_lines(p, lines, eol)
@@ -212,6 +215,9 @@ def cmd_counters(b, w, m, t):
             print(doc + ": нет блока counters — пропуск (до миграции)")
             continue
         s, e = spans["counters"]
+        if e - (s + 1) > 100:
+            print(doc + " [counters]: блок больше 100 строк — проверь маркеры")
+            continue
         lines[s + 1:e] = [line]
         write_lines(p, lines, eol)
         print(doc + " [counters] обновлён")
@@ -382,6 +388,7 @@ USAGE = """wms-docs <cmd> [args]
 def main(argv):
     try:
         sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
     except Exception:
         pass
     if not argv:
