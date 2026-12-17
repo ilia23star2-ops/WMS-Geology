@@ -53,9 +53,9 @@ GitHub Actions: `.github/workflows/ci.yml`.
 
 ## Текущее состояние
 
-**Backend: 842 теста.**
-**Web: 24 юнит-теста** (`tokenStorage`, `authStore`, `parseSampleInput`).
-**Mobile: 227 юнит-тестов.**
+**Backend: 1182 теста.**
+**Web: 583 юнит-теста** (87 файлов): OCR-линейка (sampleCanonicalizer, sampleAnalyzer, sampleGrades, ocrSampleAudit, ocrTokenEdits, ocrEditVerdict, ocrEditStorage, ackStorage, rangeLabel, wellOrder, panelCounts, zoneExtract, zoneAutofill, zoneCompare, parseSampleInput и др.) + прежние три.
+**Mobile: 603 юнит-теста.**
 
 ### Backend — покрытие по приложениям
 
@@ -256,7 +256,7 @@ UI (экраны, сканер, диалоги) — device-check на планш
 
 **Сделано:**
 - Три уровня тестов (unit/integration/contract).
-- **842 backend** + 24 web + **227 mobile** = **1093 теста**.
+- **1182 backend** + 583 web + **603 mobile** = **2368 тестов**.
 - Contract-тесты OpenAPI.
 - Все stale-тесты после серии 2f починены.
 - Аудит тары — 8 тестов.
