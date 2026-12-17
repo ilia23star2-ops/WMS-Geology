@@ -10,6 +10,7 @@ import type { OcrWord } from "../api/ocr";
 import type { RangeEntry } from "../components/ocr/RangesTable";
 import { parseSampleInput } from "../utils/parseSampleInput";
 import { deserializeEdits, editStorageKey, serializeEdits } from "../utils/ocrEditStorage";
+import { ackStorageKey, deserializeAck, serializeAck } from "../utils/ackStorage";
 import { learnFromEdits, mergeLearned, pushLearnedToServer, syncLearnedFromServer } from "../utils/learnedRules";
 import { makeAllSeqs, makeRawRange, newRangeId } from "../utils/ocrRangeHelpers";
 import { classifyEdit, needsConfirmation, type EditVerdict } from "../utils/ocrEditVerdict";
@@ -56,12 +57,16 @@ export function useOcrTokenEdits({
     const restoredRef = useRef(false);
     const restoredMapRef = useRef<Map<number, string> | null>(null);
     const hydratedRef = useRef(false);
+    const restoredAckRef = useRef<Set<number> | null>(null);
     useEffect(() => {
         restoredRef.current = false;
         if (typeof window === "undefined") return;
         const restored = deserializeEdits(window.localStorage.getItem(editStorageKey(taskId)));
         restoredMapRef.current = restored;
+        const restoredAck = deserializeAck(window.localStorage.getItem(ackStorageKey(taskId)));
+        restoredAckRef.current = restoredAck;
         setEdits(restored);
+        setAcknowledged(restoredAck);
         restoredRef.current = true;
     }, [taskId]);
     useEffect(() => {
@@ -71,10 +76,12 @@ export function useOcrTokenEdits({
             return;
         }
         window.localStorage.setItem(editStorageKey(taskId), serializeEdits(edits));
-    }, [edits, taskId]);
+        window.localStorage.setItem(ackStorageKey(taskId), serializeAck(acknowledged));
+    }, [edits, acknowledged, taskId]);
     const forgetPersisted = () => {
         if (typeof window !== "undefined") {
             window.localStorage.removeItem(editStorageKey(taskId));
+            window.localStorage.removeItem(ackStorageKey(taskId));
             mergeLearned(
                 learnFromEdits(editList.map((e) => ({ original: e.original, clean: e.text }))),
             );
@@ -86,6 +93,7 @@ export function useOcrTokenEdits({
     }, []);
     const clearPersisted = () => {
         if (typeof window !== "undefined") window.localStorage.removeItem(editStorageKey(taskId));
+        if (typeof window !== "undefined") window.localStorage.removeItem(ackStorageKey(taskId));
         setEdits(new Map());
         setAcknowledged(new Set());
         setLastChange(null);
