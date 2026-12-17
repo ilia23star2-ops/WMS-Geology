@@ -22,7 +22,6 @@ import {
     type SampleWordStatus,
 } from "./ocrSampleAudit";
 import { canonicalizeRows } from "./sampleCanonicalizer";
-import { tokenWasAutoCorrected } from "./ocrRangeHelpers";
 import { analyzeConsensus } from "./sampleConsensus";
 
 export type WordClass = "sample" | "scalar" | "noise";
@@ -122,7 +121,6 @@ export function analyzeSamples(
     badgeSeq.forEach((s, i) => s.set(i + 1));
 
     const grades = new Map<number, SampleGrade>();
-    const rawOf = (i: number) => words[i]?.text ?? "";
     const cleanFormatOf = (n: string) => {
         const pf = validPrefixes.find((pp) => n.startsWith(pp));
         return pf ? /^[0-9]+$/.test(n.slice(pf.length)) : false;
@@ -144,7 +142,6 @@ export function analyzeSamples(
         // Разделители/буквы в хвосте или чужой префикс = нечитаемый номер → красный.
         const inList = listNums.includes(e.number);
         const reasons: string[] = [];
-        if (tokenWasAutoCorrected(rawOf(e.index))) reasons.push("исправлено автоматически — проверь");
         if (!cleanFormat) {
             reasons.push(!pf && /^[A-Za-z]+[0-9]+$/.test(e.number) ? "префикс не из справочника" : "не разбирается");
         }

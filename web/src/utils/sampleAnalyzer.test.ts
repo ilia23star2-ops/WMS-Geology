@@ -73,3 +73,17 @@ describe("бейджи непрерывны по пробам", () => {
         expect(res.entries.map((e) => e.order)).toEqual([1, 2]);
     });
 });
+
+
+describe("авто-фиксы канонизатора доверенные (auto-fix-trusted)", () => {
+    it("авто-фикс в списке → ok без причин и без подтверждения", () => {
+        const res = analyzeSamples([w("КBS114012119", 100, 100, 120, 96)], [RANGE("r1", 119, 119)], ["KBS"], zone(50, 350));
+        expect(res.grades.get(0)).toBe("ok");
+        expect(res.errorReasons.get(0)).toEqual([]);
+    });
+    it("авто-фикс не в списке → проблема «нет в списке», не «исправлено автоматически»,", () => {
+        const res = analyzeSamples([w("КBS114012119", 100, 100, 120, 96)], [], ["KBS"], zone(50, 350));
+        expect(res.errorReasons.get(0)).toContain("нет в списке");
+        expect(res.errorReasons.get(0)).not.toContain("исправлено автоматически — проверь");
+    });
+});

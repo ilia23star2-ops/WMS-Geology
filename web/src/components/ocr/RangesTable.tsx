@@ -22,6 +22,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import type { ParsedSampleRange } from "../../utils/parseSampleInput";
 import type { SampleWordLink, SampleWordStatus } from "../../utils/ocrSampleAudit";
 import { STATUS_COLORS, STATUS_LABELS } from "./ImageWithBboxes";
+import { rangeDisplayLabel } from "../../utils/rangeLabel";
 
 /** fix6: цвета статусов, которых нет на фото (они только у строк списка). */
 const DUPLICATE_COLOR = "#C62828";
@@ -102,6 +103,7 @@ export default function RangesTable({
                                 const isNotOnPhoto = notOnPhotoSet.has(r.id);
                                 const rowLinks = linksByRange.get(r.id) ?? [];
                                 const nums = numbersByRange.get(r.id) ?? [];
+                                const displayLabel = rangeDisplayLabel(nums, r.rawInput);
                                 const isActiveRow =
                                     activeSample !== null && nums.includes(activeSample);
                                 const rowStatus: SampleWordStatus | null = isAnomaly
@@ -174,7 +176,7 @@ export default function RangesTable({
                                                         color: rowColor ?? "text.primary",
                                                     }}
                                                 >
-                                                    {rowMark}{r.rawInput}
+                                                    {rowMark}{displayLabel}
                                                 </Typography>
                                             </Tooltip>
                                             {(r.skippedSeqs.length > 0 ||
