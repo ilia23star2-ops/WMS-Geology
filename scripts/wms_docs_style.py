@@ -121,3 +121,93 @@ def cmd_header(doc):
     wd.write_lines(p, lines, eol)
     print(p.name + " [header]: " + body)
     return 0
+
+# ---------- анализаторы (заход 3) ----------
+
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+TAG_RE = re.compile(r"`#([a-z][a-z0-9_-]{1,20})`")
+FIELD_RE = re.compile(r"^\s*(?:[-*+]\s|\d+[.)]\s|\||>|#|\*\*[^*]+:\*\*|<!--|---)")
+
+
+def paragraphs(lines, flags):
+    """Группы подряд идущих строк-текста: не список, не таблица, не поле."""
+    groups, cur = [], []
+    for j, l in enumerate(lines):
+        if flags[j] or not l.strip() or FIELD_RE.match(l):
+            if cur:
+                groups.append(cur)
+                cur = []
+            continue
+        cur.append(j)
+    if cur:
+        groups.append(cur)
+    return groups
+
+
+def cmd_style(doc=None):
+    """Мягкая проверка оформления (§9): стены текста, код без языка, дата.
+
+    Ничего не пишет. Код возврата 0 — советующий режим, как docs-lint в CI.
+    Проверка таблиц и эмодзи — заход 4 (после миграции доков, иначе шум).
+    """
+    paths = ([wd.doc_path(doc)] if doc
+             else sorted((wd.repo_root() / "docs").glob("*.md")))
+    total = 0
+    for p in paths:
+        lines, _ = wd.read_lines(p)
+        flags = fenced_flags(lines)
+        warns = []
+        for g in paragraphs(lines, flags):
+            if len(g) > 6:
+                warns.append("стена текста " + str(g[0] + 1) + "-" + str(g[-1] + 1))
+        open_len = 0
+        for j, l in enumerate(lines):
+            m = FENCE.match(l)
+            if not m:
+                continue
+            tok = m.group(1)
+            if open_len == 0:
+                if l.strip() == tok:
+                    warns.append("блок кода без языка " + str(j + 1))
+                open_len = len(tok)
+            elif l.strip() == tok and len(tok) >= open_len:
+                open_len = 0
+        if p.stem in wd.CONTENT_DOCS:
+            for j, l in enumerate(lines):
+                if flags[j] or not l.startswith("### "):
+                    continue
+                if not DATE_RE.search(" ".join(lines[j:j + 6])):
+                    warns.append("запись без даты " + str(j + 1))
+        if warns:
+            print("== " + p.name + " (" + str(len(warns)) + ")")
+            for w in warns[:12]:
+                print("   " + w)
+            if len(warns) > 12:
+                print("   … ещё " + str(len(warns) - 12))
+        total += len(warns)
+    print("style: " + (str(total) + " замечаний" if total else "чисто"))
+    return 0
+
+
+def cmd_topics():
+    """Навигатор по тегам тем: `#ocr` в бэктиках, вне code-блоков."""
+    found = {}
+    for p in sorted((wd.repo_root() / "docs").glob("*.md")):
+        lines, _ = wd.read_lines(p)
+        flags = fenced_flags(lines)
+        for j, l in enumerate(lines):
+            if flags[j]:
+                continue
+            for m in TAG_RE.finditer(l):
+                found.setdefault(m.group(1), []).append(p.name + ":" + str(j + 1))
+    if not found:
+        print("topics: тегов нет")
+        return 0
+    for tag in sorted(found):
+        refs = found[tag]
+        print("#" + tag + " — " + str(len(refs)))
+        for r in refs[:8]:
+            print("   " + r)
+        if len(refs) > 8:
+            print("   … ещё " + str(len(refs) - 8))
+    return 0

@@ -384,8 +384,19 @@ USAGE = """wms-docs <cmd> [args]
   handoff <серия> <пачка> <ветка> — блок переноса чата
   toc <doc>                  — оглавление по заголовкам вне кода
   header <doc>               — строка «Обновлено · Блоков» в шапке
+  style [doc]                — оформление: стены текста, код без языка, даты
+  topics                     — навигатор по тегам тем
 """
 
+
+def _style():
+    # Ленивый импорт модуля оформления: каталог скрипта добавляем в sys.path явно,
+    # иначе запуск из корня репозитория падает ModuleNotFoundError.
+    d = str(Path(__file__).resolve().parent)
+    if d not in sys.path:
+        sys.path.insert(0, d)
+    import wms_docs_style
+    return wms_docs_style
 
 def main(argv):
     try:
@@ -424,11 +435,17 @@ def main(argv):
     if c == "handoff" and len(argv) == 4:
         return cmd_handoff(*argv[1:4])
     if c == "toc" and len(argv) == 2:
-        import wms_docs_style as st
+        st = _style()
         return st.cmd_toc(argv[1])
     if c == "header" and len(argv) == 2:
-        import wms_docs_style as st
+        st = _style()
         return st.cmd_header(argv[1])
+    if c == "style":
+        st = _style()
+        return st.cmd_style(argv[1] if len(argv) == 2 else None)
+    if c == "topics" and len(argv) == 1:
+        st = _style()
+        return st.cmd_topics()
     sys.stdout.write(USAGE)
     return 1
 

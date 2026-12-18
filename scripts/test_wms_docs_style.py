@@ -137,6 +137,82 @@ def test_toc_preserves_crlf():
     assert b"\r\n" in raw
     assert raw.count(b"\n") == raw.count(b"\r\n")
 
+WALL = "# W.md — тест\n\n" + "\n".join(
+    "Строка сплошного текста номер " + str(i) + "." for i in range(1, 9)) + "\n"
+
+CLEAN = """# C.md — тест
+
+## Раздел
+- **Факт:** короткая строка.
+- **Причина:** ещё строка.
+
+```bash
+echo hi
+```
+"""
+
+TAGDOC = """# N.md — тест
+
+## Раздел
+Тема: `#ocr` и `#web`.
+
+```markdown
+Тема: `#inside`
+```
+"""
+
+
+def test_style_flags_wall_of_text():
+    root = make_root({"W.md": WALL})
+    rc, out = run(root, lambda: st.cmd_style("W"))
+    assert rc == 0
+    assert "стена текста" in out
+
+
+def test_style_clean_doc():
+    root = make_root({"C.md": CLEAN})
+    rc, out = run(root, lambda: st.cmd_style("C"))
+    assert rc == 0
+    assert "чисто" in out
+
+
+def test_style_flags_fence_without_language():
+    root = make_root({"B.md": "# B.md\n\n```\necho hi\n```\n"})
+    rc, out = run(root, lambda: st.cmd_style("B"))
+    assert "без языка" in out
+
+
+def test_topics_collects_tags_and_skips_fenced():
+    root = make_root({"N.md": TAGDOC})
+    rc, out = run(root, lambda: st.cmd_topics())
+    assert rc == 0
+    assert "#ocr" in out and "#web" in out
+    assert "#inside" not in out
+
+
+def test_topics_empty():
+    root = make_root({"E.md": "# E.md\n\nТекст без тегов.\n"})
+    rc, out = run(root, lambda: st.cmd_topics())
+    assert "тегов нет" in out
+
+
+
+def test_topics_ignores_hex_colors():
+    root = make_root({"U.md": "# U.md\n\n| Primary | `#212121` | x |\n| Тема | `#ocr` | x |\n"})
+    rc, out = run(root, lambda: st.cmd_topics())
+    assert rc == 0
+    assert "#ocr" in out
+    assert "#212121" not in out
+
+def test_style_helper_adds_script_dir():
+    d = str(Path(wd.__file__).resolve().parent)
+    saved = list(sys.path)
+    try:
+        sys.path[:] = [p for p in saved if p != d]
+        wd._style()
+        assert d in sys.path
+    finally:
+        sys.path[:] = saved
 
 if __name__ == "__main__":
     fns = [(n, f) for n, f in sorted(globals().items())
