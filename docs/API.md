@@ -17,11 +17,13 @@
 
 **Пример ответа:**
 
-    {
-      "status": "ok",
-      "service": "wms-geology",
-      "time": "2026-11-02T12:00:00.000000+00:00"
-    }
+```json
+{
+  "status": "ok",
+  "service": "wms-geology",
+  "time": "2026-11-02T12:00:00.000000+00:00"
+}
+```
 
 ---
 
@@ -75,26 +77,28 @@
 
 **Пример `GET /samples?q=34076001`:**
 
+```json
+{
+  "count": 3,
+  "next": null,
+  "previous": null,
+  "results": [
     {
-      "count": 3,
-      "next": null,
-      "previous": null,
-      "results": [
-        {
-          "id": 1,
-          "sample_number": "TAA-A34076001-001",
-          "research_type": 1,
-          "research_type_name": "Шлифы",
-          "container": 10,
-          "container_number": "T-001",
-          "current_work_order": 11,
-          "current_work_order_number": "TST0001",
-          "status": "IN_STORAGE",
-          "current_location": "Комната 1 / Стеллаж A / Пролёт 1 / Ярус 2 / Ячейка 1",
-          "updated_at": "2026-11-02T10:00:00Z"
-        }
-      ]
+      "id": 1,
+      "sample_number": "TAA-A34076001-001",
+      "research_type": 1,
+      "research_type_name": "Шлифы",
+      "container": 10,
+      "container_number": "T-001",
+      "current_work_order": 11,
+      "current_work_order_number": "TST0001",
+      "status": "IN_STORAGE",
+      "current_location": "Комната 1 / Стеллаж A / Пролёт 1 / Ярус 2 / Ячейка 1",
+      "updated_at": "2026-11-02T10:00:00Z"
     }
+  ]
+}
+```
 
 **`current_location`** — вычисляемое поле:
 - тара на поддоне в ячейке → `cell.full_address`;
@@ -103,16 +107,18 @@
 
 **Пример `POST /samples`:**
 
-    {
-      "sample_number": "TAA-A34076001-001",
-      "research_type": 1,
-      "container": 10,
-      "well": 5,
-      "depth_from": 120.5,
-      "depth_to": 121.0,
-      "site": 1,
-      "current_work_order": 11
-    }
+```json
+{
+  "sample_number": "TAA-A34076001-001",
+  "research_type": 1,
+  "container": 10,
+  "well": 5,
+  "depth_from": 120.5,
+  "depth_to": 121.0,
+  "site": 1,
+  "current_work_order": 11
+}
+```
 
 ### `POST /samples/{id}/dispose/`
 
@@ -144,39 +150,41 @@ Hard-delete. `ProtectedError` (`PickListItem`, `ShipmentItem`) → 409.
 
 **Формат ответа:**
 
+```json
+{
+  "count": 120,
+  "next": null,
+  "previous": null,
+  "page_size": 20,
+  "results": [
     {
-      "count": 120,
-      "next": null,
-      "previous": null,
-      "page_size": 20,
-      "results": [
+      "work_order": {"id": 5, "number": "TST0001", "type": "CODED"},
+      "research_type": {"id": 1, "code": "ШЛ", "name": "Шлифы"},
+      "total_samples": 31,
+      "containers": [
         {
-          "work_order": {"id": 5, "number": "TST0001", "type": "CODED"},
-          "research_type": {"id": 1, "code": "ШЛ", "name": "Шлифы"},
-          "total_samples": 31,
-          "containers": [
+          "container": {
+            "id": 10,
+            "number": "T-001",
+            "status": "ACTIVE",
+            "cell_id": 15,
+            "pallet_id": 3
+          },
+          "location": "Комната 1 / A / S1 / A / 5",
+          "samples": [
             {
-              "container": {
-                "id": 10,
-                "number": "T-001",
-                "status": "ACTIVE",
-                "cell_id": 15,
-                "pallet_id": 3
-              },
-              "location": "Комната 1 / A / S1 / A / 5",
-              "samples": [
-                {
-                  "id": 1,
-                  "sample_number": "TAA-A34076001-001",
-                  "status": "IN_STORAGE",
-                  "updated_at": "2026-11-02T10:00:00Z"
-                }
-              ]
+              "id": 1,
+              "sample_number": "TAA-A34076001-001",
+              "status": "IN_STORAGE",
+              "updated_at": "2026-11-02T10:00:00Z"
             }
           ]
         }
       ]
     }
+  ]
+}
+```
 
 Все фильтры `GET /samples` работают и для `grouped`.
 
@@ -270,16 +278,18 @@ Hard-delete. `ProtectedError` (`PickListItem`, `ShipmentItem`) → 409.
 
 **Тело:**
 
-    {
-      "containers": [
-        {"container_number": "T-BULK-001", "container_type_id": 1},
-        {"container_type_id": 1}
-      ],
-      "draft_site_id": 1,
-      "draft_research_type_id": 1,
-      "draft_work_order_coded": "TST0001",
-      "draft_work_order_incoming": "02-Тест001"
-    }
+```json
+{
+  "containers": [
+    {"container_number": "T-BULK-001", "container_type_id": 1},
+    {"container_type_id": 1}
+  ],
+  "draft_site_id": 1,
+  "draft_research_type_id": 1,
+  "draft_work_order_coded": "TST0001",
+  "draft_work_order_incoming": "02-Тест001"
+}
+```
 
 **Логика:**
 - Каждая тара — `PENDING_FILLING`.
@@ -297,32 +307,34 @@ Hard-delete. `ProtectedError` (`PickListItem`, `ShipmentItem`) → 409.
 
 **Тело:**
 
+```json
+{
+  "container_number": "T-FILL-001",
+  "work_order_coded": "TST0001",
+  "work_order_incoming": "02-Тест001",
+  "research_type_id": 1,
+  "site_id": 1,
+  "sample_groups": [
     {
-      "container_number": "T-FILL-001",
-      "work_order_coded": "TST0001",
-      "work_order_incoming": "02-Тест001",
-      "research_type_id": 1,
-      "site_id": 1,
-      "sample_groups": [
-        {
-          "prefix": "TAA-A",
-          "middle": "34076",
-          "sequence_from": 1,
-          "sequence_to": 5,
-          "sequence_digits": 3,
-          "well_name": null,
-          "status": "NORMAL"
-        },
-        {
-          "prefix": "TST",
-          "middle": "124",
-          "sequence_from": 1,
-          "sequence_to": 3,
-          "well_name": "124",
-          "status": "SELECTED"
-        }
-      ]
+      "prefix": "TAA-A",
+      "middle": "34076",
+      "sequence_from": 1,
+      "sequence_to": 5,
+      "sequence_digits": 3,
+      "well_name": null,
+      "status": "NORMAL"
+    },
+    {
+      "prefix": "TST",
+      "middle": "124",
+      "sequence_from": 1,
+      "sequence_to": 3,
+      "well_name": "124",
+      "status": "SELECTED"
     }
+  ]
+}
+```
 
 **Логика:**
 - Найти/создать `WorkOrder` (CODED). Если `work_order_incoming` — связать INCOMING ↔ CODED.
@@ -334,15 +346,17 @@ Hard-delete. `ProtectedError` (`PickListItem`, `ShipmentItem`) → 409.
 
 **Ответ 201:**
 
-    {
-      "container_id": 10,
-      "container_number": "T-FILL-001",
-      "created_samples": [
-        {"id": 1, "sample_number": "TAA-A34076001", "status": "PENDING_PLACEMENT"},
-        {"id": 2, "sample_number": "TAA-A34076002", "status": "PENDING_PLACEMENT"}
-      ],
-      "total_samples": 2
-    }
+```json
+{
+  "container_id": 10,
+  "container_number": "T-FILL-001",
+  "created_samples": [
+    {"id": 1, "sample_number": "TAA-A34076001", "status": "PENDING_PLACEMENT"},
+    {"id": 2, "sample_number": "TAA-A34076002", "status": "PENDING_PLACEMENT"}
+  ],
+  "total_samples": 2
+}
+```
 
 **Ошибки:** 404 — тара не найдена; 400 — `research_type_id`/`site_id` не найдены, `sequence_from > sequence_to`, диапазон > 1000, пробы другого ТИ.
 
@@ -352,11 +366,15 @@ Hard-delete. `ProtectedError` (`PickListItem`, `ShipmentItem`) → 409.
 
 **Тело:**
 
-    {"container_ids": [10, 11, 12], "cell_id": 5}
+```json
+{"container_ids": [10, 11, 12], "cell_id": 5}
+```
 
 или
 
-    {"container_ids": [10], "floor_room_id": 2}
+```json
+{"container_ids": [10], "floor_room_id": 2}
+```
 
 **Логика:** `cell_id` — поддон создаётся, если нет; `floor_room_id` — на пол. Статус → `ACTIVE`.
 
@@ -368,15 +386,17 @@ Hard-delete. `ProtectedError` (`PickListItem`, `ShipmentItem`) → 409.
 
 **Тело:**
 
-    {
-      "cell_id": 5,
-      "container_type_id": 1,
-      "container_number": "T-123",
-      "work_order_coded": "Sev00544",
-      "research_type_id": 1,
-      "site_id": 1,
-      "sample_groups": [...]
-    }
+```json
+{
+  "cell_id": 5,
+  "container_type_id": 1,
+  "container_number": "T-123",
+  "work_order_coded": "Sev00544",
+  "research_type_id": 1,
+  "site_id": 1,
+  "sample_groups": [...]
+}
+```
 
 **Ответ 201:** `{container_id, container_number, total_samples}`.
 
@@ -386,20 +406,22 @@ Hard-delete. `ProtectedError` (`PickListItem`, `ShipmentItem`) → 409.
 
 **Формат:**
 
-    [
-      {
-        "id": 1,
-        "user": 1,
-        "username": "admin",
-        "action": "CREATE",
-        "action_display": "Создана",
-        "entity_type": "Container",
-        "entity_id": 42,
-        "old_value": null,
-        "new_value": {"status": "PENDING_FILLING", "container_number": "T-001", "container_type_id": 3, "pallet_id": null, "floor_room_id": null, "sample_count": 0},
-        "created_at": "2026-11-02T10:00:00Z"
-      }
-    ]
+```json
+[
+  {
+    "id": 1,
+    "user": 1,
+    "username": "admin",
+    "action": "CREATE",
+    "action_display": "Создана",
+    "entity_type": "Container",
+    "entity_id": 42,
+    "old_value": null,
+    "new_value": {"status": "PENDING_FILLING", "container_number": "T-001", "container_type_id": 3, "pallet_id": null, "floor_room_id": null, "sample_count": 0},
+    "created_at": "2026-11-02T10:00:00Z"
+  }
+]
+```
 
 **Действия:** `CREATE`, `UPDATE`, `DELETE`, `FILL_SAMPLES`, `PLACE`, `CREATE_IN_CELL`.
 
@@ -471,7 +493,9 @@ Hard-delete. `ProtectedError` (`PickListItem`, `ShipmentItem`) → 409.
 
 **Тело:**
 
-    {"items": [{"item_id": 101, "matched": true, "container_number": "1"}, {"item_id": 102, "matched": false}]}
+```json
+{"items": [{"item_id": 101, "matched": true, "container_number": "1"}, {"item_id": 102, "matched": false}]}
+```
 
 **Логика:**
 - `matched=true` → `Container` со статусом **`PENDING_FILLING`**, присвоить номер, `ReceiptItem.status=MATCHED`.
@@ -552,25 +576,31 @@ PDF «Акт приёмки». Только `Receipt.status=CONFIRMED`.
 
 Единый для всех 4xx/5xx:
 
-    {
-      "error": {
-        "code": "VALIDATION_ERROR",
-        "message": "Номер пробы обязателен",
-        "details": {"sample_number": "required"}
-      }
-    }
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Номер пробы обязателен",
+    "details": {"sample_number": "required"}
+  }
+}
+```
 
 Коды: `VALIDATION_ERROR`, `NOT_FOUND`, `PERMISSION_DENIED`, `CONFLICT`, `INTERNAL_ERROR`.
 
 **Исключение** — custom actions, возвращающие простую форму:
 
-    {"error": "<строка>"}
+```json
+{"error": "<строка>"}
+```
 
 Так делают: `check`, `complete`, `act`, `dispose`, `restore`, `destroy` (409), `delete receipt-item` (409), `qr-batch` (400/404), `bulk-place`, `create-in-cell`.
 
 **`?updated_since=` (c-6b) — DRF ValidationError:**
 
-    {"updated_since": ["updated_since должен содержать таймзону (UTC, суффикс Z)."]}
+```json
+{"updated_since": ["updated_since должен содержать таймзону (UTC, суффикс Z)."]}
+```
 
 ---
 

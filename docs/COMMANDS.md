@@ -58,7 +58,7 @@
 ## 0.1. 🏢 Запустить весь стек (3 терминала)
 
 **Терминал 1 — PostgreSQL + Backend:**
-```
+```bash
 /d/Dev/pgsql/pgsql/bin/pg_ctl.exe -D "D:/Dev/pgsql/pgdata" status || /d/Dev/pgsql/pgsql/bin/pg_ctl.exe -D "D:/Dev/pgsql/pgdata" -l "D:/Dev/pgsql/pgdata/logfile.log" start
 cd /d/Dev/projects/WMS-Geology/backend
 poetry run python manage.py migrate
@@ -66,13 +66,13 @@ poetry run python manage.py runserver 127.0.0.1:8000
 ```
 
 **Терминал 2 — Web:**
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/web
 npm run dev
 ```
 
 **Терминал 3 — Mobile (USB):**
-```
+```bash
 export FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn
 adb reverse tcp:8000 tcp:8000
 cd /d/Dev/projects/WMS-Geology/mobile
@@ -90,7 +90,7 @@ flutter run --dart-define=API_HOST=127.0.0.1 --android-skip-build-dependency-val
 ## 0.2. 🏠 Запустить весь стек (3 терминала)
 
 **Терминал 1 — Docker + Backend:**
-```
+```bash
 cd /c/Projert/WMS-Geology
 docker compose up -d
 docker compose ps
@@ -100,13 +100,13 @@ poetry run python manage.py runserver 0.0.0.0:8000
 ```
 
 **Терминал 2 — Web:**
-```
+```bash
 cd /c/Projert/WMS-Geology/web
 npm run dev
 ```
 
 **Терминал 3 — Mobile (WiFi):**
-```
+```bash
 cd /c/Projert/WMS-Geology/mobile
 flutter run
 ```
@@ -115,7 +115,7 @@ flutter run
 
 <a id="s03"></a>
 ## 0.3. 🏢 Запустить только backend
-```
+```bash
 /d/Dev/pgsql/pgsql/bin/pg_ctl.exe -D "D:/Dev/pgsql/pgdata" status || /d/Dev/pgsql/pgsql/bin/pg_ctl.exe -D "D:/Dev/pgsql/pgdata" -l "D:/Dev/pgsql/pgdata/logfile.log" start
 cd /d/Dev/projects/WMS-Geology/backend
 poetry run python manage.py runserver 127.0.0.1:8000
@@ -125,7 +125,7 @@ poetry run python manage.py runserver 127.0.0.1:8000
 
 <a id="s04"></a>
 ## 0.4. 🏠 Запустить только backend
-```
+```bash
 cd /c/Projert/WMS-Geology
 docker compose up -d
 cd backend
@@ -135,7 +135,7 @@ poetry run python manage.py runserver 0.0.0.0:8000
 
 <a id="s05"></a>
 ## 0.5. 🏢 Остановить всё
-```
+```text
 taskkill python.exe 2>/dev/null || echo "backend не запущен"
 taskkill node.exe 2>/dev/null || echo "web не запущен"
 taskkill dart.exe 2>/dev/null || echo "flutter не запущен"
@@ -146,7 +146,7 @@ taskkill dart.exe 2>/dev/null || echo "flutter не запущен"
 
 <a id="s06"></a>
 ## 0.6. 🏠 Остановить всё
-```
+```bash
 taskkill python.exe 2>/dev/null
 taskkill node.exe 2>/dev/null
 taskkill dart.exe 2>/dev/null
@@ -156,7 +156,7 @@ cd /c/Projert/WMS-Geology && docker compose down
 
 <a id="s07"></a>
 ## 0.7. 🏢 Перезапустить backend
-```
+```bash
 taskkill python.exe 2>/dev/null; sleep 1
 cd /d/Dev/projects/WMS-Geology/backend
 poetry run python manage.py runserver 127.0.0.1:8000
@@ -165,7 +165,7 @@ poetry run python manage.py runserver 127.0.0.1:8000
 
 <a id="s08"></a>
 ## 0.8. 🏠 Перезапустить backend
-```
+```bash
 taskkill python.exe 2>/dev/null; sleep 1
 cd /c/Projert/WMS-Geology/backend
 poetry run python manage.py runserver 0.0.0.0:8000
@@ -174,7 +174,7 @@ poetry run python manage.py runserver 0.0.0.0:8000
 
 <a id="s09"></a>
 ## 0.9. 🏢 Полный device-check захода
-```
+```bash
 export FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn
 cd /d/Dev/projects/WMS-Geology/mobile
 flutter analyze || { echo "❌ ANALYZE FAILED"; exit 1; }
@@ -194,7 +194,7 @@ flutter run --dart-define=API_HOST=127.0.0.1 --android-skip-build-dependency-val
 
 <a id="s010"></a>
 ## 0.10. 🏢 Полный reset (чистый старт)
-```
+```bash
 adb shell pm clear com.wmsgeology.wms_geology_mobile
 cd /d/Dev/projects/WMS-Geology/mobile
 flutter clean
@@ -211,7 +211,7 @@ flutter run --dart-define=API_HOST=127.0.0.1 --android-skip-build-dependency-val
 
 <a id="s011"></a>
 ## 0.11. 🏢 Проверка «всё работает?»
-```
+```bash
 echo "=== PG ==="
 /d/Dev/pgsql/pgsql/bin/pg_ctl.exe -D "D:/Dev/pgsql/pgdata" status 2>&1 | head -3
 echo "=== health ==="
@@ -227,7 +227,7 @@ adb reverse --list
 
 <a id="s012"></a>
 ## 0.12. 🏠 Проверка «всё работает?»
-```
+```bash
 echo "=== Docker ==="
 cd /c/Projert/WMS-Geology && docker compose ps
 echo "=== health ==="
@@ -241,7 +241,7 @@ adb devices
 
 <a id="s013"></a>
 ## 0.13. 🏢 Переключить на WiFi (с USB)
-```
+```bash
 adb reverse --remove-all
 taskkill python.exe 2>/dev/null; sleep 1
 cd /d/Dev/projects/WMS-Geology/backend
@@ -256,7 +256,7 @@ flutter run --android-skip-build-dependency-validation
 
 <a id="s014"></a>
 ## 0.14. 🏢 Переключить на USB (с WiFi)
-```
+```bash
 taskkill python.exe 2>/dev/null; sleep 1
 cd /d/Dev/projects/WMS-Geology/backend
 poetry run python manage.py runserver 127.0.0.1:8000
@@ -272,14 +272,14 @@ flutter run --dart-define=API_HOST=127.0.0.1 --android-skip-build-dependency-val
 ## 0.15. 🏢 Стек для других ПК сети (LAN)
 
 **Терминал 1 — backend (как обычно, localhost):**
-```
+```bash
 /d/Dev/pgsql/pgsql/bin/pg_ctl.exe -D "D:/Dev/pgsql/pgdata" status || /d/Dev/pgsql/pgsql/bin/pg_ctl.exe -D "D:/Dev/pgsql/pgdata" -l "D:/Dev/pgsql/pgdata/logfile.log" start
 cd /d/Dev/projects/WMS-Geology/backend
 poetry run python manage.py runserver 127.0.0.1:8000
 ```
 
 **Терминал 2 — веб в сеть:**
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/web
 npm run dev -- --host 0.0.0.0
 ```
@@ -297,7 +297,7 @@ npm run dev -- --host 0.0.0.0
 <a id="s11"></a>
 ## 1.1. Статус
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology
 git status --short
 ```
@@ -310,7 +310,7 @@ git status --short
 <a id="s12"></a>
 ## 1.2. Проверка mobile/lib (правило 1.90/1.91)
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology
 git status --short | grep "mobile/lib"
 ```
@@ -322,7 +322,7 @@ git status --short | grep "mobile/lib"
 <a id="s13"></a>
 ## 1.3. Текущая ветка + последние коммиты
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology
 git branch --show-current
 git log --oneline -5
@@ -334,7 +334,7 @@ git log --oneline -5
 <a id="s14"></a>
 ## 1.4. Создать ветку пачки
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology
 git checkout feature/X.Y-xxx
 git pull
@@ -348,7 +348,7 @@ git push -u origin fix/X.Y-bundle
 <a id="s15"></a>
 ## 1.5. Коммит с явными файлами (рабочий ПК — обязательно)
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology
 git add path/to/file1.dart path/to/file2.dart
 git commit -m "3.x-offline-<заход> — что сделано"
@@ -362,7 +362,7 @@ git push origin fix/2.x-mobile-bundle-c-2
 <a id="s16"></a>
 ## 1.6. Откатить машинные файлы
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology
 git checkout -- mobile/android/
 git status --short | grep "mobile/android"
@@ -375,7 +375,7 @@ git status --short | grep "mobile/android"
 <a id="s17"></a>
 ## 1.7. Diff перед коммитом
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology
 git diff --stat
 git diff path/to/file.dart
@@ -387,7 +387,7 @@ git diff path/to/file.dart
 <a id="s18"></a>
 ## 1.8. Не запушено
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology
 git log origin/fix/2.x-mobile-bundle-c-2..HEAD --oneline
 ```
@@ -398,7 +398,7 @@ git log origin/fix/2.x-mobile-bundle-c-2..HEAD --oneline
 <a id="s19"></a>
 ## 1.9. Закрыть пачку (merge + delete)
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology
 git checkout feature/X.Y-xxx
 git pull
@@ -415,7 +415,7 @@ git push origin --delete fix/X.Y-bundle
 <a id="s110"></a>
 ## 1.10. Отменить коммит (soft)
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology
 git reset --soft HEAD~1
 ```
@@ -427,7 +427,7 @@ git reset --soft HEAD~1
 <a id="s111"></a>
 ## 1.11. Отменить коммит (hard)
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology
 git reset --hard HEAD~1
 ```
@@ -438,7 +438,7 @@ git reset --hard HEAD~1
 <a id="s112"></a>
 ## 1.12. Откат кода к origin
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology
 git fetch origin
 git stash push -m "wip перед откатом" 2>/dev/null || true
@@ -459,7 +459,7 @@ git status --short
 <a id="s21"></a>
 ## 2.1. Установка зависимостей
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/backend
 poetry install
 ```
@@ -471,7 +471,7 @@ poetry install
 <a id="s22"></a>
 ## 2.2. Миграции
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/backend
 poetry run python manage.py makemigrations
 poetry run python manage.py migrate
@@ -483,7 +483,7 @@ poetry run python manage.py migrate
 <a id="s23"></a>
 ## 2.3. Проверка миграций (перед коммитом)
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/backend
 poetry run python manage.py makemigrations --check --dry-run
 ```
@@ -494,7 +494,7 @@ poetry run python manage.py makemigrations --check --dry-run
 <a id="s24"></a>
 ## 2.4. Сервер — 🏠 ДОМАШНИЙ (WiFi)
 
-```
+```bash
 cd /c/Projert/WMS-Geology/backend
 poetry run python manage.py runserver 0.0.0.0:8000
 ```
@@ -506,7 +506,7 @@ poetry run python manage.py runserver 0.0.0.0:8000
 <a id="s25"></a>
 ## 2.5. Сервер — 🏢 РАБОЧИЙ (USB)
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/backend
 poetry run python manage.py runserver 127.0.0.1:8000
 ```
@@ -518,7 +518,7 @@ poetry run python manage.py runserver 127.0.0.1:8000
 <a id="s26"></a>
 ## 2.6. Тесты
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/backend
 poetry run pytest -q
 ```
@@ -530,7 +530,7 @@ poetry run pytest -q
 <a id="s27"></a>
 ## 2.7. Seeds
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/backend
 poetry run python manage.py seed_roles
 poetry run python manage.py seed_catalogs
@@ -543,7 +543,7 @@ poetry run python manage.py seed_container_comments
 <a id="s28"></a>
 ## 2.8. Django check
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/backend
 poetry run python manage.py check
 ```
@@ -554,7 +554,7 @@ poetry run python manage.py check
 <a id="s29"></a>
 ## 2.9. Django shell
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/backend
 poetry run python manage.py shell
 ```
@@ -570,7 +570,7 @@ poetry run python manage.py shell
 <a id="s31"></a>
 ## 3.1. Установка
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/web
 npm install
 ```
@@ -581,7 +581,7 @@ npm install
 <a id="s32"></a>
 ## 3.2. Dev-сервер
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/web
 npm run dev
 ```
@@ -592,7 +592,7 @@ npm run dev
 <a id="s33"></a>
 ## 3.3. Production
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/web
 npm run build
 ```
@@ -603,7 +603,7 @@ npm run build
 <a id="s34"></a>
 ## 3.4. Тесты
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/web
 npm test
 ```
@@ -614,7 +614,7 @@ npm test
 <a id="s35"></a>
 ## 3.5. Линт + формат
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/web
 npm run lint
 npm run format
@@ -627,7 +627,7 @@ npm run format
 ## 3.6. 🏢 Dev-сервер в сеть (другие ПК по LAN)
 
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/web
 npm run dev -- --host 0.0.0.0
 ```
@@ -645,7 +645,7 @@ npm run dev -- --host 0.0.0.0
 <a id="s41"></a>
 ## 4.1. Зависимости
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/mobile
 flutter pub get
 ```
@@ -656,7 +656,7 @@ flutter pub get
 <a id="s42"></a>
 ## 4.2. Запуск — 🏢 РАБОЧИЙ ПК (USB)
 
-```
+```bash
 export FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn
 adb reverse tcp:8000 tcp:8000
 cd /d/Dev/projects/WMS-Geology/mobile
@@ -670,7 +670,7 @@ flutter run --dart-define=API_HOST=127.0.0.1 --android-skip-build-dependency-val
 <a id="s43"></a>
 ## 4.3. Запуск — 🏠 ДОМАШНИЙ (WiFi)
 
-```
+```bash
 cd /c/Projert/WMS-Geology/mobile
 flutter run
 ```
@@ -681,7 +681,7 @@ flutter run
 <a id="s44"></a>
 ## 4.4. Полная пересборка (⚠ APK не пересобирается от analyze/test)
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/mobile
 flutter clean
 flutter pub get
@@ -699,7 +699,7 @@ flutter run --dart-define=API_HOST=127.0.0.1 --android-skip-build-dependency-val
 <a id="s45"></a>
 ## 4.5. Тесты
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/mobile
 flutter analyze
 flutter test
@@ -712,7 +712,7 @@ flutter test
 <a id="s46"></a>
 ## 4.6. Лог `flutter run` в файл
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/mobile
 flutter run --dart-define=API_HOST=127.0.0.1 --android-skip-build-dependency-validation 2>&1 | tee /tmp/flutter.log
 ```
@@ -723,7 +723,7 @@ flutter run --dart-define=API_HOST=127.0.0.1 --android-skip-build-dependency-val
 <a id="s47"></a>
 ## 4.7. Список устройств
 
-```
+```bash
 flutter devices
 ```
 *Ожидание:* `Active 8 Pro • xxxxxx • android-arm64 • Android ...`
@@ -733,7 +733,7 @@ flutter devices
 <a id="s48"></a>
 ## 4.8. Diagnostics
 
-```
+```bash
 flutter doctor -v
 ```
 *Зачем:* что сломалось в Flutter/Android SDK окружении.
@@ -743,7 +743,7 @@ flutter doctor -v
 <a id="s49"></a>
 ## 4.9. Очистить данные приложения
 
-```
+```bash
 adb shell pm clear com.wmsgeology.wms_geology_mobile
 ```
 **⚠ После `pm clear`** — войти заново.
@@ -754,7 +754,7 @@ adb shell pm clear com.wmsgeology.wms_geology_mobile
 <a id="s410"></a>
 ## 4.10. Удалить только SQLite (debug-сборка)
 
-```
+```bash
 adb shell run-as com.wmsgeology.wms_geology_mobile rm databases/wms_geology.db
 ```
 *Зачем:* стереть только БД, сохранить токен (не надо логиниться).
@@ -769,7 +769,7 @@ adb shell run-as com.wmsgeology.wms_geology_mobile rm databases/wms_geology.db
 <a id="s51"></a>
 ## 5.1. 🏠 Docker
 
-```
+```bash
 cd /c/Projert/WMS-Geology
 docker compose up -d
 docker compose ps
@@ -784,7 +784,7 @@ docker compose down -v          # ⚠ удалить данные
 <a id="s52"></a>
 ## 5.2. 🏢 Портативный
 
-```
+```text
 /d/Dev/pgsql/pgsql/bin/pg_ctl.exe -D "D:/Dev/pgsql/pgdata" -l "D:/Dev/pgsql/pgdata/logfile.log" start
 /d/Dev/pgsql/pgsql/bin/pg_ctl.exe -D "D:/Dev/pgsql/pgdata" status
 /d/Dev/pgsql/pgsql/bin/pg_ctl.exe -D "D:/Dev/pgsql/pgdata" stop
@@ -796,7 +796,7 @@ docker compose down -v          # ⚠ удалить данные
 <a id="s53"></a>
 ## 5.3. Проверка соединения
 
-```
+```bash
 psql -h localhost -U wms_user -d wms_geology -c "SELECT 1;"
 ```
 Пароль `wms_password`.
@@ -807,7 +807,7 @@ psql -h localhost -U wms_user -d wms_geology -c "SELECT 1;"
 <a id="s54"></a>
 ## 5.4. Лог PostgreSQL (🏢)
 
-```
+```text
 tail -f "D:/Dev/pgsql/pgdata/logfile.log"
 ```
 *Ожидание:* поток строк. `Ctrl+C` — стоп.
@@ -817,7 +817,7 @@ tail -f "D:/Dev/pgsql/pgdata/logfile.log"
 <a id="s55"></a>
 ## 5.5. Лог PostgreSQL (🏠 Docker)
 
-```
+```bash
 cd /c/Projert/WMS-Geology
 docker compose logs -f postgres
 ```
@@ -834,7 +834,7 @@ docker compose logs -f postgres
 <a id="s61"></a>
 ## 6.1. Включить туннель
 
-```
+```bash
 adb reverse tcp:8000 tcp:8000
 ```
 *Что внутри:* «порт 8000 планшета» → «порт 8000 ПК».
@@ -846,7 +846,7 @@ adb reverse tcp:8000 tcp:8000
 <a id="s62"></a>
 ## 6.2. Выключить конкретный порт
 
-```
+```bash
 adb reverse --remove tcp:8000
 ```
 
@@ -855,7 +855,7 @@ adb reverse --remove tcp:8000
 <a id="s63"></a>
 ## 6.3. Выключить все туннели
 
-```
+```bash
 adb reverse --remove-all
 ```
 *Зачем:* переключение на WiFi.
@@ -865,7 +865,7 @@ adb reverse --remove-all
 <a id="s64"></a>
 ## 6.4. Статус
 
-```
+```bash
 adb reverse --list
 ```
 *Ожидание:* `host-XX tcp:8000 tcp:8000` (есть) или пусто (нет).
@@ -875,7 +875,7 @@ adb reverse --list
 <a id="s65"></a>
 ## 6.5. Сброс adb (если туннель не работает)
 
-```
+```bash
 adb kill-server
 adb start-server
 adb devices
@@ -890,17 +890,17 @@ adb reverse tcp:8000 tcp:8000
 ## 6.6. Ошибки
 
 **`more than one device/emulator`** — несколько устройств:
-```
+```bash
 adb devices
 adb -s <serialNumber> reverse tcp:8000 tcp:8000
 ```
 **`device 'xxx' not found`** — планшет отключён:
-```
+```bash
 adb devices
 adb kill-server && adb start-server && adb devices
 ```
 **reverse есть, но планшет не достучится:**
-```
+```bash
 curl http://127.0.0.1:8000/health/
 adb reverse --remove-all && adb reverse tcp:8000 tcp:8000
 ```
@@ -915,7 +915,7 @@ adb reverse --remove-all && adb reverse tcp:8000 tcp:8000
 <a id="s71"></a>
 ## 7.1. USB → WiFi (🏢)
 
-```
+```bash
 adb reverse --remove-all
 taskkill python.exe 2>/dev/null; sleep 1
 cd /d/Dev/projects/WMS-Geology/backend
@@ -932,7 +932,7 @@ flutter run --android-skip-build-dependency-validation
 <a id="s72"></a>
 ## 7.2. WiFi → USB (🏢)
 
-```
+```bash
 taskkill python.exe 2>/dev/null; sleep 1
 cd /d/Dev/projects/WMS-Geology/backend
 poetry run python manage.py runserver 127.0.0.1:8000
@@ -962,7 +962,7 @@ IP домашнего ПК. Свой IP — §11.4.
 <a id="s81"></a>
 ## 8.1. Flutter — ошибки в `flutter run`
 
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/mobile
 flutter run --dart-define=API_HOST=127.0.0.1 --android-skip-build-dependency-validation 2>&1 | tee /tmp/flutter.log
 ```
@@ -976,7 +976,7 @@ flutter run --dart-define=API_HOST=127.0.0.1 --android-skip-build-dependency-val
 ## 8.2. Android — `adb logcat`
 
 **Только наши теги** (`[push]`, `[c-2d-2]`, `[c-8b]`, `[c-8-catalog]`):
-```
+```bash
 adb logcat -c
 adb logcat | grep -iE "flutter|push|c-2d-2|c-8b|c-8-catalog"
 ```
@@ -1021,14 +1021,14 @@ DevTools (F12):
 ## 8.6. Gradle / сборка
 
 **`Could not download aapt2-...-windows.jar`** (прокси):
-```
+```text
 # В mobile/android/gradle.properties И ~/.gradle/gradle.properties:
 android.aapt2FromMavenOverride=D:/Dev/android-sdk/build-tools/36.0.0/aapt2.exe
 ```
 После `git reset --hard` — `setup.ps1` восстанавливает.
 
 **Полный лог сборки:**
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/mobile
 flutter build apk --verbose 2>&1 | tee /tmp/build.log
 ```
@@ -1131,7 +1131,7 @@ Ctrl+C — стоп.
 
 <a id="s109"></a>
 ## 10.9. Приложение «зависло» с офлайн-очередью
-```
+```bash
 adb logcat -c
 adb logcat | grep -iE "push|c-8-catalog|bulk-create"
 ```
@@ -1140,7 +1140,7 @@ adb logcat | grep -iE "push|c-8-catalog|bulk-create"
 <a id="s1010"></a>
 ## 10.10. Тара не появилась после Push
 → Причина: `bulk-create` упал с `draft_site_id: -1000` (маппинг не сработал).
-```
+```bash
 adb logcat -c
 adb logcat | grep -iE "push|c-8-catalog"
 ```
@@ -1149,7 +1149,7 @@ adb logcat | grep -iE "push|c-8-catalog"
 
 <a id="s1011"></a>
 ## 10.11. Порт 8000 занят
-```
+```text
 netstat -ano | grep ":8000"
 taskkill //F //PID <pid>
 taskkill python.exe
@@ -1157,14 +1157,14 @@ taskkill python.exe
 
 <a id="s1012"></a>
 ## 10.12. `more than one device/emulator`
-```
+```bash
 adb devices
 adb -s <serialNumber> reverse tcp:8000 tcp:8000
 ```
 
 <a id="s1013"></a>
 ## 10.13. Жёлто-чёрная полоса (overflow)
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/mobile
 flutter run --dart-define=API_HOST=127.0.0.1 --android-skip-build-dependency-validation 2>&1 | grep -i "overflowed"
 ```
@@ -1172,7 +1172,7 @@ flutter run --dart-define=API_HOST=127.0.0.1 --android-skip-build-dependency-val
 
 <a id="s1014"></a>
 ## 10.14. Приложение падает при старте
-```
+```bash
 adb logcat -c && adb logcat *:E
 cd /d/Dev/projects/WMS-Geology/mobile
 flutter run --verbose --dart-define=API_HOST=127.0.0.1 --android-skip-build-dependency-validation
@@ -1180,14 +1180,14 @@ flutter run --verbose --dart-define=API_HOST=127.0.0.1 --android-skip-build-depe
 
 <a id="s1015"></a>
 ## 10.15. `DioException [connection error]`
-```
+```bash
 curl http://127.0.0.1:8000/health/
 adb reverse tcp:8000 tcp:8000
 ```
 
 <a id="s1016"></a>
 ## 10.16. `flutter pub get` висит / падает
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/mobile
 flutter pub cache repair
 flutter pub get
@@ -1218,7 +1218,7 @@ flutter pub get
 
 <a id="s1111"></a>
 ## 11.1. Кто на порту 8000
-```
+```text
 netstat -ano | grep ":8000"          # Git Bash
 netstat -ano | findstr :8000         # PowerShell
 ```
@@ -1226,13 +1226,13 @@ netstat -ano | findstr :8000         # PowerShell
 
 <a id="s1112"></a>
 ## 11.2. Убить по PID
-```
+```text
 taskkill //F //PID <pid>
 ```
 
 <a id="s1113"></a>
 ## 11.3. Убить по имени
-```
+```text
 taskkill python.exe
 taskkill node.exe
 taskkill dart.exe
@@ -1243,14 +1243,14 @@ taskkill adb.exe
 
 <a id="s1114"></a>
 ## 11.4. Свой IP
-```
+```text
 ipconfig | findstr IPv4                              # PowerShell
 ipconfig | iconv -f CP866 -t UTF-8 | grep -a "IPv4"  # Git Bash
 ```
 
 <a id="s1115"></a>
 ## 11.5. Все слушающие порты
-```
+```text
 netstat -ano | grep LISTENING | head -20
 ```
 
@@ -1263,25 +1263,25 @@ netstat -ano | grep LISTENING | head -20
 
 <a id="s121"></a>
 ## 12.1. 🏢 Дамп портативного PG
-```
+```text
 /d/Dev/pgsql/pgsql/bin/pg_dump.exe -h localhost -U wms_user -d wms_geology -F c -f "D:/Dev/pgsql/backup_$(date +%Y-%m-%d_%H-%M).dump"
 ```
 **Восстановить:**
-```
+```text
 /d/Dev/pgsql/pgsql/bin/pg_restore.exe -h localhost -U wms_user -d wms_geology -c "D:/Dev/pgsql/backup_YYYY-MM-DD_HH-MM.dump"
 ```
 Пароль `wms_password`.
 
 <a id="s122"></a>
 ## 12.2. 🏠 Дамп из Docker
-```
+```bash
 cd /c/Projert/WMS-Geology
 docker compose exec postgres pg_dump -U wms_user -d wms_geology -F c > backup_$(date +%Y-%m-%d_%H-%M).dump
 ```
 
 <a id="s123"></a>
 ## 12.3. Сброс БД в тестовое состояние (⚠ потеряешь всё)
-```
+```bash
 cd /d/Dev/projects/WMS-Geology/backend
 poetry run python manage.py flush --noinput
 poetry run python manage.py migrate
@@ -1303,7 +1303,7 @@ poetry run python manage.py seed_container_comments
 > Функции `wms_clear`, `wms_report`, `wms-docs`, `wms-run` — канон в `scripts/wms_shell.sh`; блок ниже подключает их одной строкой `source`, отдельно копировать не нужно.
 
 **Шаг 1.** Открыть `~/.bashrc`:
-```
+```bash
 code ~/.bashrc
 ```
 Если `code: command not found` — §13.5 или `notepad ~/.bashrc`.
@@ -1312,18 +1312,18 @@ code ~/.bashrc
 **Шаг 2.** Вставить блок §13.2 (🏢) или §13.3 (🏠) — целиком, в конец.
 
 **Шаг 3.** Проверить синтаксис:
-```
+```bash
 bash -n ~/.bashrc && echo "✅ ок" || echo "❌ битый"
 ```
 *Ожидание:* `✅ ок`.
 
 **Шаг 4.** Применить:
-```
+```bash
 source ~/.bashrc
 ```
 
 **Шаг 5.** Проверить:
-```
+```text
 type wms-start-be
 ```
 *Ожидание:* `wms-start-be is aliased to '...'`.
@@ -1333,6 +1333,7 @@ type wms-start-be
 <a id="s132"></a>
 ## 13.2. 🏢 РАБОЧИЙ ПК — полный список
 
+```bash
 wms-docs() {
   local root out rc
   root="$(git rev-parse --show-toplevel)" || return 1
@@ -1365,30 +1366,31 @@ wms-run() {
   return "$rc"
 }
 # docs-system П1: блочные доки: wms-docs index|find|append|counters|new issue
+```
 
 > **Что такое алиас.** Сокращение. Пишешь `wms-start-be` — bash делает длинную команду.
 
 ### 📁 Навигация
 
 **`wmsroot`** — в корень проекта
-```
+```bash
 wmsroot
 ```
 *Что внутри:* `cd /d/Dev/projects/WMS-Geology`.
 *Ожидание:* `pwd` → `/d/Dev/projects/WMS-Geology`.
 
 **`wmsbe`** — в `backend/`
-```
+```bash
 wmsbe
 ```
 
 **`wmsweb`** — в `web/`
-```
+```bash
 wmsweb
 ```
 
 **`wmsmob`** — в `mobile/`
-```
+```bash
 wmsmob
 ```
 
@@ -1397,7 +1399,7 @@ wmsmob
 ### 🚀 MASTER
 
 **`wms-start-be`** — backend целиком (PG + migrate + server)
-```
+```bash
 wms-start-be
 ```
 *Что внутри:*
@@ -1411,13 +1413,13 @@ wms-start-be
 *Если не работает:* `pg_ctl: ...` → Docker занял порт (`wmsdbstop`), или `Address already in use` → `wmsport` + `taskkill //F //PID <pid>`.
 
 **`wms-start-web`** — Vite dev
-```
+```bash
 wms-start-web
 ```
 *Ожидание:* `Local: http://localhost:5173/`.
 
 **`wms-start-mobile`** — APK на планшете (USB)
-```
+```bash
 wms-start-mobile
 ```
 *Что внутри:* `export FLUTTER_STORAGE_BASE_URL` → `adb reverse` → `flutter run --dart-define=API_HOST=127.0.0.1`.
@@ -1425,26 +1427,26 @@ wms-start-mobile
 *Если не работает:* `aapt2` — §8.6. `Connection refused` — `wms-check`.
 
 **`wms-stop`** — остановить всё
-```
+```bash
 wms-stop
 ```
 *Что внутри:* `taskkill` python/node/dart + `pg_ctl stop`.
 *Ожидание:* `WMS остановлен`.
 
 **`wms-restart-be`** — перезапуск backend
-```
+```bash
 wms-restart-be
 ```
 *Ожидание:* новый `Starting development server`.
 
 **`wms-devcheck`** — analyze + test
-```
+```bash
 wms-devcheck
 ```
 *Ожидание:* `No issues found!` + `+222: All tests passed!`.
 
 **`wms-reset`** — сброс планшета + rebuild
-```
+```bash
 wms-reset
 ```
 *Что внутри:* `pm clear` → `flutter clean` → `pub get` → `adb reset`.
@@ -1452,25 +1454,25 @@ wms-reset
 *Ожидание:* 2–3 мин, планшет виден, reverse создан.
 
 **`wms-check`** — проверка стека
-```
+```bash
 wms-check
 ```
 *Ожидание:* 4 блока: PG / health / port / adb. Пусто/ошибка — §10.4.
 
 **`wms-switch-wifi`** — backend на `0.0.0.0:8000`
-```
+```bash
 wms-switch-wifi
 ```
 *Зачем:* USB → WiFi. Backend слушает все интерфейсы.
 
 **`wms-switch-usb`** — backend на `127.0.0.1:8000`
-```
+```bash
 wms-switch-usb
 ```
 *Зачем:* WiFi → USB. После — `adbreverse`.
 
 **`wms-full-start`** — синоним `wms-start-mobile`
-```
+```bash
 wms-full-start
 ```
 
@@ -1479,19 +1481,19 @@ wms-full-start
 ### 🐘 PostgreSQL (портативный)
 
 **`pgstart`** — запустить
-```
+```bash
 pgstart
 ```
 *Ожидание:* `server starting`.
 
 **`pgstop`** — остановить
-```
+```bash
 pgstop
 ```
 *Ожидание:* `server stopped`.
 
 **`pgstatus`** — статус
-```
+```bash
 pgstatus
 ```
 *Ожидание:* `server is running (PID: NNN)` или `no server running`.
@@ -1501,31 +1503,31 @@ pgstatus
 ### 📱 adb
 
 **`adbreset`** — сброс adb + reverse
-```
+```bash
 adbreset
 ```
 *Ожидание:* `xxx device` + `host-XX tcp:8000`.
 *Если `unauthorized`* — на планшете разрешить отладку.
 
 **`adbreverse`** — включить туннель
-```
+```bash
 adbreverse
 ```
 *Ожидание:* пусто (успех). Проверка — `adbreverselist`.
 
 **`adbreverseoff`** — выключить все
-```
+```bash
 adbreverseoff
 ```
 
 **`adbreverselist`** — статус
-```
+```bash
 adbreverselist
 ```
 *Ожидание:* `host-XX tcp:8000` или пусто.
 
 **`adbdevices`** — устройства
-```
+```bash
 adbdevices
 ```
 *Ожидание:* `xxx device`.
@@ -1535,20 +1537,20 @@ adbdevices
 ### 🔍 Диагностика
 
 **`wmshealth`** — `/health/`
-```
+```bash
 wmshealth
 ```
 *Ожидание:* `{"status":"ok",...}`.
 *Если пусто:* backend не запущен → `wms-start-be`.
 
 **`wmsport`** — кто на 8000
-```
+```bash
 wmsport
 ```
 *Ожидание:* `TCP 127.0.0.1:8000 ... LISTENING <PID>`.
 
 **`wmslogs`** — Android-логи (наши `debugPrint`)
-```
+```bash
 wmslogs
 ```
 *Что внутри:* `adb logcat -c` → `adb logcat | grep -iE "flutter|push|c-2d-2|c-8b|c-8-catalog"`.
@@ -1556,7 +1558,7 @@ wmslogs
 *Ожидание:* живой поток. `Ctrl+C` — стоп.
 
 **`wmsclear`** — стереть данные приложения
-```
+```bash
 wmsclear
 ```
 **⚠ Потеряешь офлайн-данные.** Серверные — останутся.
@@ -1567,7 +1569,7 @@ wmsclear
 ### 🛠 Утилиты
 
 **`taskkill`** — убить процесс
-```
+```text
 taskkill dart.exe
 taskkill python.exe
 taskkill java.exe
@@ -1581,7 +1583,7 @@ taskkill adb.exe
 
 ### Полный блок для `~/.bashrc`
 
-```
+```bash
 # --- Функции доков: канон scripts/wms_shell.sh ---
 source /d/Dev/projects/WMS-Geology/scripts/wms_shell.sh
 
@@ -1634,6 +1636,7 @@ export PATH="/d/Dev/nodejs/node:$PATH"
 <a id="s133"></a>
 ## 13.3. 🏠 ДОМАШНИЙ ПК — полный список
 
+```bash
 wms-docs() {
   local root out rc
   root="$(git rev-parse --show-toplevel)" || return 1
@@ -1666,6 +1669,7 @@ wms-run() {
   return "$rc"
 }
 # docs-system П1: блочные доки: wms-docs index|find|append|counters|new issue
+```
 
 **Отличия:** пути `/c/Projert/...`, PostgreSQL в Docker, WiFi (без reverse).
 
@@ -1676,7 +1680,7 @@ wms-run() {
 ### 🚀 MASTER
 
 **`wms-start-be`** — Docker + migrate + runserver
-```
+```bash
 wms-start-be
 ```
 *Ожидание:* `Starting development server at http://0.0.0.0:8000/`.
@@ -1686,7 +1690,7 @@ wms-start-be
 ### 🐳 Docker (PostgreSQL)
 
 **`wmsdb`** — запустить
-```
+```bash
 wmsdb
 ```
 *Ожидание:* `[+] Running 1/1 Started`.
@@ -1703,7 +1707,7 @@ wmsdb
 
 ### Полный блок для `~/.bashrc`
 
-```
+```bash
 # --- Функции доков: канон scripts/wms_shell.sh ---
 source /c/Projert/WMS-Geology/scripts/wms_shell.sh
 
@@ -1775,13 +1779,13 @@ alias taskkill='taskkill //F //IM'
 **Что значит.** Терминал не знает, где `code.exe`.
 
 **Найти:**
-```
+```bash
 ls "/c/Program Files/Microsoft VS Code/bin/code" 2>/dev/null && echo "✅ нашли"
 ls "/c/Users/$USER/AppData/Local/Programs/Microsoft VS Code/bin/code" 2>/dev/null && echo "✅ нашли"
 ```
 
 **Если нашли — в `~/.bashrc`:**
-```
+```bash
 export PATH="/c/Program Files/Microsoft VS Code/bin:$PATH"
 ```
 `source ~/.bashrc`.
@@ -1797,13 +1801,13 @@ export PATH="/c/Program Files/Microsoft VS Code/bin:$PATH"
 
 <a id="s141"></a>
 ## 14.1. Полный device-check
-```
+```bash
 wms-devcheck && adbreset && wms-start-mobile
 ```
 
 <a id="s142"></a>
 ## 14.2. Убить зависший процесс
-```
+```text
 taskkill dart.exe
 taskkill java.exe
 taskkill python.exe
@@ -1812,31 +1816,31 @@ taskkill adb.exe
 
 <a id="s143"></a>
 ## 14.3. Очистить данные + пересобрать
-```
+```bash
 wms-reset
 ```
 
 <a id="s144"></a>
 ## 14.4. Проверка сервер + планшет
-```
+```bash
 wmshealth && adbdevices && wmsport
 ```
 
 <a id="s145"></a>
 ## 14.5. Полная пересборка mobile
-```
+```bash
 wms-reset && wms-start-mobile
 ```
 
 <a id="s146"></a>
 ## 14.6. Текущий коммит + статус
-```
+```bash
 wmsroot && git log --oneline -3 && git status --short
 ```
 
 <a id="s147"></a>
 ## 14.7. Цикл коммита
-```
+```bash
 cd /d/Dev/projects/WMS-Geology && \
   git checkout -- mobile/android/ && \
   git status --short | grep "mobile/lib" && \

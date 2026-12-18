@@ -84,6 +84,8 @@ def today() -> str:
 def is_decoration(s: str) -> bool:
     """Декоративная строка: нет букв или в основном рамка/бокс."""
     t = s.strip()
+    while t.startswith(">"):
+        t = t[1:].lstrip()
     if not t:
         return True
     # Поле записи (**Статус:**, **Дата:**) или служебная строка —

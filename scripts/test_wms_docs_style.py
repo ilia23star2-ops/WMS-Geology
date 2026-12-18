@@ -328,6 +328,13 @@ def test_style_ignores_structural_subheadings():
     rc, out = run(root, lambda: st.cmd_style("CONTEXT"))
     assert "без даты" not in out
 
+def test_style_treats_indented_code_as_code():
+    body = ["    строка кода "+ str(k) for k in range(9)]
+    doc = chr(10).join(["# U.md", "", "## Макет", ""] + body + [""])
+    root = make_root({"U.md": doc})
+    rc, out = run(root, lambda: st.cmd_style("U"))
+    assert "стена текста" not in out
+
 if __name__ == "__main__":
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
