@@ -211,3 +211,75 @@ def cmd_topics():
         if len(refs) > 8:
             print("   … ещё " + str(len(refs) - 8))
     return 0
+
+# ---------- links / dedup (заход 4) ----------
+
+LINK_RE = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")
+WS_RE = re.compile(r"\s+")
+
+
+def cmd_links(doc=None):
+    """Битые относительные ссылки + обратные ссылки. Только чтение.
+
+    Внешние (http/https/mailto) и чисто-якорные (#id) пропускаются.
+    Ссылки внутри code-блоков не считаются — это примеры, не навигация.
+    """
+    paths = ([wd.doc_path(doc)] if doc
+             else sorted((wd.repo_root() / "docs").glob("*.md")))
+    broken = 0
+    back = {}
+    for p in paths:
+        lines, _ = wd.read_lines(p)
+        flags = fenced_flags(lines)
+        for j, l in enumerate(lines):
+            if flags[j]:
+                continue
+            for m in LINK_RE.finditer(l):
+                tgt = m.group(2)
+                if tgt.startswith(("http://", "https://", "mailto:", "#")):
+                    continue
+                f = tgt.split("#")[0]
+                if not f:
+                    continue
+                target = (p.parent / f).resolve()
+                if not target.exists():
+                    print("битая " + p.name + ":" + str(j + 1) + " → " + tgt)
+                    broken += 1
+                else:
+                    back.setdefault(target.name, set()).add(p.name)
+    print("links: битых " + str(broken))
+    for name in sorted(back):
+        print("   " + name + " ← " + ", ".join(sorted(back[name])))
+    return 0
+
+
+def cmd_dedup(minlen=40):
+    """Одинаковые содержательные строки в РАЗНЫХ доках — карта для слияний.
+
+    Внутридоковые дубли ловит wms-docs lint; здесь только междокoвые.
+    Короткие (<40) и декоративные строки игнорируются.
+    """
+    seen = {}
+    for p in sorted((wd.repo_root() / "docs").glob("*.md")):
+        if p.stem not in wd.CONTENT_DOCS:
+            continue
+        lines, _ = wd.read_lines(p)
+        flags = fenced_flags(lines)
+        for j, l in enumerate(lines):
+            t = l.strip()
+            if flags[j] or len(t) < minlen or wd.is_decoration(t):
+                continue
+            key = WS_RE.sub(" ", t.lower())
+            seen.setdefault(key, []).append((p.name, j + 1))
+    dups = [(k, v) for k, v in seen.items() if len({d for d, _ in v}) > 1]
+    if not dups:
+        print("dedup: междоковых дублей нет")
+        return 0
+    dups.sort(key=lambda kv: -len(kv[1]))
+    print("dedup: " + str(len(dups)) + " групп")
+    for k, v in dups[:15]:
+        where = ", ".join(d + ":" + str(n) for d, n in v[:4])
+        print("   " + where + " — " + k[:70])
+    if len(dups) > 15:
+        print("   … ещё " + str(len(dups) - 15))
+    return 0

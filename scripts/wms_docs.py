@@ -386,6 +386,8 @@ USAGE = """wms-docs <cmd> [args]
   header <doc>               — строка «Обновлено · Блоков» в шапке
   style [doc]                — оформление: стены текста, код без языка, даты
   topics                     — навигатор по тегам тем
+  links [doc]                — битые относительные ссылки + обратные
+  dedup                      — одинаковые строки в разных доках
 """
 
 
@@ -446,6 +448,12 @@ def main(argv):
     if c == "topics" and len(argv) == 1:
         st = _style()
         return st.cmd_topics()
+    if c == "links":
+        st = _style()
+        return st.cmd_links(argv[1] if len(argv) == 2 else None)
+    if c == "dedup" and len(argv) == 1:
+        st = _style()
+        return st.cmd_dedup()
     sys.stdout.write(USAGE)
     return 1
 

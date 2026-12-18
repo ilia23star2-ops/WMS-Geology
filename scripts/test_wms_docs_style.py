@@ -214,6 +214,67 @@ def test_style_helper_adds_script_dir():
     finally:
         sys.path[:] = saved
 
+LINK_DOC = """# L.md — тест
+
+## Раздел
+См. [PLAN.md](PLAN.md) и [нет](NOPE.md).
+Внешняя: [git](https://github.com/x/y).
+
+```markdown
+[внутри кода](ALSO_MISSING.md)
+```
+"""
+
+DUP_A = """# CONTEXT.md — тест
+
+## Раздел
+Одинаковая содержательная строка про канон отображения списка.
+"""
+
+DUP_B = """# PLAN.md — тест
+
+## Раздел
+Одинаковая содержательная строка про канон отображения списка.
+"""
+
+
+def test_links_flags_missing_file():
+    root = make_root({"L.md": LINK_DOC, "PLAN.md": "# PLAN.md\n"})
+    rc, out = run(root, lambda: st.cmd_links("L"))
+    assert rc == 0
+    assert "NOPE.md" in out
+    assert "битых 1" in out
+
+
+def test_links_skips_fenced_and_external():
+    root = make_root({"L.md": LINK_DOC, "PLAN.md": "# PLAN.md\n"})
+    rc, out = run(root, lambda: st.cmd_links("L"))
+    assert "ALSO_MISSING.md" not in out
+    assert "github.com" not in out
+
+
+def test_links_backlinks():
+    root = make_root({"L.md": LINK_DOC, "PLAN.md": "# PLAN.md\n"})
+    rc, out = run(root, lambda: st.cmd_links("L"))
+    assert "PLAN.md ← L.md" in out
+
+
+def test_dedup_finds_cross_doc_duplicate():
+    root = make_root({"CONTEXT.md": DUP_A, "PLAN.md": DUP_B})
+    rc, out = run(root, lambda: st.cmd_dedup())
+    assert rc == 0
+    assert "1 групп" in out
+    assert "CONTEXT.md:4" in out and "PLAN.md:4" in out
+
+
+def test_dedup_ignores_short_lines():
+    root = make_root({"CONTEXT.md": "# CONTEXT.md\n\nКоротко.\n",
+                      "PLAN.md": "# PLAN.md\n\nКоротко.\n"})
+    rc, out = run(root, lambda: st.cmd_dedup())
+    assert "дублей нет" in out
+
+
+
 if __name__ == "__main__":
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
