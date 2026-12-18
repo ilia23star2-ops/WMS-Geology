@@ -5,10 +5,19 @@
 ## [оглавление]
 
 ```text
+== AGENTS.md
+   [tldr] ⚡ Коротко
+   [body] 0. Модель работы
+== API.md
+   [tldr] ⚡ Коротко
+   [body] Healthcheck
 == AUDIT.md
    [summary] [итоги миграции]
    [current] [текущее состояние]
    [debt] [остатки]
+== COMMANDS.md
+   [tldr] ⚡ Коротко
+   [body] 📖 Навигация
 == CONTEXT.md
    [tldr] ⚡ Коротко
    [where] Где мы
@@ -20,6 +29,9 @@
    [queue] [очередь]
    [counters] 
    [log] 
+== DATABASE.md
+   [tldr] ⚡ Коротко
+   [body] Общее
 == DECISIONS.md
    [tldr] ⚡ Коротко
    [summaries] 1.1–1.34 (сводка)
@@ -48,14 +60,30 @@
    [tldr] ⚡ Коротко
    [series] [серии]
    [ctxlog] [хроника: состояния из CONTEXT]
+== PROJECT.md
+   [tldr] ⚡ Коротко
+   [body] Что за проект
+== SCENARIOS.md
+   [tldr] ⚡ Коротко
+   [body] Обозначения
+== TEMPLATES-PROJECT.md
+   [tldr] ⚡ Коротко
+   [body] Дополнение 1: Шаблон `API.md`
 == TEMPLATES.md
    [tldr] ⚡ Коротко
    [nav] 🧭 Оглавление
    [active] 🎯 Активные
    [arch] ✅ Архив
 == TESTING.md
+   [tldr] ⚡ Коротко
    [levels] Три уровня тестов
    [run] Как запускать
    [state] Текущее состояние
    [unit] Unit-тесты (приоритет 1)
+== UI.md
+   [tldr] ⚡ Коротко
+   [body] 1. Дизайн-система
+== ZONES-DESIGN.md
+   [tldr] ⚡ Коротко
+   [body] Домен
 ```
