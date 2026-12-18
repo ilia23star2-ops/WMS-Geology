@@ -142,6 +142,10 @@ def test_unknown_command_usage():
     assert wd.main(["bogus"]) == 1
 
 
+def test_is_decoration_blockquote_field():
+    assert wd.is_decoration("> **Обновлено:** 2026-12-18 · **Блоков:** 3")
+    assert not wd.is_decoration("> Канон — PROJECT.md, раздел «Стратегия разработки».")
+
 TESTS = [
     test_block_spans_parses_markers,
     test_append_inserts_inside_block_only,
@@ -152,6 +156,7 @@ TESTS = [
     test_crlf_preserved,
     test_unknown_command_usage,
     test_replace_refuses_huge_block,
+    test_is_decoration_blockquote_field,
 ]
 
 if __name__ == "__main__":
