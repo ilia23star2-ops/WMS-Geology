@@ -181,7 +181,7 @@ flutter analyze || { echo "❌ ANALYZE FAILED"; exit 1; }
 flutter test || { echo "❌ TESTS FAILED"; exit 1; }
 echo "✅ Analyze + tests OK"
 cd ..
-adb shell pm clear com.example.wms_geology_mobile
+adb shell pm clear com.wmsgeology.wms_geology_mobile
 adb reverse tcp:8000 tcp:8000
 cd mobile
 flutter run --dart-define=API_HOST=127.0.0.1 --android-skip-build-dependency-validation
@@ -195,7 +195,7 @@ flutter run --dart-define=API_HOST=127.0.0.1 --android-skip-build-dependency-val
 <a id="s010"></a>
 ## 0.10. 🏢 Полный reset (чистый старт)
 ```
-adb shell pm clear com.example.wms_geology_mobile
+adb shell pm clear com.wmsgeology.wms_geology_mobile
 cd /d/Dev/projects/WMS-Geology/mobile
 flutter clean
 flutter pub get
@@ -744,7 +744,7 @@ flutter doctor -v
 ## 4.9. Очистить данные приложения
 
 ```
-adb shell pm clear com.example.wms_geology_mobile
+adb shell pm clear com.wmsgeology.wms_geology_mobile
 ```
 **⚠ После `pm clear`** — войти заново.
 *Ожидание:* `Success`.
@@ -755,7 +755,7 @@ adb shell pm clear com.example.wms_geology_mobile
 ## 4.10. Удалить только SQLite (debug-сборка)
 
 ```
-adb shell run-as com.example.wms_geology_mobile rm databases/wms_geology.db
+adb shell run-as com.wmsgeology.wms_geology_mobile rm databases/wms_geology.db
 ```
 *Зачем:* стереть только БД, сохранить токен (не надо логиниться).
 
@@ -1300,6 +1300,8 @@ poetry run python manage.py seed_container_comments
 <a id="s131"></a>
 ## 13.1. Как установить
 
+> Функции `wms_clear`, `wms_report`, `wms-docs`, `wms-run` — канон в `scripts/wms_shell.sh`; блок ниже подключает их одной строкой `source`, отдельно копировать не нужно.
+
 **Шаг 1.** Открыть `~/.bashrc`:
 ```
 code ~/.bashrc
@@ -1580,6 +1582,9 @@ taskkill adb.exe
 ### Полный блок для `~/.bashrc`
 
 ```
+# --- Функции доков: канон scripts/wms_shell.sh ---
+source /d/Dev/projects/WMS-Geology/scripts/wms_shell.sh
+
 # --- Базовые: навигация ---
 alias wmsroot='cd /d/Dev/projects/WMS-Geology'
 alias wmsbe='cd /d/Dev/projects/WMS-Geology/backend'
@@ -1593,7 +1598,7 @@ alias wms-start-mobile='export FLUTTER_STORAGE_BASE_URL=https://storage.flutter-
 alias wms-stop='taskkill python.exe 2>/dev/null; taskkill node.exe 2>/dev/null; taskkill dart.exe 2>/dev/null; /d/Dev/pgsql/pgsql/bin/pg_ctl.exe -D "D:/Dev/pgsql/pgdata" stop 2>/dev/null; echo "WMS остановлен"'
 alias wms-restart-be='taskkill python.exe 2>/dev/null; sleep 1; cd /d/Dev/projects/WMS-Geology/backend && poetry run python manage.py runserver 127.0.0.1:8000'
 alias wms-devcheck='export FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn && cd /d/Dev/projects/WMS-Geology/mobile && flutter analyze && flutter test'
-alias wms-reset='adb shell pm clear com.example.wms_geology_mobile && cd /d/Dev/projects/WMS-Geology/mobile && flutter clean && flutter pub get && adb kill-server && adb start-server && adb devices && adb reverse tcp:8000 tcp:8000'
+alias wms-reset='adb shell pm clear com.wmsgeology.wms_geology_mobile && cd /d/Dev/projects/WMS-Geology/mobile && flutter clean && flutter pub get && adb kill-server && adb start-server && adb devices && adb reverse tcp:8000 tcp:8000'
 alias wms-check='echo "=== PG ===" && /d/Dev/pgsql/pgsql/bin/pg_ctl.exe -D "D:/Dev/pgsql/pgdata" status 2>&1 | head -3 && echo "=== health ===" && curl -s -m 3 http://127.0.0.1:8000/health/ && echo "" && echo "=== port 8000 ===" && netstat -ano | grep ":8000" | head -3 && echo "=== adb ===" && adb devices && adb reverse --list'
 alias wms-switch-wifi='adb reverse --remove-all && taskkill python.exe 2>/dev/null; cd /d/Dev/projects/WMS-Geology/backend && poetry run python manage.py runserver 0.0.0.0:8000'
 alias wms-switch-usb='taskkill python.exe 2>/dev/null; cd /d/Dev/projects/WMS-Geology/backend && poetry run python manage.py runserver 127.0.0.1:8000'
@@ -1615,7 +1620,7 @@ alias adbdevices='adb devices'
 alias wmshealth='curl -s http://127.0.0.1:8000/health/'
 alias wmsport='netstat -ano | grep ":8000"'
 alias wmslogs='adb logcat -c && adb logcat | grep -iE "flutter|push|c-2d-2|c-8b|c-8-catalog"'
-alias wmsclear='adb shell pm clear com.example.wms_geology_mobile'
+alias wmsclear='adb shell pm clear com.wmsgeology.wms_geology_mobile'
 
 # --- Утилиты ---
 alias taskkill='taskkill //F //IM'
@@ -1699,6 +1704,9 @@ wmsdb
 ### Полный блок для `~/.bashrc`
 
 ```
+# --- Функции доков: канон scripts/wms_shell.sh ---
+source /c/Projert/WMS-Geology/scripts/wms_shell.sh
+
 # --- Базовые: навигация ---
 alias wmsroot='cd /c/Projert/WMS-Geology'
 alias wmsbe='cd /c/Projert/WMS-Geology/backend'
@@ -1712,7 +1720,7 @@ alias wms-start-mobile='cd /c/Projert/WMS-Geology/mobile && flutter run'
 alias wms-stop='taskkill python.exe 2>/dev/null; taskkill node.exe 2>/dev/null; taskkill dart.exe 2>/dev/null; cd /c/Projert/WMS-Geology && docker compose down; echo "WMS остановлен"'
 alias wms-restart-be='taskkill python.exe 2>/dev/null; sleep 1; cd /c/Projert/WMS-Geology/backend && poetry run python manage.py runserver 0.0.0.0:8000'
 alias wms-devcheck='cd /c/Projert/WMS-Geology/mobile && flutter analyze && flutter test'
-alias wms-reset='adb shell pm clear com.example.wms_geology_mobile && cd /c/Projert/WMS-Geology/mobile && flutter clean && flutter pub get && adb kill-server && adb start-server && adb devices'
+alias wms-reset='adb shell pm clear com.wmsgeology.wms_geology_mobile && cd /c/Projert/WMS-Geology/mobile && flutter clean && flutter pub get && adb kill-server && adb start-server && adb devices'
 alias wms-check='echo "=== Docker ===" && cd /c/Projert/WMS-Geology && docker compose ps && echo "=== health ===" && curl -s -m 3 http://127.0.0.1:8000/health/ && echo "" && echo "=== port 8000 ===" && netstat -ano | findstr :8000 && echo "=== adb ===" && adb devices'
 
 # --- Docker (PostgreSQL) ---
@@ -1729,7 +1737,7 @@ alias adbdevices='adb devices'
 alias wmshealth='curl -s http://127.0.0.1:8000/health/'
 alias wmsport='netstat -ano | findstr :8000'
 alias wmslogs='adb logcat -c && adb logcat | grep -iE "flutter|push|c-2d-2|c-8b|c-8-catalog"'
-alias wmsclear='adb shell pm clear com.example.wms_geology_mobile'
+alias wmsclear='adb shell pm clear com.wmsgeology.wms_geology_mobile'
 
 # --- Утилиты ---
 alias taskkill='taskkill //F //IM'
@@ -1874,5 +1882,7 @@ cd /d/Dev/projects/WMS-Geology && \
 
 ---
 # §17. Итог-блоки.
+
+Канон определений — `scripts/wms_shell.sh`. Проверка: `bash -n scripts/wms_shell.sh`, затем `type wms_report`.
 
 Используем wms_clear и wms_report. Никаких долларов и heredoc в чате.

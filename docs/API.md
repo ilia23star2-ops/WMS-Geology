@@ -549,6 +549,31 @@ PDF «Акт приёмки». Только `Receipt.status=CONFIRMED`.
 ---
 
 ## Формат ошибок
+
+Единый для всех 4xx/5xx:
+
+    {
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Номер пробы обязателен",
+        "details": {"sample_number": "required"}
+      }
+    }
+
+Коды: `VALIDATION_ERROR`, `NOT_FOUND`, `PERMISSION_DENIED`, `CONFLICT`, `INTERNAL_ERROR`.
+
+**Исключение** — custom actions, возвращающие простую форму:
+
+    {"error": "<строка>"}
+
+Так делают: `check`, `complete`, `act`, `dispose`, `restore`, `destroy` (409), `delete receipt-item` (409), `qr-batch` (400/404), `bulk-place`, `create-in-cell`.
+
+**`?updated_since=` (c-6b) — DRF ValidationError:**
+
+    {"updated_since": ["updated_since должен содержать таймзону (UTC, суффикс Z)."]}
+
+---
+
 ## Отправка (Shipments, c-2.x-shipments-1)
 
 | Метод | Путь | Что делает |
@@ -572,29 +597,6 @@ PDF «Акт приёмки». Только `Receipt.status=CONFIRMED`.
 **Модель:** `Shipment` содержит `name` (опционально), `container_items` (список тар через `ShipmentContainerItem` — только для OUTBOUND).
 
 **Поведение `send`:** для каждой тары в рейсе: `Container.status = IN_TRANSIT`; все пробы внутри синхронизируются (`Sample.status = IN_TRANSIT`, см. решение 1.110).
-
-
-Единый для всех 4xx/5xx:
-
-    {
-      "error": {
-        "code": "VALIDATION_ERROR",
-        "message": "Номер пробы обязателен",
-        "details": {"sample_number": "required"}
-      }
-    }
-
-Коды: `VALIDATION_ERROR`, `NOT_FOUND`, `PERMISSION_DENIED`, `CONFLICT`, `INTERNAL_ERROR`.
-
-**Исключение** — custom actions, возвращающие простую форму:
-
-    {"error": "<строка>"}
-
-Так делают: `check`, `complete`, `act`, `dispose`, `restore`, `destroy` (409), `delete receipt-item` (409), `qr-batch` (400/404), `bulk-place`, `create-in-cell`.
-
-**`?updated_since=` (c-6b) — DRF ValidationError:**
-
-    {"updated_since": ["updated_since должен содержать таймзону (UTC, суффикс Z)."]}
 
 ---
 

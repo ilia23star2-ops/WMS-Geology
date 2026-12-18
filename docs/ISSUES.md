@@ -62,6 +62,14 @@
 
 ---
 
+### И-8. Web: диалог переупаковки вызывает отсутствующий эндпоинт
+Статус: 🔴 открыт (функциональный дефект)
+Найдено: 2026-12-18, docs/triage — сверка по коду.
+Симптом: в web есть `RepackSamplesDialog.tsx`, вызов в `api/shipments.ts`, вход в `ShipmentDetailPage.tsx`; действие обрывается ошибкой — эндпоинта под ним нет.
+Причина: grep repack по `backend/apps` пуст, в `ShipmentViewSet` нет action `repack-samples`. Решение 1.115 принято, реализация отложена (статус 1.124 исправлен).
+Что делать: backend-пачка — action `repack-samples` (перенос части проб в транспортную тару, `Sample.id` сохраняется, меняется `container_id`, аудит обеих тар). Либо снять кнопку в web до реализации.
+Файлы: `backend/apps/picking/views.py`, `web/src/components/RepackSamplesDialog.tsx`, `web/src/api/shipments.ts`.
+Связано: DECISIONS 1.115 / 1.124, PLAN ТД-100, PLAN mobile-repack ⛔.
 <!-- b:archive -->
 ## Решённые (архив)
 
@@ -95,7 +103,7 @@
 Решение: В `OcrNewScreen._scanCell()` добавлен запрос `GET /storage/cells/{id}/` и обновление стейта реальным `full_address`.
 Файлы: `mobile/lib/screens/ocr_new_screen.dart`.
 
-| ТД-99 | 7 ошибок tsc на baseline (вне файлов захода): необъявленные поля/типы | низкий | техдолг типов, отдельной пачкой |
+⚠ Устарело (triage, 2026-12-18): строка таблицы техдолга попала в ISSUES. Номер ТД-99 закреплён за [PLAN.md](PLAN.md) блок [techdebt] — чип «уточните» для Н/З текущего. «7 ошибок tsc» ведётся пунктом fix/3.x-tsc-debt-3 в PLAN блок [roadmap]. Канон техдолга — PLAN.md.
 
 
 ## 2026-12-04 — PROJECT.md обрезан
