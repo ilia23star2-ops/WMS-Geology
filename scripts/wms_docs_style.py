@@ -62,7 +62,7 @@ def after_toc(lines):
     return idx, end
 
 
-def cmd_toc(doc):
+def cmd_toc(doc, depth=3):
     """Оглавление: заголовки H2/H3 вне code-блоков, со ссылками-якорями."""
     p = wd.doc_path(doc)
     lines, eol = wd.read_lines(p)
@@ -71,7 +71,9 @@ def cmd_toc(doc):
         print(p.name + ": нет маркера toc:auto — пропуск")
         return 1
     i, end = span
-    if end - (i + 1) > 100:
+    prev = [l for l in lines[i + 1:end] if l.strip()]
+    regen = all(re.match(r"^\s*- \[", l) for l in prev)
+    if not regen and end - (i + 1) > 100:
         print(p.name + ": область оглавления больше 100 строк — проверь маркеры")
         return 1
     flags = fenced_flags(lines)
@@ -91,6 +93,8 @@ def cmd_toc(doc):
             continue
         m = H.match(l)
         if not m:
+            continue
+        if len(m.group(1)) > depth:
             continue
         title = m.group(2).strip()
         pad = "  " if len(m.group(1)) == 3 else ""
@@ -129,6 +133,7 @@ def cmd_header(doc):
 # ---------- анализаторы (заход 3) ----------
 
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+REC = re.compile(r"^### (?:И-\d+\.|1\.\d+\.)")
 TAG_RE = re.compile(r"`#([a-z][a-z0-9_-]{1,20})`")
 FIELD_RE = re.compile(r"^\s*(?:[-*+]\s|\d+[.)]\s|\||>|#|\*\*[^*]+:\*\*|<!--|---)")
 
@@ -178,7 +183,7 @@ def cmd_style(doc=None):
                 open_len = 0
         if p.stem in wd.CONTENT_DOCS:
             for j, l in enumerate(lines):
-                if flags[j] or not l.startswith("### "):
+                if flags[j] or not REC.match(l):
                     continue
                 if not DATE_RE.search(" ".join(lines[j:j + 6])):
                     warns.append("запись без даты " + str(j + 1))

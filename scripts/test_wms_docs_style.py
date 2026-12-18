@@ -304,6 +304,30 @@ def test_toc_strips_backticks_in_link_text():
     assert chr(96) not in r
     assert "Серия 2.x" in r
 
+def test_toc_depth_two_skips_h3():
+    doc = chr(10).join(["# T.md", "", "## Раздел", "Текст.", "", "### Подраздел", "Текст.", "", "<!-- toc:auto -->", ""])
+    root = make_root({"T.md": doc})
+    rc, _ = run(root, lambda: st.cmd_toc("T", 2))
+    assert rc == 0
+    lines = (root / "docs" / "T.md").read_text(encoding="utf-8").split(chr(10))
+    i, end = st.after_toc(lines)
+    r = chr(10).join(lines[i + 1:end])
+    assert "Подраздел" not in r
+
+def test_toc_regenerates_large_generated_region():
+    body = chr(10).join(["- [пункт "+ str(k) + "](#p"+ str(k) + ")" for k in range(120)])
+    doc = chr(10).join(["# T.md", "", "## Раздел", "Текст.", "", "<!-- toc:auto -->", body, ""])
+    root = make_root({"T.md": doc})
+    rc, out = run(root, lambda: st.cmd_toc("T"))
+    assert rc == 0
+    assert "1 пунктов" in out
+
+def test_style_ignores_structural_subheadings():
+    doc = chr(10).join(["# CONTEXT.md", "", "## Серия", "### Что закрыто", "- пункт.", "", "### Метрики", "- ещё.", ""])
+    root = make_root({"CONTEXT.md": doc})
+    rc, out = run(root, lambda: st.cmd_style("CONTEXT"))
+    assert "без даты" not in out
+
 if __name__ == "__main__":
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]

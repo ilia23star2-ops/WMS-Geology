@@ -382,7 +382,7 @@ USAGE = """wms-docs <cmd> [args]
   lint                       — целостность доков (заголовки/дубли)
   verify                     — базовые доки читаются и целы
   handoff <серия> <пачка> <ветка> — блок переноса чата
-  toc <doc>                  — оглавление по заголовкам вне кода
+  toc <doc> [depth]          — оглавление вне кода (depth 2 = только H2)
   header <doc>               — строка «Обновлено · Блоков» в шапке
   style [doc]                — оформление: стены текста, код без языка, даты
   topics                     — навигатор по тегам тем
@@ -436,9 +436,9 @@ def main(argv):
         return cmd_verify()
     if c == "handoff" and len(argv) == 4:
         return cmd_handoff(*argv[1:4])
-    if c == "toc" and len(argv) == 2:
+    if c == "toc" and len(argv) in (2, 3):
         st = _style()
-        return st.cmd_toc(argv[1])
+        return st.cmd_toc(argv[1], int(argv[2]) if len(argv) == 3 else 3)
     if c == "header" and len(argv) == 2:
         st = _style()
         return st.cmd_header(argv[1])
