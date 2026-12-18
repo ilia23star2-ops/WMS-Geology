@@ -1,11 +1,21 @@
 # CONTEXT.md — где мы сейчас
 
+> **Обновлено:** 2026-12-18 · **Блоков:** 10
+
 Одна страница. Обновляется в конце каждой сессии.
 ИИ читает третьим (после `RULES.md` и `PROJECT.md`).
 
-**Дата обновления:** 2026-12-17
 
 ---
+
+<!-- b:tldr -->
+## ⚡ Коротко
+
+- **Серия:** feature/3.x-migration (OCR). Ветка та же.
+- **Очередь:** confirm-free → header-zones → zones-ui → learned-ui → docs-debt.
+- **Тесты:** backend 1182 · web 583 · mobile 603 · tsc 7.
+- **Ждёт планшета:** mobile-create-ux, mobile-tree-description.
+- **Блокеров нет.** Открытые проблемы — наблюдения и долг (ISSUES).
 
 <!-- b:where -->
 ## Где мы
@@ -63,18 +73,15 @@
 
 ---
 
+<!-- b:strategy -->
 ## Стратегия разработки
 
-> **Паритет платформ: web-first, mobile — паритет по умолчанию.** Канон — [PROJECT.md § Стратегия разработки](PROJECT.md).
-> ⚠ Прежний принцип «Web — основной клиент, Mobile — по требованию» отменён 2026-12-04 (DECISIONS «Паритет платформ web и mobile»).
-
-1. **Web-фичи — первый приоритет.**
-2. **Mobile — паритет по умолчанию.** Исключения по техвозможностям: скан/камера — mobile; OCR-review и Excel-приёмка — web.
-3. **Роли и права — после.**
-4. **`Receipt`** — только для Excel и акта приёмки.
+> Канон — PROJECT.md, раздел «Стратегия разработки». Кратко: паритет платформ, web-first.
+> Прежний подход отменён решением от 2026-12-04 (см. DECISIONS, «Паритет платформ»).
 
 ---
 
+<!-- b:ready -->
 ## Что готово
 
 ### Инфраструктура
@@ -86,7 +93,7 @@
 - EasyOCR на портативном Python 3.12 (`D:\Dev\python312`, только рабочий ПК).
 - CI: `.github/workflows/ci.yml`.
 
-### Backend (1016 тестов)
+### Backend (1182 теста)
 
 | Приложение | Что внутри |
 |---|---|
@@ -99,9 +106,9 @@
 | `inventory` | InventorySession, InventoryScan, ActualizationTask |
 | `users` | Role, UserProfile (+laboratory), AuditLog, JWT, `permissions.py` |
 | `labels` | QR-сервис, PDF-этикетки, PrintBatch, act_service |
-| **`ocr`** (112) | **`OcrBatch` (+name), `OcrTask` (+zones, cell, sent_at), `recognize` (+zones_json, name), `zones` (пересчёт extracted), `approve`, `batches`, `mapping.py`, SENT-гард** |
+| **`ocr`** (149) | **`OcrBatch` (+name), `OcrTask` (+zones, cell, sent_at), `recognize` (+zones_json, name), `zones` (пересчёт extracted), `approve`, `batches`, `mapping.py`, SENT-гард** |
 
-### Web (React, 235 юнит-тестов)
+### Web (React, 583 юнит-теста)
 
 | Раздел | Что внутри |
 |---|---|
@@ -112,7 +119,7 @@
 | Отправка | `ShipmentsPage`, `ShipmentDetailPage`, диалоги |
 | **OCR** | **`OcrBatchesPage` (имя inline, пользователь), `OcrBatchDetailPage`, `OcrSessionPage` (каскад, очередь, SENT), `OcrReviewPage` (зоны, авто-зоны, аудит проб, подсказки, готовность), `RangeEditDialog`, `SmartAutocomplete`** |
 
-### Mobile (Flutter, 273 юнит-теста)
+### Mobile (Flutter, 603 юнит-теста)
 
 | Раздел | Что внутри |
 |---|---|
@@ -128,6 +135,7 @@
 
 ---
 
+<!-- b:dont -->
 ## Не трогать
 
 - `RULES.md`, `TEMPLATES.md`.
@@ -163,3 +171,18 @@ backend 1182 · web 583 · mobile 603 · tsc 7 · 2026-12-17
 Лог состояний перенесён в PROGRESS, блок [хроника] (migration-a, 2026-12-17). Ничего не удалено.
 
 <!-- toc:auto -->
+
+- [⚡ Коротко](#коротко)
+- [Где мы](#где-мы)
+  - [Закрыто в серии OCR (последнее сверху)](#закрыто-в-серии-ocr-последнее-сверху)
+  - [Что осталось (OCR)](#что-осталось-ocr)
+  - [Известные грабли](#известные-грабли)
+- [Стратегия разработки](#стратегия-разработки)
+- [Что готово](#что-готово)
+  - [Инфраструктура](#инфраструктура)
+  - [Backend (1182 теста)](#backend-1182-теста)
+  - [Web (React, 583 юнит-теста)](#web-react-583-юнит-теста)
+  - [Mobile (Flutter, 603 юнит-теста)](#mobile-flutter-603-юнит-теста)
+  - [Документация](#документация)
+- [Не трогать](#не-трогать)
+- [Порядок чтения для нового ИИ](#порядок-чтения-для-нового-ии)
