@@ -382,6 +382,7 @@
 | ТД-97 | Имя пакета (авто «ячейка + дата» / вручную) + на мобилке — требует миграции OcrBatch.name | ✅ | закрыто в 6e-3-backend |
 | ТД-98 | Шрифт DejaVuSans.ttf игнорируется git (.gitignore:126), но нужен в рантайме PDF; в CI ставится из fonts-dejavu-core. В installer (3.x-deploy) включить в поставку или закоммитить | средний | перед 3.x-deploy |
 | ТД-99 | Web: чип «уточните» не запрашивается для Н/З текущего — ContainerHeaderFields спрашивает verdicts по site / research_type / work_order_incoming | низкий | следующий web-заход |
+| ТД-100 | Backend: нет action repack-samples в ShipmentViewSet, web-диалог переупаковки обращается к нему (ISSUES И-8) | высокий | отдельной backend-пачкой |
 
 ## Серия 3.x-mobile-gap (бэклог gap-анализа 2026-11-24)
 

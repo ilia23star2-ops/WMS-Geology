@@ -94,7 +94,7 @@
 | `samples` | ResearchType, Site, Laboratory, Well, Sample (+is_encrypted, parent, DISPOSED, SELECTED), SampleWorkOrder, sync, `encrypt` |
 | `work_orders` | WorkOrder (self-ref + site, admin, samples_count) |
 | `receiving` | Receipt, ReceiptItem, ImportSession, conflicts, act |
-| `picking` | PickList, Shipment (+direction), ShipmentItem, ShipmentContainerItem, `repack-samples` |
+| `picking` | PickList, Shipment (+direction), ShipmentItem, ShipmentContainerItem |
 | `movements` | MoveOperation, MoveOperationItem |
 | `inventory` | InventorySession, InventoryScan, ActualizationTask |
 | `users` | Role, UserProfile (+laboratory), AuditLog, JWT, `permissions.py` |
