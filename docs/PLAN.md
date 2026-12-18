@@ -329,6 +329,25 @@
 | ТД-83 | Зачистка мёртвого кода после 5f: `utils/parseSampleGroups.ts` (+тест) — не используется в `OcrReviewPage` v10. Проверить использование в других файлах, удалить если не нужно. | низкий | следующая ревизия web |
 | ТД-81 | Web: `npm run build` (`tsc --noEmit`) падает на MUI 9 breaking changes в pre-existing файлах: `PoolPage.tsx`, `ShipmentsPage.tsx`, `TopologyPage.tsx`, `ContainersPage.tsx`, `SamplesTreeTable.tsx`. Типы `<Grid item>`/`<Grid container>`, `Stack justifyContent`/`alignItems` в prop-позиции, unused `CircularProgress`/`PlaylistAddCheckIcon`. Dev (`npm run dev` через vite esbuild) работает. | высокий | при следующей ревизии web |
 | ТД-80 | Расхождение формата `sample_number` в трёх местах: `DATABASE.md` — `TAA-A34076001-001` (с дефисом); реальный код `fill_container_with_samples` — `prefix + middle + sequence` без дефисов → `TAA-A34076001001`; web-форма `OcrReviewPage` строит `sequence_digits` из длины `sequence_to` (`1-3` → digits=1 → `TAA-A340760011`, `001-003` → digits=3 → `TAA-A34076001001`). Синхронизировать: править `DATABASE.md`, добавить дефис в код или явно описать поведение в UI. | средний | при следующей ревизии `samples` |
+| ТД-88 | Mobile: label ячейки из \/storage\/cells\/{id}\/ (TODO 6a-fix2 ocr_new_screen.dart:45) | средний | 6e-1 |
+| ТД-89 | Решить судьбу well в ZONE_TYPES (остаток плана 6f-1) | средний | 6e-1 |
+| ТД-90 | Mobile: два входа в OCR (batch-экран и сессия) — склеить, перенести функционал | средний | 6e-a2 |
+| ТД-91 | Короткие ошибки OCR: views отдаёт весь stderr в 500, mobile SnackBar не обрезает текст | средний | следующая ревизия OCR |
+| ТД-92 | Дубль ТД-81: web tsc MUI 9. См. ТД-81. | средний | ✅ закрыто как дубль |
+| ТД-93 | Web: OcrReviewPage 617 и ImageWithBboxes 775 строк против порога 500 — вынести onSubmit, мемо связей и панель вида фото | средний | следующая ревизия web |
+| ТД-94 | Web: правки OCR-токенов живут в state и не переживают F5 — localStorage по task_id или PATCH на сервер | средний | 6e-2-web-7 |
+| ТД-95 | Backend: POST /ocr/tasks/{id}/zones/ пересчитывает extracted и возвращает его | ✅ | закрыто в 6e-3-backend |
+| ТД-96 | Web: фото сессии оцифровки не переживают F5 — File в памяти; IndexedDB для blob + восстановление записей | средний | 6e-3-web-persist |
+| ТД-97 | Имя пакета (авто «ячейка + дата» / вручную) + на мобилке — требует миграции OcrBatch.name | ✅ | закрыто в 6e-3-backend |
+| ТД-98 | Шрифт DejaVuSans.ttf игнорируется git (.gitignore:126), но нужен в рантайме PDF; в CI ставится из fonts-dejavu-core. В installer (3.x-deploy) включить в поставку или закоммитить | средний | перед 3.x-deploy |
+| ТД-99 | Web: чип «уточните» не запрашивается для Н/З текущего — ContainerHeaderFields спрашивает verdicts по site / research_type / work_order_incoming | низкий | следующий web-заход |
+| ТД-100 | Backend: нет action repack-samples в ShipmentViewSet, web-диалог переупаковки обращается к нему (ISSUES И-8) | высокий | отдельной backend-пачкой |
+
+### Прочее (без приоритета)
+
+- **ТД-75.** Сквозная валидация (Data Integrity Checker): ловить ситуации, когда Container.status = PENDING_PLACEMENT, но у него есть ячейка (это баг логики).
+- **ТД-76.** Автоматическая оптимизация расположения в Топологии (план перемещений с минимальным количеством шагов + чек-лист со сканированием).
+- **ТД-77.** Глобальное сохранение состояния (State Persistence). При навигации между страницами фильтры, выделенные строки и позиция скролла должны сохраняться (через Zustand или URL параметры). Касается всего приложения.
 
 
 ---
@@ -361,22 +380,7 @@
 | `feature/2.x-mobile` | 2026-10-12 | влита в `main` |
 | `feature/2.x-web-v2` | 2026-10-27 | влита в `main` |
 | `feature/2.x-lab-portal` | 2026-11-10 | влита в `main` |
-| **`feature/3.x-offline`** | **—** | **на паузе** (бранч `fix/2.x-mobile-bundle-c-2`, WIP) |- **ТД-75.** Сквозная валидация (Data Integrity Checker): ловить ситуации, когда Container.status = PENDING_PLACEMENT, но у него есть ячейка (это баг логики).
-- **ТД-76.** Автоматическая оптимизация расположения в Топологии (план перемещений с минимальным количеством шагов + чек-лист со сканированием).
-- **ТД-77.** Глобальное сохранение состояния (State Persistence). При навигации между страницами фильтры, выделенные строки и позиция скролла должны сохраняться (через Zustand или URL параметры). Касается всего приложения.
-| ТД-88 | Mobile: label ячейки из \/storage\/cells\/{id}\/ (TODO 6a-fix2 ocr_new_screen.dart:45) | средний | 6e-1 |
-| ТД-89 | Решить судьбу well в ZONE_TYPES (остаток плана 6f-1) | средний | 6e-1 |
-| ТД-90 | Mobile: два входа в OCR (batch-экран и сессия) — склеить, перенести функционал | средний | 6e-a2 |
-| ТД-91 | Короткие ошибки OCR: views отдаёт весь stderr в 500, mobile SnackBar не обрезает текст | средний | следующая ревизия OCR |
-| ТД-92 | Дубль ТД-81: web tsc MUI 9. См. ТД-81. | средний | ✅ закрыто как дубль |
-| ТД-93 | Web: OcrReviewPage 617 и ImageWithBboxes 775 строк против порога 500 — вынести onSubmit, мемо связей и панель вида фото | средний | следующая ревизия web |
-| ТД-94 | Web: правки OCR-токенов живут в state и не переживают F5 — localStorage по task_id или PATCH на сервер | средний | 6e-2-web-7 |
-| ТД-95 | Backend: POST /ocr/tasks/{id}/zones/ пересчитывает extracted и возвращает его | ✅ | закрыто в 6e-3-backend |
-| ТД-96 | Web: фото сессии оцифровки не переживают F5 — File в памяти; IndexedDB для blob + восстановление записей | средний | 6e-3-web-persist |
-| ТД-97 | Имя пакета (авто «ячейка + дата» / вручную) + на мобилке — требует миграции OcrBatch.name | ✅ | закрыто в 6e-3-backend |
-| ТД-98 | Шрифт DejaVuSans.ttf игнорируется git (.gitignore:126), но нужен в рантайме PDF; в CI ставится из fonts-dejavu-core. В installer (3.x-deploy) включить в поставку или закоммитить | средний | перед 3.x-deploy |
-| ТД-99 | Web: чип «уточните» не запрашивается для Н/З текущего — ContainerHeaderFields спрашивает verdicts по site / research_type / work_order_incoming | низкий | следующий web-заход |
-| ТД-100 | Backend: нет action repack-samples в ShipmentViewSet, web-диалог переупаковки обращается к нему (ISSUES И-8) | высокий | отдельной backend-пачкой |
+| **`feature/3.x-offline`** | **—** | **на паузе** (бранч `fix/2.x-mobile-bundle-c-2`, WIP) 
 
 ## Серия 3.x-mobile-gap (бэклог gap-анализа 2026-11-24)
 
