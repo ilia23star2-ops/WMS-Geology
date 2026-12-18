@@ -1,9 +1,20 @@
 # TESTING.md — что и как тестируется
 
+> **Обновлено:** 2026-12-18 · **Блоков:** 5
+
 > Правило: новый код → новые тесты. См. `RULES.md` §12.3.
 > Проект в **кодовой фазе**, тесты пишутся и живут в репозитории.
 
 ---
+
+<!-- b:tldr -->
+## ⚡ Коротко
+
+- **Правило:** новый код → новые тесты (RULES §12.3); тест — контракт, не «потом».
+- **Уровни:** юнит (приоритет 1), интеграционные и контрактные (приоритет 2).
+- **Запуск:** backend `poetry run pytest`, web `npm test` + `tsc --noEmit`, mobile `flutter analyze` + `flutter test`; авто — `scripts/agent/run.sh`.
+- **Счётчики:** канон — блок [счётчики] в [CONTEXT](CONTEXT.md); покрытие по приложениям ниже.
+- **Падение теста:** не удалять; понять, кто прав — код или тест (RULES §12.4).
 
 <!-- b:levels -->
 ## Три уровня тестов
@@ -302,3 +313,42 @@ UI (экраны, сканер, диалоги) — device-check на планш
 - **ТД-68.** `api_client.dart` классифицирует `DioExceptionType.unknown` без `statusCode` как `isNetworkError = false`. `ContainerService.update` уже ловит `catch (_)`, но `fetchList` / `fetchHistory` / `fetchLabelPdf` — только `on ApiException if (!isNetworkError) rethrow`. Возможны ложные «не сетевые» ошибки офлайн. На device-check не воспроизвелось.
 - `ContainerService.update` — не покрыт unit-тестом на `catch (_)`.
 <!-- toc:auto -->
+
+- [⚡ Коротко](#коротко)
+- [Три уровня тестов](#три-уровня-тестов)
+- [Как запускать](#как-запускать)
+  - [Backend](#backend)
+  - [Web](#web)
+  - [Mobile](#mobile)
+  - [Автоматически](#автоматически)
+  - [Быстрый прогресс и отладка](#быстрый-прогресс-и-отладка)
+- [Текущее состояние](#текущее-состояние)
+  - [Backend — покрытие по приложениям](#backend-покрытие-по-приложениям)
+  - [Web — покрытие](#web-покрытие)
+  - [Mobile — покрытие](#mobile-покрытие)
+- [Unit-тесты (приоритет 1)](#unit-тесты-приоритет-1)
+  - [Домен](#домен)
+  - [Аудит тары (2f-14a)](#аудит-тары-2f-14a)
+  - [print_batch_status (2f-17b)](#print_batch_status-2f-17b)
+  - [Поиск и фильтры](#поиск-и-фильтры)
+  - [QR топологии (2f-4c-1)](#qr-топологии-2f-4c-1)
+  - [Парсеры](#парсеры)
+  - [Custom actions](#custom-actions)
+  - [Mobile, c-7-offline-catalog](#mobile-c-7-offline-catalog)
+  - [Mobile, c-7e-1 / c-7e-2 / c-7e-3](#mobile-c-7e-1-c-7e-2-c-7e-3)
+  - [Mobile, c-9-container-list](#mobile-c-9-container-list)
+  - [Mobile, c-9-container-create](#mobile-c-9-container-create)
+  - [Mobile, c-9-fill-offline-2a..2c-4](#mobile-c-9-fill-offline-2a2c-4)
+  - [Mobile, c-9-auto-sync + c-6b-updated-since-pull](#mobile-c-9-auto-sync-c-6b-updated-since-pull)
+  - [Mobile, c-9-natural-sort](#mobile-c-9-natural-sort)
+  - [Mobile, c-2d-2a + c-2d-2a-fix-3](#mobile-c-2d-2a-c-2d-2a-fix-3)
+  - [Mobile, c-2d-2c + fixes](#mobile-c-2d-2c-fixes)
+  - [Mobile, c-8b](#mobile-c-8b)
+  - [Mobile, c-8b-status](#mobile-c-8b-status)
+  - [Mobile, c-8b-fix-2](#mobile-c-8b-fix-2)
+- [Integration-тесты (приоритет 2)](#integration-тесты-приоритет-2)
+- [Contract-тесты (приоритет 2)](#contract-тесты-приоритет-2)
+- [Правила написания](#правила-написания)
+  - [Специфика проекта](#специфика-проекта)
+- [Что делать при падении теста](#что-делать-при-падении-теста)
+- [Долг — сводка](#долг-сводка)
