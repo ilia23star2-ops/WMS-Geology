@@ -35,6 +35,10 @@ def fenced_flags(lines):
             flags.append(True)
             continue
         flags.append(open_len > 0)
+    # Отступ 4 пробела / таб — тоже code-блок (CommonMark), не проза.
+    for i, l in enumerate(lines):
+        if not flags[i] and (l.startswith("    ") or l.startswith("\t")):
+            flags[i] = True
     return flags
 
 
