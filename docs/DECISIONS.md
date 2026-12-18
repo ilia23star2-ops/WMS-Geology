@@ -354,259 +354,8 @@
 
 **Статус:** ✅ действует.
 
-## 2. Что не делаем и почему
-
-- Не используем SampleParts — разделение вне WMS.
-- Не храним две колонки для Н/З — не масштабируется.
-- Не заставляем лаборатории использовать наш формат.
-- Не переклеиваем старые этикетки.
-- Не используем закрытые лицензии в ядре.
-- Не создаём кастомную модель User.
-- Не используем Django fixtures для seeds.
-- Не запускаем Django-команды через кнопку «Run» в VS Code.
-- Не клеим QR на поддоны и пробы в MVP.
-- Не удаляем пробы физически без явного DELETE с обработкой ProtectedError.
-- Не блокируем размещение при превышении вместимости.
-- Не реализуем bin packing и учёт веса в MVP.
-- Не реализуем логику керна в MVP.
-- Не патчим миграции v1 через 0002.
-- Не используем session-based auth для API.
-- Не пишем OpenAPI вручную.
-- Не создаём SampleDecryption на MVP.
-- Не парсим номер пробы позиционно.
-- Не навязываем свой формат Excel.
-- Не используем pillow 10.4 (11.3).
-- Не полагаемся на сортировку кириллицы в БД.
-- Не импортируем модели напрямую при циклах.
-- Не печатаем ID под QR (внутри payload).
-- Не масштабируем шрифт этикетки вниз — 10 pt всегда.
-- Не разрываем этикетку между листами A4.
-- Не используем A5 как лист печати.
-- Не используем Django signals для sync-логики (1.58).
-- Не используем Django signals для аудита (1.70).
-- Не создаём тару с обязательным container_number в bulk-create (1.60).
-- Не считаем container_number глобально уникальным (1.61).
-- Не задаём маппинг PENDING_FILLING → Sample.status (1.62).
-- Не используем полные этикетки тары для QR секций/ячеек (1.63).
-- Не обнуляем draft-поля после fill-samples (1.69).
-- Не используем baseUrl в tsconfig.json (TS ≥4.4).
-- Не пишем аудит через Django signals (1.70).
-- Не считаем print_batch_status = CANCELLED (1.71).
-- Не коммитим сертификаты прокси и локальные Maven-пути (1.73).
-- Не делаем автоматическое слияние конфликтов синхронизации — last write wins.
-- Не хардкодим IP в config.dart — только String.fromEnvironment или probe (1.80).
-- Не пишем healthcheck в /api/v1/ — вне, без авторизации (1.78).
-- Не принимаем ?updated_since= без таймзоны — naive → 400 (1.79).
-- Не используем Barcode.scaleCorners — не учитывает landscape (1.81).
-- Не полагаемся на native scanWindow — фильтруем вручную (1.81).
-- Не используем WidgetsBindingObserver для heartbeat сети (был регресс в c-6f, 1.82).
-- Не разрешаем синхронизацию при isPendingOffline (1.83).
-- Не держим форму шапки в вкладке «Редактирование» — там FillContainerContent как в вебе (1.86).
-- Не дублируем ТИ / Н/З под каждой пробой — они в шапке тары (1.85, c-7f-fix).
-- Не храним историю сканов как List<int> — только ScanHistoryEntry с JSON (1.89).
-- Не выдаём git add без git status --short | grep "mobile/lib" (1.90).
-- Не выдаём код нового захода, пока предыдущий не закоммичен (1.91).
-- Не показываем [Местоположение] для тары без ячейки (`hasCell = cellId != null`, 1.92).
-- Не открываем PlaceContainerDialog по кнопке [Местоположение] (1.92).
-- Не трогаем SyncPusher / SyncQueueDao для offline-place — обычный POST покрывает операцию (1.92).
-- Не считаем, что Pull нужен только для containers/samples (1.93).
-- Не делаем lazy-кэш истории — только pre-fetch в Pull (1.93).
-- Не пересоздаём `sync_queue` при миграции SQLite — там несохранённые изменения (1.93).
-- Не перезаписываем пробы с `_pending_sync = 1` при Pull (1.94).
-- Не скрываем `_pending_sync` от UI — иконка `cloud_off` (1.94).
-- Не пишем `_pending_sync` в SQLite при миграции v6→v7 через `DROP` — только `ALTER` (1.94).
-- Не разрешаем редактировать `sample_number` у серверной пробы офлайн (только у офлайн-проб) (1.95).
-- Не считаем «Нечего отправлять» по `pendingCount` — только по `PushResult.sent` (1.96).
-- Не запускаем автосинхронизацию при `isPendingOffline` (1.97).
-- Не делаем Pull с `updated_since` для справочников — там нет `updated_since` (1.98).
-- Не сортируем пробы по `id` — только по `sample_number` natural (1.99).
-- Не вызываем `pingNow` из прод-кода без снятия `@visibleForTesting` (1.100).
-- Не маппим ID по `local_ref` с сервера — порядок `created_containers` гарантирован циклом `.create()` (1.101).
-- Не пишем локальный JSON тары в `*_id` формате — только серверный (`container_type`, `draft_site`, `draft_research_type`) (1.101).
-- Не ходим в историю тары при negative-ID (1.101).
-- Не зовём сервер `fill-samples` / `bulk-place` с negative-ID — сервер их не знает (1.102).
-- Не делаем `bulkPlace` смешанных списков (negatives + positives) онлайн-только — атомарно в очередь (1.102).
-- Не перечитываем `sync_queue` после каждой операции в `pushAll` — только после `bulk-create` + `processedIds` (1.102).
-- Не отображаем короткий код ячейки в шапке — только полный `full_address` при наличии (1.102).
-- Не делаем `ContainerService.update` онлайн-только — офлайн через `sync_queue` (1.103).
-- Не держим кнопку «Сохранить» в `ListView` формы тары — sticky bottom (1.103).
-
-- Не полагаемся на `e.isNetworkError` в `update` — ловим `catch (_)` для всех не-4xx (1.104).
-- Не отображаем «(черновик)» в лейблах шапки тары и формы (1.104).
-
----
-
-<!-- b:glossary -->
-## 3. Глоссарий
-
-### Данные
-
-| Термин | Что значит |
-|---|---|
-| Проба (Sample) | Физическая единица хранения = навеска. |
-| Навеска | То же, что Проба. |
-| Наряд-заказ (Н/З) | Группа проб. INCOMING / CODED. |
-| Тип исследования (ТИ) | ResearchType. ШЛ, ХА, ИЗ. |
-| Участок (Site) | Место отбора проб. |
-| Лаборатория (Laboratory) | Откуда пришла проба. |
-| Тара (Container) | Физический контейнер. |
-| Тара-заготовка | Container без container_number, с draft-полями, PENDING_FILLING. |
-| Draft-поля тары | draft_site, draft_research_type, draft_work_order_coded, draft_work_order_incoming. |
-| Тип тары (ContainerType) | Общий или для конкретной лаборатории. |
-| Поддон (Pallet) | «Тихий» объект. OneToOne с ячейкой. |
-| Ячейка (Cell) | Место на ярусе. 1 поддон. |
-| Секция | Пролёт с 4 ярусами A–D. |
-| Скважина (Well) | Источник пробы. |
-| Партия (Receipt) | Группа тары, приехавшая одной машиной. |
-| Рейс (Shipment) | Отправка. INBOUND / OUTBOUND. |
-| Партия печати (PrintBatch) | Корзина тар для массовой печати. |
-| Группа (Н/З × ТИ) | Контекст, внутри которого номер тары уникален. |
-| AuditLog | Журнал значимых действий. log_audit() (1.70). |
-| print_batch_status | Статус последней не-CANCELLED партии печати (1.71). |
-| Health-эндпоинт | GET /health/ — 200 без авторизации (1.78). |
-| `local_ref` | Локальный ID (negative) в `sync_queue` для маппинга в `bulk-create` (1.101). |
-| `BulkCreateResult` | `{count, queued}` — результат `bulkCreate` (1.101). |
-| `remapAllLocalRefs` | Идемпотентная замена negative → server ID в payload + `local_ref` + endpoint всех записей очереди (1.101, 1.102). |
-| `remapEndpoint` | Замена `/containers/-N/...` → `/containers/M/...` в endpoint (1.102). |
-| `processedIds` | `Set<int>` в `SyncPusher.pushAll` — защита от повторной обработки после reload (1.102). |
-| `UpdateOutcome` | `online` / `queued` — результат `ContainerService.update` (1.103). |
-| `updateFieldsLocal` | `ContainerDao`: мерж полей в JSON `containers.data` + `updated_at` (1.103). |
-| `container_type_name` / `draft_site_name` / `draft_research_type_name` | Денормализованные имена в payload формы для локального кэша (1.104). |
-
-### Процесс
-
-| Термин | Что значит |
-|---|---|
-| Шифровка | Присвоение Н/З нового названия. |
-| Приёмка | Поступление тары. |
-| Двухфазная приёмка | Excel → предзаполнение → подтверждение. |
-| Акт приёмки | PDF с расхождениями (1.50). |
-| Формирование поддона | Сбор тар на поддон. |
-| Выборка (picking) | Извлечение проб по списку. |
-| Отправка (shipment) | Группа проб. |
-| Утилизация | Soft-delete (DISPOSED). |
-| Инвентаризация | Сверка физического наличия. |
-| Расхождение (issue) | Проблема по инвентаризации. |
-| Помощник по сортировке | Рекомендация места. |
-| Префикс | Код участка или лаборатории в номере пробы. |
-| Партия (шифр) | 5 цифр в шифрованном номере. |
-| Порядковый номер (sequence) | Последние цифры номера пробы. |
-| Портал лаборатории | Веб-раздел для лабораторий. |
-| Продолжение этикетки | Вторая этикетка без шапки. |
-| Sync-сервис | Явная функция синхронизации статусов (1.58). |
-| Аудит | Журнал действий с объектом (1.70). |
-| Deferred Offline Login | Вход по QR без сети (1.75). |
-| Offline-печать | PDF на мобилке без сервера (1.77). |
-| Auto-detect сети | Probe /health/ → выбор apiBaseUrl (1.80). |
-| ScanWindow | Мёртвая зона 220×220 (1.81). |
-| Incremental Pull | ?updated_since= (1.79, 1.98). |
-| NetworkStatusProvider | Heartbeat /health/ 10 с, isOnline, auto-switch (1.82). |
-| NetworkBadge | Иконка cloud_done / cloud_off / vpn_key в AppBar (1.82, 1.100). |
-| ContainerEditForm | Форма шапки тары в bottom sheet (1.86, 1.103). |
-| FillContainerContent (mobile) | Вкладка «Редактирование» (1.87). |
-| ScanHistoryEntry | Снимок истории сканов Н/З · ТИ · номер (1.89). |
-| SampleEditDialog (mobile) | Диалог редактирования пробы (1.88). |
-| SampleStatusChip | Цветной чип статуса пробы (1.88). |
-| LabelData (offline) | Модель для offline-рендера PDF (1.77). |
-| label_pdf_generator | Offline-рендер PDF на Dart (1.77). |
-| NamedCatalog | Универсальный `{id, label, fullAddress?}` для каскада (1.92, 1.102). |
-| PlaceOutcome | Результат `bulkPlace`: `online` / `queued` (1.92). |
-| ContainerLocationDialog | Диалог «где тара» — адрес (1.92). |
-| CatalogDao | DAO кэша справочников (1.93). |
-| ContainerHistoryDao | DAO кэша истории тары (1.93). |
-| Pre-fetch истории | Загрузка истории тар в Pull (1.93). |
-| Sample.pendingSync | Флаг: серверная проба правилась офлайн (1.94). |
-| Sample.needsSync | В UI показывать `cloud_off` (1.94). |
-| Reconcile | Сброс `_pending_sync`, если записи в `sync_queue` нет (1.94). |
-| PushResult | Результат `pushAll`: `sent`, `failed` (1.96). |
-| PullStats | Результат `pullAll`: `containers`, `samples`, `total` (1.98). |
-| `_lastPullSince` | Время последнего Pull, для `?updated_since=` (1.98). |
-| naturalCompare | Естественная сортировка с числами (1.99). |
-| `remapId` | `ContainerDao`: PK тары negative → server (1.101). |
-| `remapContainerId` | `SampleDao`: `container_id` пробы negative → server, колонка + JSON (1.101). |
-| `updateLocationLocal` | `ContainerDao`: локально обновить место + `status=ACTIVE` при офлайн-`bulkPlace` (1.102). |
-
-### Инфраструктура
-
-| Термин | Что значит |
-|---|---|
-| Docker Compose | PG в контейнере (домашний ПК). |
-| Портативный PostgreSQL | PG без установки (рабочий ПК). |
-| poetry run | Запуск в venv. |
-| JWT | JSON Web Token. |
-| drf-spectacular | Генератор OpenAPI 3. |
-| fpdf2 | Генерация PDF (Python). |
-| Proxy Bypass | Набор настроек рабочего ПК (1.73). |
-| adb reverse | Проброс порта ПК на планшет через USB. |
-| FLUTTER_STORAGE_BASE_URL | Зеркало engine-артефактов Flutter. |
-| scaffoldMessengerKey | Глобальный ключ SnackBar (1.97). |
-
-### UI
-
-| Термин | Что значит |
-|---|---|
-| Дашборд | Главный экран. |
-| Сканер | Экран сканирования. |
-| Виртуальный вид секции | Ярусы A–D и ячейки. |
-| Корзина печати | Пул тар для массовой печати. |
-| Единое окно тары | ContainerDetailDialog (1.72). |
-| Модалка предпросмотра | ContainerPreviewDialog (1.72). |
-| SyncScreen | Экран ручной синхронизации. |
-| Drawer | Гамбургер-меню разделов (c-9-drawer). |
-
----
-
-<!-- b:not-mean -->
-## 4. Что НЕ значат эти термины
-
-- «Часть пробы» — не используется. Есть навеска.
-- «Логическая проба» — не сущность в системе.
-- «Ячейка» — не слот на 3 поддона. 1 поддон.
-- «Поддон» — «тихий» объект, без QR.
-- «Наряд-заказ» — входящий и зашифрованный — разные строки.
-- «Проба» — не уникальна по номеру.
-- «User» — Django-овский.
-- «Справочник» — редактируемый, не жёсткий choices.
-- «Префикс» — не часть sequence.
-- «Партия в номере» — не Receipt.
-- «Рейс» — не одна тара.
-- «ContainerType.laboratory = NULL» — не «без лаборатории», а «общий тип».
-- «Тара-заготовка» — не «пустая тара физически». Это Container без container_number.
-- «Container.container_number» — не уникален глобально (1.61).
-- «PENDING_FILLING» — состояние в системе (1.62).
-- «Draft-поля тары» — обновляются актуальными значениями (1.69).
-- «baseUrl в tsconfig.json» — не используется.
-- «AuditLog» — не Django signals, только явные вызовы (1.70).
-- «print_batch_status» — не «все партии», только последняя не-CANCELLED (1.71).
-- «ContainerDetailDialog» — не «редактор», а просмотр + действия (1.72).
-- «Proxy Bypass» — не «взлом прокси». Легальная настройка (1.73).
-- «Deferred Offline Login» — не «вход без пароля», а отложенная синхронизация токена.
-- «Health-эндпоинт» — не «API v1». Вне /api/v1/, без авторизации (1.78).
-- «?updated_since=» — не «фильтр для Web». Только для Mobile Pull (1.79).
-- «Auto-detect» — не «выбор по IP-адресу в коде», а probe /health/ (1.80).
-- «ScanWindow» — не «native-ограничение», а _pickBarcodeInScanWindow (1.81).
-- «NetworkStatusProvider» — не NetworkMonitor (тот откачен, 1.82).
-- «FillContainerContent» на mobile — не диалог, а вкладка (1.87).
-- «ScanHistoryEntry» — не полный Container, только снимок (1.89).
-- «ContainerEditForm» — не «редактор вкладки», а bottom sheet (1.86).
-- «Н/З · ТИ · номер» — именно в этом порядке (c-7h-fix).
-- «Местоположение» на мобилке — не переход в топологию и не размещение, а диалог с адресом (1.92).
-- «PlaceOutcome.queued» — не ошибка, а отложенная операция в `sync_queue` (1.92).
-- «Pull» — не только containers/samples. Справочники + история всех тар (1.93).
-- «Кэш истории» — не lazy. Pre-fetch в Pull (1.93).
-- «_pending_sync = 1» — не «есть правка», а «есть правка, ещё не ушедшая на сервер». Сбрасывается после Push или Pull (1.94).
-- «pendingCount» — не «число правок», а «число записей в `sync_queue` со статусом PENDING» (1.96).
-- «85 загружено» — не «85 изменений», а «85 тар в ответе сервера». После `updated_since` — реальные изменения (1.98).
-- «natural sort» — не сортировка по `id`, а по `sample_number` (числа числами) (1.99).
-- «pingNow» — не «перезапуск heartbeat», а один цикл `_ping()` (1.100).
-- «local_ref» — не «серверное поле». Только локальное, для маппинга на `bulk-create` (1.101).
-- «Маппинг по индексу» — не «по `local_ref` с сервера». Порядок гарантирован циклом `.create()` (1.101).
-- «`container_type_id` в локальном JSON» — не формат. В кэше — `container_type` (серверный), fallback на `_id` только для старых записей (1.101).
-- «remapEndpoint» — не «переименование поля», а замена ID в URL (1.102).
-- «processedIds» — не «все обработанные», а «обработанные с последнего reload» (1.102).
-- «`fullAddress` в NamedCatalog» — не «полный адрес всегда». Только если сервер отдаёт `full_address` в JSON (1.102).
-- «UpdateOutcome.queued» — не ошибка, а отложенная операция PATCH в `sync_queue` (1.103).
-### 1.102. 2026-11-06 — Мобилка: офлайн-создание справочников и защита от перезаписи (c-8-catalog-create-offline)
+### 1.143. 2026-11-06 — Мобилка: офлайн-создание справочников и защита от перезаписи (c-8-catalog-create-offline)
+> Номер исправлен 2026-12-18 (triage): был дубль 1.102; дата и содержание сохранены.
 
 **Решение:**
 1. CatalogService.create при isNetworkError создает локальный справочник (negative ID) и кладет POST в sync_queue с localRef.
@@ -1118,5 +867,258 @@
 **Решение:** пачка откатана целиком (ветка удалена) после шести несошедшихся патчей; замена — trusted + пачки персиста/списка.
 **Почему:** триггеры §10/§16.5: авто-подтверждение через карту правок рассогласовало три слоя (оценка/правки/список).
 **Где:** feature/3.x-migration; ISSUES 2026-12-17.
+
+## 2. Что не делаем и почему
+
+- Не используем SampleParts — разделение вне WMS.
+- Не храним две колонки для Н/З — не масштабируется.
+- Не заставляем лаборатории использовать наш формат.
+- Не переклеиваем старые этикетки.
+- Не используем закрытые лицензии в ядре.
+- Не создаём кастомную модель User.
+- Не используем Django fixtures для seeds.
+- Не запускаем Django-команды через кнопку «Run» в VS Code.
+- Не клеим QR на поддоны и пробы в MVP.
+- Не удаляем пробы физически без явного DELETE с обработкой ProtectedError.
+- Не блокируем размещение при превышении вместимости.
+- Не реализуем bin packing и учёт веса в MVP.
+- Не реализуем логику керна в MVP.
+- Не патчим миграции v1 через 0002.
+- Не используем session-based auth для API.
+- Не пишем OpenAPI вручную.
+- Не создаём SampleDecryption на MVP.
+- Не парсим номер пробы позиционно.
+- Не навязываем свой формат Excel.
+- Не используем pillow 10.4 (11.3).
+- Не полагаемся на сортировку кириллицы в БД.
+- Не импортируем модели напрямую при циклах.
+- Не печатаем ID под QR (внутри payload).
+- Не масштабируем шрифт этикетки вниз — 10 pt всегда.
+- Не разрываем этикетку между листами A4.
+- Не используем A5 как лист печати.
+- Не используем Django signals для sync-логики (1.58).
+- Не используем Django signals для аудита (1.70).
+- Не создаём тару с обязательным container_number в bulk-create (1.60).
+- Не считаем container_number глобально уникальным (1.61).
+- Не задаём маппинг PENDING_FILLING → Sample.status (1.62).
+- Не используем полные этикетки тары для QR секций/ячеек (1.63).
+- Не обнуляем draft-поля после fill-samples (1.69).
+- Не используем baseUrl в tsconfig.json (TS ≥4.4).
+- Не пишем аудит через Django signals (1.70).
+- Не считаем print_batch_status = CANCELLED (1.71).
+- Не коммитим сертификаты прокси и локальные Maven-пути (1.73).
+- Не делаем автоматическое слияние конфликтов синхронизации — last write wins.
+- Не хардкодим IP в config.dart — только String.fromEnvironment или probe (1.80).
+- Не пишем healthcheck в /api/v1/ — вне, без авторизации (1.78).
+- Не принимаем ?updated_since= без таймзоны — naive → 400 (1.79).
+- Не используем Barcode.scaleCorners — не учитывает landscape (1.81).
+- Не полагаемся на native scanWindow — фильтруем вручную (1.81).
+- Не используем WidgetsBindingObserver для heartbeat сети (был регресс в c-6f, 1.82).
+- Не разрешаем синхронизацию при isPendingOffline (1.83).
+- Не держим форму шапки в вкладке «Редактирование» — там FillContainerContent как в вебе (1.86).
+- Не дублируем ТИ / Н/З под каждой пробой — они в шапке тары (1.85, c-7f-fix).
+- Не храним историю сканов как List<int> — только ScanHistoryEntry с JSON (1.89).
+- Не выдаём git add без git status --short | grep "mobile/lib" (1.90).
+- Не выдаём код нового захода, пока предыдущий не закоммичен (1.91).
+- Не показываем [Местоположение] для тары без ячейки (`hasCell = cellId != null`, 1.92).
+- Не открываем PlaceContainerDialog по кнопке [Местоположение] (1.92).
+- Не трогаем SyncPusher / SyncQueueDao для offline-place — обычный POST покрывает операцию (1.92).
+- Не считаем, что Pull нужен только для containers/samples (1.93).
+- Не делаем lazy-кэш истории — только pre-fetch в Pull (1.93).
+- Не пересоздаём `sync_queue` при миграции SQLite — там несохранённые изменения (1.93).
+- Не перезаписываем пробы с `_pending_sync = 1` при Pull (1.94).
+- Не скрываем `_pending_sync` от UI — иконка `cloud_off` (1.94).
+- Не пишем `_pending_sync` в SQLite при миграции v6→v7 через `DROP` — только `ALTER` (1.94).
+- Не разрешаем редактировать `sample_number` у серверной пробы офлайн (только у офлайн-проб) (1.95).
+- Не считаем «Нечего отправлять» по `pendingCount` — только по `PushResult.sent` (1.96).
+- Не запускаем автосинхронизацию при `isPendingOffline` (1.97).
+- Не делаем Pull с `updated_since` для справочников — там нет `updated_since` (1.98).
+- Не сортируем пробы по `id` — только по `sample_number` natural (1.99).
+- Не вызываем `pingNow` из прод-кода без снятия `@visibleForTesting` (1.100).
+- Не маппим ID по `local_ref` с сервера — порядок `created_containers` гарантирован циклом `.create()` (1.101).
+- Не пишем локальный JSON тары в `*_id` формате — только серверный (`container_type`, `draft_site`, `draft_research_type`) (1.101).
+- Не ходим в историю тары при negative-ID (1.101).
+- Не зовём сервер `fill-samples` / `bulk-place` с negative-ID — сервер их не знает (1.102).
+- Не делаем `bulkPlace` смешанных списков (negatives + positives) онлайн-только — атомарно в очередь (1.102).
+- Не перечитываем `sync_queue` после каждой операции в `pushAll` — только после `bulk-create` + `processedIds` (1.102).
+- Не отображаем короткий код ячейки в шапке — только полный `full_address` при наличии (1.102).
+- Не делаем `ContainerService.update` онлайн-только — офлайн через `sync_queue` (1.103).
+- Не держим кнопку «Сохранить» в `ListView` формы тары — sticky bottom (1.103).
+
+- Не полагаемся на `e.isNetworkError` в `update` — ловим `catch (_)` для всех не-4xx (1.104).
+- Не отображаем «(черновик)» в лейблах шапки тары и формы (1.104).
+
+---
+
+<!-- b:glossary -->
+## 3. Глоссарий
+
+### Данные
+
+| Термин | Что значит |
+|---|---|
+| Проба (Sample) | Физическая единица хранения = навеска. |
+| Навеска | То же, что Проба. |
+| Наряд-заказ (Н/З) | Группа проб. INCOMING / CODED. |
+| Тип исследования (ТИ) | ResearchType. ШЛ, ХА, ИЗ. |
+| Участок (Site) | Место отбора проб. |
+| Лаборатория (Laboratory) | Откуда пришла проба. |
+| Тара (Container) | Физический контейнер. |
+| Тара-заготовка | Container без container_number, с draft-полями, PENDING_FILLING. |
+| Draft-поля тары | draft_site, draft_research_type, draft_work_order_coded, draft_work_order_incoming. |
+| Тип тары (ContainerType) | Общий или для конкретной лаборатории. |
+| Поддон (Pallet) | «Тихий» объект. OneToOne с ячейкой. |
+| Ячейка (Cell) | Место на ярусе. 1 поддон. |
+| Секция | Пролёт с 4 ярусами A–D. |
+| Скважина (Well) | Источник пробы. |
+| Партия (Receipt) | Группа тары, приехавшая одной машиной. |
+| Рейс (Shipment) | Отправка. INBOUND / OUTBOUND. |
+| Партия печати (PrintBatch) | Корзина тар для массовой печати. |
+| Группа (Н/З × ТИ) | Контекст, внутри которого номер тары уникален. |
+| AuditLog | Журнал значимых действий. log_audit() (1.70). |
+| print_batch_status | Статус последней не-CANCELLED партии печати (1.71). |
+| Health-эндпоинт | GET /health/ — 200 без авторизации (1.78). |
+| `local_ref` | Локальный ID (negative) в `sync_queue` для маппинга в `bulk-create` (1.101). |
+| `BulkCreateResult` | `{count, queued}` — результат `bulkCreate` (1.101). |
+| `remapAllLocalRefs` | Идемпотентная замена negative → server ID в payload + `local_ref` + endpoint всех записей очереди (1.101, 1.102). |
+| `remapEndpoint` | Замена `/containers/-N/...` → `/containers/M/...` в endpoint (1.102). |
+| `processedIds` | `Set<int>` в `SyncPusher.pushAll` — защита от повторной обработки после reload (1.102). |
+| `UpdateOutcome` | `online` / `queued` — результат `ContainerService.update` (1.103). |
+| `updateFieldsLocal` | `ContainerDao`: мерж полей в JSON `containers.data` + `updated_at` (1.103). |
+| `container_type_name` / `draft_site_name` / `draft_research_type_name` | Денормализованные имена в payload формы для локального кэша (1.104). |
+
+### Процесс
+
+| Термин | Что значит |
+|---|---|
+| Шифровка | Присвоение Н/З нового названия. |
+| Приёмка | Поступление тары. |
+| Двухфазная приёмка | Excel → предзаполнение → подтверждение. |
+| Акт приёмки | PDF с расхождениями (1.50). |
+| Формирование поддона | Сбор тар на поддон. |
+| Выборка (picking) | Извлечение проб по списку. |
+| Отправка (shipment) | Группа проб. |
+| Утилизация | Soft-delete (DISPOSED). |
+| Инвентаризация | Сверка физического наличия. |
+| Расхождение (issue) | Проблема по инвентаризации. |
+| Помощник по сортировке | Рекомендация места. |
+| Префикс | Код участка или лаборатории в номере пробы. |
+| Партия (шифр) | 5 цифр в шифрованном номере. |
+| Порядковый номер (sequence) | Последние цифры номера пробы. |
+| Портал лаборатории | Веб-раздел для лабораторий. |
+| Продолжение этикетки | Вторая этикетка без шапки. |
+| Sync-сервис | Явная функция синхронизации статусов (1.58). |
+| Аудит | Журнал действий с объектом (1.70). |
+| Deferred Offline Login | Вход по QR без сети (1.75). |
+| Offline-печать | PDF на мобилке без сервера (1.77). |
+| Auto-detect сети | Probe /health/ → выбор apiBaseUrl (1.80). |
+| ScanWindow | Мёртвая зона 220×220 (1.81). |
+| Incremental Pull | ?updated_since= (1.79, 1.98). |
+| NetworkStatusProvider | Heartbeat /health/ 10 с, isOnline, auto-switch (1.82). |
+| NetworkBadge | Иконка cloud_done / cloud_off / vpn_key в AppBar (1.82, 1.100). |
+| ContainerEditForm | Форма шапки тары в bottom sheet (1.86, 1.103). |
+| FillContainerContent (mobile) | Вкладка «Редактирование» (1.87). |
+| ScanHistoryEntry | Снимок истории сканов Н/З · ТИ · номер (1.89). |
+| SampleEditDialog (mobile) | Диалог редактирования пробы (1.88). |
+| SampleStatusChip | Цветной чип статуса пробы (1.88). |
+| LabelData (offline) | Модель для offline-рендера PDF (1.77). |
+| label_pdf_generator | Offline-рендер PDF на Dart (1.77). |
+| NamedCatalog | Универсальный `{id, label, fullAddress?}` для каскада (1.92, 1.102). |
+| PlaceOutcome | Результат `bulkPlace`: `online` / `queued` (1.92). |
+| ContainerLocationDialog | Диалог «где тара» — адрес (1.92). |
+| CatalogDao | DAO кэша справочников (1.93). |
+| ContainerHistoryDao | DAO кэша истории тары (1.93). |
+| Pre-fetch истории | Загрузка истории тар в Pull (1.93). |
+| Sample.pendingSync | Флаг: серверная проба правилась офлайн (1.94). |
+| Sample.needsSync | В UI показывать `cloud_off` (1.94). |
+| Reconcile | Сброс `_pending_sync`, если записи в `sync_queue` нет (1.94). |
+| PushResult | Результат `pushAll`: `sent`, `failed` (1.96). |
+| PullStats | Результат `pullAll`: `containers`, `samples`, `total` (1.98). |
+| `_lastPullSince` | Время последнего Pull, для `?updated_since=` (1.98). |
+| naturalCompare | Естественная сортировка с числами (1.99). |
+| `remapId` | `ContainerDao`: PK тары negative → server (1.101). |
+| `remapContainerId` | `SampleDao`: `container_id` пробы negative → server, колонка + JSON (1.101). |
+| `updateLocationLocal` | `ContainerDao`: локально обновить место + `status=ACTIVE` при офлайн-`bulkPlace` (1.102). |
+
+### Инфраструктура
+
+| Термин | Что значит |
+|---|---|
+| Docker Compose | PG в контейнере (домашний ПК). |
+| Портативный PostgreSQL | PG без установки (рабочий ПК). |
+| poetry run | Запуск в venv. |
+| JWT | JSON Web Token. |
+| drf-spectacular | Генератор OpenAPI 3. |
+| fpdf2 | Генерация PDF (Python). |
+| Proxy Bypass | Набор настроек рабочего ПК (1.73). |
+| adb reverse | Проброс порта ПК на планшет через USB. |
+| FLUTTER_STORAGE_BASE_URL | Зеркало engine-артефактов Flutter. |
+| scaffoldMessengerKey | Глобальный ключ SnackBar (1.97). |
+
+### UI
+
+| Термин | Что значит |
+|---|---|
+| Дашборд | Главный экран. |
+| Сканер | Экран сканирования. |
+| Виртуальный вид секции | Ярусы A–D и ячейки. |
+| Корзина печати | Пул тар для массовой печати. |
+| Единое окно тары | ContainerDetailDialog (1.72). |
+| Модалка предпросмотра | ContainerPreviewDialog (1.72). |
+| SyncScreen | Экран ручной синхронизации. |
+| Drawer | Гамбургер-меню разделов (c-9-drawer). |
+
+---
+
+<!-- b:not-mean -->
+## 4. Что НЕ значат эти термины
+
+- «Часть пробы» — не используется. Есть навеска.
+- «Логическая проба» — не сущность в системе.
+- «Ячейка» — не слот на 3 поддона. 1 поддон.
+- «Поддон» — «тихий» объект, без QR.
+- «Наряд-заказ» — входящий и зашифрованный — разные строки.
+- «Проба» — не уникальна по номеру.
+- «User» — Django-овский.
+- «Справочник» — редактируемый, не жёсткий choices.
+- «Префикс» — не часть sequence.
+- «Партия в номере» — не Receipt.
+- «Рейс» — не одна тара.
+- «ContainerType.laboratory = NULL» — не «без лаборатории», а «общий тип».
+- «Тара-заготовка» — не «пустая тара физически». Это Container без container_number.
+- «Container.container_number» — не уникален глобально (1.61).
+- «PENDING_FILLING» — состояние в системе (1.62).
+- «Draft-поля тары» — обновляются актуальными значениями (1.69).
+- «baseUrl в tsconfig.json» — не используется.
+- «AuditLog» — не Django signals, только явные вызовы (1.70).
+- «print_batch_status» — не «все партии», только последняя не-CANCELLED (1.71).
+- «ContainerDetailDialog» — не «редактор», а просмотр + действия (1.72).
+- «Proxy Bypass» — не «взлом прокси». Легальная настройка (1.73).
+- «Deferred Offline Login» — не «вход без пароля», а отложенная синхронизация токена.
+- «Health-эндпоинт» — не «API v1». Вне /api/v1/, без авторизации (1.78).
+- «?updated_since=» — не «фильтр для Web». Только для Mobile Pull (1.79).
+- «Auto-detect» — не «выбор по IP-адресу в коде», а probe /health/ (1.80).
+- «ScanWindow» — не «native-ограничение», а _pickBarcodeInScanWindow (1.81).
+- «NetworkStatusProvider» — не NetworkMonitor (тот откачен, 1.82).
+- «FillContainerContent» на mobile — не диалог, а вкладка (1.87).
+- «ScanHistoryEntry» — не полный Container, только снимок (1.89).
+- «ContainerEditForm» — не «редактор вкладки», а bottom sheet (1.86).
+- «Н/З · ТИ · номер» — именно в этом порядке (c-7h-fix).
+- «Местоположение» на мобилке — не переход в топологию и не размещение, а диалог с адресом (1.92).
+- «PlaceOutcome.queued» — не ошибка, а отложенная операция в `sync_queue` (1.92).
+- «Pull» — не только containers/samples. Справочники + история всех тар (1.93).
+- «Кэш истории» — не lazy. Pre-fetch в Pull (1.93).
+- «_pending_sync = 1» — не «есть правка», а «есть правка, ещё не ушедшая на сервер». Сбрасывается после Push или Pull (1.94).
+- «pendingCount» — не «число правок», а «число записей в `sync_queue` со статусом PENDING» (1.96).
+- «85 загружено» — не «85 изменений», а «85 тар в ответе сервера». После `updated_since` — реальные изменения (1.98).
+- «natural sort» — не сортировка по `id`, а по `sample_number` (числа числами) (1.99).
+- «pingNow» — не «перезапуск heartbeat», а один цикл `_ping()` (1.100).
+- «local_ref» — не «серверное поле». Только локальное, для маппинга на `bulk-create` (1.101).
+- «Маппинг по индексу» — не «по `local_ref` с сервера». Порядок гарантирован циклом `.create()` (1.101).
+- «`container_type_id` в локальном JSON» — не формат. В кэше — `container_type` (серверный), fallback на `_id` только для старых записей (1.101).
+- «remapEndpoint» — не «переименование поля», а замена ID в URL (1.102).
+- «processedIds» — не «все обработанные», а «обработанные с последнего reload» (1.102).
+- «`fullAddress` в NamedCatalog» — не «полный адрес всегда». Только если сервер отдаёт `full_address` в JSON (1.102).
+- «UpdateOutcome.queued» — не ошибка, а отложенная операция PATCH в `sync_queue` (1.103).
 
 <!-- toc:auto -->
