@@ -1,23 +1,27 @@
 # PLAN.md — что делаем и что дальше
 
+> **Обновлено:** 2026-12-18 · **Блоков:** 9
+
 > Роадмап, ветки, техдолг, бэклог.
 > Сюда идут все идеи «на будущее» — см. `RULES.md` §11.
 
-**Дата обновления:** 2026-11-25
 
 ---
 
 ## Стратегия
 
-> **Паритет платформ: web-first, mobile — паритет по умолчанию.** Канон — [PROJECT.md § Стратегия разработки](PROJECT.md).
-> ⚠ Прежний принцип «Web — основной клиент, Mobile — по требованию» отменён 2026-12-04 (DECISIONS «Паритет платформ web и mobile»).
-
-1. **Web-фичи — первый приоритет.**
-2. **Mobile — паритет по умолчанию.** Исключения по техвозможностям: скан/камера — mobile; OCR-review и Excel-приёмка — web.
-3. **Роли и права — после.**
-4. **`Receipt`** — только для Excel и акта приёмки.
+> Канон — PROJECT.md («Стратегия разработки»). Здесь не дублируется; очередь работ ниже.
 
 ---
+
+<!-- b:tldr -->
+## ⚡ Коротко
+
+- **Сейчас:** docs/pyramid-core (оформление доков). Продуктовая очередь: confirm-free → header-zones → zones-ui → learned-ui.
+- **Техдолг:** 41 открыт · 21 закрыт · 4 дубля (всего 66). Высокий: ТД-100 (repack-samples), ТД-81 (web tsc MUI 9), ТД-79 (python_exe).
+- **Порог файлов:** OcrReviewPage 617, ImageWithBboxes 775 против 500 (ТД-93).
+- **Отложено:** LIMS, IGSN, 3D-двойник, AGV.
+- **Стратегия:** канон в PROJECT.md, здесь не дублируется.
 
 <!-- b:active -->
 ## Ближайший план
@@ -278,64 +282,91 @@
 ---
 
 <!-- b:techdebt -->
-## Технический долг
+## 🔧 Технический долг
 
-| # | Задача | Приоритет | Когда |
-|---|---|---|---|
-| ТД-6 | Формат `legacy_data` (JSONB) | высокий | перед 3.x-migration |
-| ТД-11 | Формат ШК ЛИМС | высокий | перед 3.x-lims |
-| ТД-13 | `django-cors-headers` | средний | ✅ закрыто (corsheaders) |
-| ТД-14 | Throttling / rate limiting | средний | ✅ закрыто (drf throttling) |
-| ТД-16 | `MEDIA_ROOT` | средний | ✅ закрыто (urls.py + settings) |
-| ТД-21/35 | Web: code-splitting | средний | когда жалобы на скорость |
-| ТД-34 | Web: `console.error` в catch | низкий | ✅ закрыто (console.warn / debug) |
-| ТД-37 | `TopologyPage` — N+1 в `CellPalletChip` | низкий | если ячеек >30 |
-| ТД-38 | UI-защита удаления (CASCADE vs PROTECT) | средний | ✅ закрыто (перехват 409) |
-| ТД-42 | `setup.ps1` — обновить при смене Gradle/AGP | средний | при обновлении Flutter |
-| ТД-43 | Offline-токен: таймер истечения на мобилке | низкий | UX-полировка |
-| ТД-44 | AGP 8.11.1 / Kotlin 2.2.20 — deprecated, апгрейд | низкий | когда Flutter потребует |
-| ТД-45 | `c-5` файловая синхронизация (sneakernet) | средний | если понадобится |
-| ТД-46 | Денормализация сериализаторов | высокий | ✅ `c-6a` |
-| ТД-47 | Инкрементальный Pull (`updated_since`) | высокий | ✅ `c-6b` + `c-6b-updated-since-pull` |
-| ТД-48 | Auto-detect сети (health-пинг) | высокий | ✅ `c-6c` |
-| ТД-49 | Offline-печать этикеток (Dart PDF) | высокий | ✅ `c-7f-1` + `c-7f-2` |
-| ТД-50 | `setup.ps1` — не пишет `\n` в конец файлов и BOM в `source.properties` | средний | при следующей правке `setup.ps1` |
-| ТД-51 | `c-6f` (`NetworkMonitor` lifecycle) откачен, `c-6g` — упрощённый | низкий | при первом баг-репорте |
-| ТД-52 | `Barcode.scaleCorners` — не учитывает rotation, не используем | низкий | если плагин исправит |
-| ТД-53 | Mobile: `SampleEditDialog` — нет права выбора `well`, `depth` | низкий | при необходимости |
-| ТД-54 | Mobile: `c-7e` — кэш истории (SQLite `container_history`) | высокий | ✅ `c-7e-2` + `c-7e-3` |
-| ТД-55 | В `c-7b-fix` и `c-7h-fix-2` — дозакоммит недостающих файлов | ✅ | 1.90 |
-| ТД-56 | Синхронизация констант PDF | средний | ✅ закрыто (api config) |
-| ТД-57 | Offline-place: `SyncPusher` отправляет очередь по одной операции; при массовом офлайне — батчинг | низкий | при жалобах на скорость синхронизации |
-| ТД-58 | Pull больших справочников (сотни ячеек) — батчинг / пагинация | низкий | при жалобах на скорость Sync |
-| ТД-59 | Pull истории = N запросов. Backend batch-эндпоинт `GET /audit-logs/?entity_type=Container&updated_since=…` | средний | когда тар станет сотни/тысячи |
-| ТД-60 | Offline-справочники: если сервер не отдал поле-родителя в JSON, `catalogParentId` = null, офлайн-каскад пустой | низкий | при первом баг-репорте офлайн-каскада |
-| ТД-61 | UI-проверка overflow после `c-9-overflow-fix-4` (3.5 px, 7.2 px) — не воспроизвелось | низкий | при следующем overflow |
-| ТД-62 | `SyncProvider._lastPullSince` в памяти. При перезапуске — полный Pull | низкий | при жалобах на «первый Pull долго» |
-| ТД-63 | Mobile: `SampleDao.getByContainerId` сортирует после декодирования JSON (naturalCompare) | низкий | при жалобах на скорость |
-| ТД-64 | `ContainerService.bulkCreate` офлайн-ветка не покрыта unit-тестом (нет DI на `ContainerDao.saveAll`) | низкий | при первом баге офлайн-создания |
-| ТД-65 | `_defaultOnSuccess` `pending_sync` для `fill-samples` / `bulk-place` на negative-ID | ✅ | закрыто в `c-2d-2c` |
-| ТД-66 | `c-8b-fix-3`: `ContainerEditForm._catalogsError` блокирует сохранение шапки | ✅ | закрыто в `c-8b-fix-3` |
-| ТД-67 | `ContainersPage.tsx` — `as any` | низкий | ✅ закрыто (поле comment добавлено) |
-| ТД-68 | `api_client.dart` классифицирует `unknown` | низкий | ✅ закрыто (isNetworkError = true) |
-| ТД-69 | `mark_received` docstring | низкий | ✅ закрыто (удален при рефакторинге) |
-| ТД-72 | `mark_received` и `is_superuser` | низкий | ✅ закрыто (см. DECISIONS 1.122) |
-| ТД-73 | Django Admin для users | средний | ✅ закрыто (admin.py создан) |
+**Открыто:** 41 · **Закрыто:** 21 · **⚠ дублей:** 4 · всего 66
 
+| Статус | # | Приоритет | Что | Когда |
+|---|---|---|---|---|
+| ⬜ | ТД-6 | высокий | Формат `legacy_data` (JSONB) | перед 3.x-migration |
+| ⬜ | ТД-11 | высокий | Формат ШК ЛИМС | перед 3.x-lims |
+| ⬜ | ТД-79 | высокий | `ocr_runner.py`: путь `python_exe = r"D:\\Dev\\python312\\python.exe"` захардкожен. На домашнем ПК / Linux не заведётся. Вынести в `settings.OCR_PYTHON_EXE` + `.env`. | перед выездом за пределы рабочего ПК |
+| ⬜ | ТД-81 | высокий | Web: `npm run build` (`tsc --noEmit`) падает на MUI 9 breaking changes в pre-existing файлах: `PoolPage.tsx`, `ShipmentsPage.tsx`, `TopologyPage.tsx`, `ContainersPage.tsx`,… | при следующей ревизии web |
+| ⬜ | ТД-100 | высокий | Backend: нет action repack-samples в ShipmentViewSet, web-диалог переупаковки обращается к нему (ISSUES И-8) | отдельной backend-пачкой |
+| ⬜ | ТД-21/35 | средний | Web: code-splitting | когда жалобы на скорость |
+| ⬜ | ТД-42 | средний | `setup.ps1` — обновить при смене Gradle/AGP | при обновлении Flutter |
+| ⬜ | ТД-45 | средний | `c-5` файловая синхронизация (sneakernet) | если понадобится |
+| ⬜ | ТД-50 | средний | `setup.ps1` — не пишет `\n` в конец файлов и BOM в `source.properties` | при следующей правке `setup.ps1` |
+| ⬜ | ТД-59 | средний | Pull истории = N запросов. Backend batch-эндпоинт `GET /audit-logs/?entity_type=Container&updated_since=…` | когда тар станет сотни/тысячи |
+| ⬜ | ТД-74 | средний | Механизм сквозной валидации статусов (Data Integrity Checker). Проверка соответствия статусов проб статусам тары при сохранении или фоновой задачей. Пример нарушения: Сквозная… | при следующей ревизии домена |
+| ⬜ | ТД-78 | средний | `apps/ocr/services/`: 4 «спящих» файла (`auto_detector.py`, `mark_detector.py`, `ocr_engine.py`, `sample_parser.py`) + `services/models.py` — старый OCR-пайплайн, не используется… | при следующей ревизии OCR |
+| ⬜ | ТД-80 | средний | Расхождение формата `sample_number` в трёх местах: `DATABASE.md` — `TAA-A34076001-001` (с дефисом); реальный код `fill_container_with_samples` — `prefix + middle + sequence` без… | при следующей ревизии `samples` |
+| ⬜ | ТД-84 | средний | `parseSampleInput` на web: жёстко `DEFAULT_DIGITS=3`, не понимает `TST1234501` (без дефиса, 7 цифр). Нужен fallback-парсер или `sequence_digits` из extracted. Баг в… | следующая ревизия web |
+| ⬜ | ТД-86 | средний | `OcrReviewPage`: `ТИ` пустое после prefill — race condition (`prefilled=true` до загрузки `researchTypes.data`). Также `Участок` показывает код (`TST`) вместо `TST — Тестовый… | `следующий web-заход` |
+| ⬜ | ТД-87 | средний | Скважины: добавить в справочники (`Well`) с FK `site` + `work_order` + `container`. UI в web (`CatalogsPage` → 4-я вкладка). Проверка скважин в помощнике сортировки. Не для MVP. | после 6e |
+| ⬜ | ТД-88 | средний | Mobile: label ячейки из \/storage\/cells\/{id}\/ (TODO 6a-fix2 ocr_new_screen.dart:45) | 6e-1 |
+| ⬜ | ТД-89 | средний | Решить судьбу well в ZONE_TYPES (остаток плана 6f-1) | 6e-1 |
+| ⬜ | ТД-90 | средний | Mobile: два входа в OCR (batch-экран и сессия) — склеить, перенести функционал | 6e-a2 |
+| ⬜ | ТД-91 | средний | Короткие ошибки OCR: views отдаёт весь stderr в 500, mobile SnackBar не обрезает текст | следующая ревизия OCR |
+| ⬜ | ТД-93 | средний | Web: OcrReviewPage 617 и ImageWithBboxes 775 строк против порога 500 — вынести onSubmit, мемо связей и панель вида фото | следующая ревизия web |
+| ⬜ | ТД-94 | средний | Web: правки OCR-токенов живут в state и не переживают F5 — localStorage по task_id или PATCH на сервер | 6e-2-web-7 |
+| ⬜ | ТД-96 | средний | Web: фото сессии оцифровки не переживают F5 — File в памяти; IndexedDB для blob + восстановление записей | 6e-3-web-persist |
+| ⬜ | ТД-98 | средний | Шрифт DejaVuSans.ttf игнорируется git (.gitignore:126), но нужен в рантайме PDF; в CI ставится из fonts-dejavu-core. В installer (3.x-deploy) включить в поставку или закоммитить | перед 3.x-deploy |
+| ⬜ | ТД-37 | низкий | `TopologyPage` — N+1 в `CellPalletChip` | если ячеек >30 |
+| ⬜ | ТД-43 | низкий | Offline-токен: таймер истечения на мобилке | UX-полировка |
+| ⬜ | ТД-44 | низкий | AGP 8.11.1 / Kotlin 2.2.20 — deprecated, апгрейд | когда Flutter потребует |
+| ⬜ | ТД-51 | низкий | `c-6f` (`NetworkMonitor` lifecycle) откачен, `c-6g` — упрощённый | при первом баг-репорте |
+| ⬜ | ТД-52 | низкий | `Barcode.scaleCorners` — не учитывает rotation, не используем | если плагин исправит |
+| ⬜ | ТД-53 | низкий | Mobile: `SampleEditDialog` — нет права выбора `well`, `depth` | при необходимости |
+| ⬜ | ТД-57 | низкий | Offline-place: `SyncPusher` отправляет очередь по одной операции; при массовом офлайне — батчинг | при жалобах на скорость синхронизации |
+| ⬜ | ТД-58 | низкий | Pull больших справочников (сотни ячеек) — батчинг / пагинация | при жалобах на скорость Sync |
+| ⬜ | ТД-60 | низкий | Offline-справочники: если сервер не отдал поле-родителя в JSON, `catalogParentId` = null, офлайн-каскад пустой | при первом баг-репорте офлайн-каскада |
+| ⬜ | ТД-61 | низкий | UI-проверка overflow после `c-9-overflow-fix-4` (3.5 px, 7.2 px) — не воспроизвелось | при следующем overflow |
+| ⬜ | ТД-62 | низкий | `SyncProvider._lastPullSince` в памяти. При перезапуске — полный Pull | при жалобах на «первый Pull долго» |
+| ⬜ | ТД-63 | низкий | Mobile: `SampleDao.getByContainerId` сортирует после декодирования JSON (naturalCompare) | при жалобах на скорость |
+| ⬜ | ТД-64 | низкий | `ContainerService.bulkCreate` офлайн-ветка не покрыта unit-тестом (нет DI на `ContainerDao.saveAll`) | при первом баге офлайн-создания |
+| ⬜ | ТД-82 | низкий | Связь номера тары ↔ диапазон проб: при вводе номера тары (`T-001`) — автозаполнение начального/конечного диапазона (и наоборот). Требует бизнес-решения (1 к 1 / 1 к N / по… | по запросу |
+| ⬜ | ТД-83 | низкий | Зачистка мёртвого кода после 5f: `utils/parseSampleGroups.ts` (+тест) — не используется в `OcrReviewPage` v10. Проверить использование в других файлах, удалить если не нужно. | следующая ревизия web |
+| ⬜ | ТД-99 | низкий | Web: чип «уточните» не запрашивается для Н/З текущего — ContainerHeaderFields спрашивает verdicts по site / research_type / work_order_incoming | следующий web-заход |
+| ⬜ | ТД-77 | — | Глобальное сохранение состояния (State Persistence). При навигации между страницами фильтры, выделенные строки и позиция скролла должны сохраняться (через Zustand или URL… | не назначено |
+| ⚠ | ТД-75 | средний | Дубль ТД-74 (Data Integrity Checker). См. ТД-74. | ✅ закрыто как дубль |
+| ⚠ | ТД-92 | средний | Дубль ТД-81: web tsc MUI 9. См. ТД-81. | ✅ закрыто как дубль |
+| ⚠ | ТД-85 | низкий | Дубль ТД-84: parseSampleInput DEFAULT_DIGITS, TST без дефиса. См. ТД-84. | ✅ закрыто как дубль |
+| ⚠ | ТД-76 | — | Автоматическая оптимизация расположения в Топологии (план перемещений с минимальным количеством шагов + чек-лист со сканированием). | ⚠ дубль пункта «Помощник оптимизации расположения» в features |
+| ✅ | ТД-46 | высокий | Денормализация сериализаторов | ✅ `c-6a` |
+| ✅ | ТД-47 | высокий | Инкрементальный Pull (`updated_since`) | ✅ `c-6b` + `c-6b-updated-since-pull` |
+| ✅ | ТД-48 | высокий | Auto-detect сети (health-пинг) | ✅ `c-6c` |
+| ✅ | ТД-49 | высокий | Offline-печать этикеток (Dart PDF) | ✅ `c-7f-1` + `c-7f-2` |
+| ✅ | ТД-54 | высокий | Mobile: `c-7e` — кэш истории (SQLite `container_history`) | ✅ `c-7e-2` + `c-7e-3` |
+| ✅ | ТД-13 | средний | `django-cors-headers` | ✅ закрыто (corsheaders) |
+| ✅ | ТД-14 | средний | Throttling / rate limiting | ✅ закрыто (drf throttling) |
+| ✅ | ТД-16 | средний | `MEDIA_ROOT` | ✅ закрыто (urls.py + settings) |
+| ✅ | ТД-38 | средний | UI-защита удаления (CASCADE vs PROTECT) | ✅ закрыто (перехват 409) |
+| ✅ | ТД-56 | средний | Синхронизация констант PDF | ✅ закрыто (api config) |
+| ✅ | ТД-73 | средний | Django Admin для users | ✅ закрыто (admin.py создан) |
+| ✅ | ТД-34 | низкий | Web: `console.error` в catch | ✅ закрыто (console.warn / debug) |
+| ✅ | ТД-67 | низкий | `ContainersPage.tsx` — `as any` | ✅ закрыто (поле comment добавлено) |
+| ✅ | ТД-68 | низкий | `api_client.dart` классифицирует `unknown` | ✅ закрыто (isNetworkError = true) |
+| ✅ | ТД-69 | низкий | `mark_received` docstring | ✅ закрыто (удален при рефакторинге) |
+| ✅ | ТД-72 | низкий | `mark_received` и `is_superuser` | ✅ закрыто (см. DECISIONS 1.122) |
+| ✅ | ТД-55 | — | В `c-7b-fix` и `c-7h-fix-2` — дозакоммит недостающих файлов | 1.90 |
+| ✅ | ТД-65 | — | `_defaultOnSuccess` `pending_sync` для `fill-samples` / `bulk-place` на negative-ID | закрыто в `c-2d-2c` |
+| ✅ | ТД-66 | — | `c-8b-fix-3`: `ContainerEditForm._catalogsError` блокирует сохранение шапки | закрыто в `c-8b-fix-3` |
+| ✅ | ТД-95 | — | Backend: POST /ocr/tasks/{id}/zones/ пересчитывает extracted и возвращает его | закрыто в 6e-3-backend |
+| ✅ | ТД-97 | — | Имя пакета (авто «ячейка + дата» / вручную) + на мобилке — требует миграции OcrBatch.name | закрыто в 6e-3-backend |
 
-| ТД-75 | Дубль ТД-74 (Data Integrity Checker). См. ТД-74. | средний | ✅ закрыто как дубль |
-| ТД-74 | Механизм сквозной валидации статусов (Data Integrity Checker). Проверка соответствия статусов проб статусам тары при сохранении или фоновой задачей. | средний | при следующей ревизии домена |
-| ТД-78 | `apps/ocr/services/`: 4 «спящих» файла (`auto_detector.py`, `mark_detector.py`, `ocr_engine.py`, `sample_parser.py`) + `services/models.py` — старый OCR-пайплайн, не используется `views.py`. Решить: удалить или интегрировать. | средний | при следующей ревизии OCR |
-| ТД-79 | `ocr_runner.py`: путь `python_exe = r"D:\\Dev\\python312\\python.exe"` захардкожен. На домашнем ПК / Linux не заведётся. Вынести в `settings.OCR_PYTHON_EXE` + `.env`. | высокий | перед выездом за пределы рабочего ПК |
-| ТД-87 | Скважины: добавить в справочники (`Well`) с FK `site` + `work_order` + `container`. UI в web (`CatalogsPage` → 4-я вкладка). Проверка скважин в помощнике сортировки. Не для MVP. | средний | после 6e |
-| ТД-86 | `OcrReviewPage`: `ТИ` пустое после prefill — race condition (`prefilled=true` до загрузки `researchTypes.data`). Также `Участок` показывает код (`TST`) вместо `TST — Тестовый участок`. Чинится в `следующий web-заход`. | средний | `следующий web-заход` |
-| ТД-85 | Дубль ТД-84: parseSampleInput DEFAULT_DIGITS, TST без дефиса. См. ТД-84. | низкий | ✅ закрыто как дубль |
-| ТД-84 | `parseSampleInput` на web: жёстко `DEFAULT_DIGITS=3`, не понимает `TST1234501` (без дефиса, 7 цифр). Нужен fallback-парсер или `sequence_digits` из extracted. Баг в `OcrReviewPage`, но не блокер 6a (mobile работает). | средний | следующая ревизия web |
-| ТД-82 | Связь номера тары ↔ диапазон проб: при вводе номера тары (`T-001`) — автозаполнение начального/конечного диапазона (и наоборот). Требует бизнес-решения (1 к 1 / 1 к N / по последнему созданному). | низкий | по запросу |
-| ТД-83 | Зачистка мёртвого кода после 5f: `utils/parseSampleGroups.ts` (+тест) — не используется в `OcrReviewPage` v10. Проверить использование в других файлах, удалить если не нужно. | низкий | следующая ревизия web |
-| ТД-81 | Web: `npm run build` (`tsc --noEmit`) падает на MUI 9 breaking changes в pre-existing файлах: `PoolPage.tsx`, `ShipmentsPage.tsx`, `TopologyPage.tsx`, `ContainersPage.tsx`, `SamplesTreeTable.tsx`. Типы `<Grid item>`/`<Grid container>`, `Stack justifyContent`/`alignItems` в prop-позиции, unused `CircularProgress`/`PlaylistAddCheckIcon`. Dev (`npm run dev` через vite esbuild) работает. | высокий | при следующей ревизии web |
-| ТД-80 | Расхождение формата `sample_number` в трёх местах: `DATABASE.md` — `TAA-A34076001-001` (с дефисом); реальный код `fill_container_with_samples` — `prefix + middle + sequence` без дефисов → `TAA-A34076001001`; web-форма `OcrReviewPage` строит `sequence_digits` из длины `sequence_to` (`1-3` → digits=1 → `TAA-A340760011`, `001-003` → digits=3 → `TAA-A34076001001`). Синхронизировать: править `DATABASE.md`, добавить дефис в код или явно описать поведение в UI. | средний | при следующей ревизии `samples` |
+<details><summary>📚 Полные формулировки длинных долгов (8)</summary>
 
+- **ТД-81.** Web: `npm run build` (`tsc --noEmit`) падает на MUI 9 breaking changes в pre-existing файлах: `PoolPage.tsx`, `ShipmentsPage.tsx`, `TopologyPage.tsx`, `ContainersPage.tsx`, `SamplesTreeTable.tsx`. Типы `<Grid item>`/`<Grid container>`, `Stack justifyContent`/`alignItems` в prop-позиции, unused `CircularProgress`/`PlaylistAddCheckIcon`. Dev (`npm run dev` через vite esbuild) работает.
+- **ТД-74.** Механизм сквозной валидации статусов (Data Integrity Checker). Проверка соответствия статусов проб статусам тары при сохранении или фоновой задачей. Пример нарушения: Сквозная валидация (Data Integrity Checker): ловить ситуации, когда Container.status = PENDING_PLACEMENT, но у него есть ячейка (это баг логики).
+- **ТД-78.** `apps/ocr/services/`: 4 «спящих» файла (`auto_detector.py`, `mark_detector.py`, `ocr_engine.py`, `sample_parser.py`) + `services/models.py` — старый OCR-пайплайн, не используется `views.py`. Решить: удалить или интегрировать.
+- **ТД-80.** Расхождение формата `sample_number` в трёх местах: `DATABASE.md` — `TAA-A34076001-001` (с дефисом); реальный код `fill_container_with_samples` — `prefix + middle + sequence` без дефисов → `TAA-A34076001001`; web-форма `OcrReviewPage` строит `sequence_digits` из длины `sequence_to` (`1-3` → digits=1 → `TAA-A340760011`, `001-003` → digits=3 → `TAA-A34076001001`). Синхронизировать: править `DATABASE.md`, добавить дефис в код или явно описать поведение в UI.
+- **ТД-84.** `parseSampleInput` на web: жёстко `DEFAULT_DIGITS=3`, не понимает `TST1234501` (без дефиса, 7 цифр). Нужен fallback-парсер или `sequence_digits` из extracted. Баг в `OcrReviewPage`, но не блокер 6a (mobile работает).
+- **ТД-86.** `OcrReviewPage`: `ТИ` пустое после prefill — race condition (`prefilled=true` до загрузки `researchTypes.data`). Также `Участок` показывает код (`TST`) вместо `TST — Тестовый участок`. Чинится в `следующий web-заход`.
+- **ТД-82.** Связь номера тары ↔ диапазон проб: при вводе номера тары (`T-001`) — автозаполнение начального/конечного диапазона (и наоборот). Требует бизнес-решения (1 к 1 / 1 к N / по последнему созданному).
+- **ТД-77.** Глобальное сохранение состояния (State Persistence). При навигации между страницами фильтры, выделенные строки и позиция скролла должны сохраняться (через Zustand или URL параметры). Касается всего приложения.
+
+</details>
 
 ---
 
@@ -367,22 +398,7 @@
 | `feature/2.x-mobile` | 2026-10-12 | влита в `main` |
 | `feature/2.x-web-v2` | 2026-10-27 | влита в `main` |
 | `feature/2.x-lab-portal` | 2026-11-10 | влита в `main` |
-| **`feature/3.x-offline`** | **—** | **на паузе** (бранч `fix/2.x-mobile-bundle-c-2`, WIP) |- **ТД-75.** Сквозная валидация (Data Integrity Checker): ловить ситуации, когда Container.status = PENDING_PLACEMENT, но у него есть ячейка (это баг логики).
-- **ТД-76.** Автоматическая оптимизация расположения в Топологии (план перемещений с минимальным количеством шагов + чек-лист со сканированием).
-- **ТД-77.** Глобальное сохранение состояния (State Persistence). При навигации между страницами фильтры, выделенные строки и позиция скролла должны сохраняться (через Zustand или URL параметры). Касается всего приложения.
-| ТД-88 | Mobile: label ячейки из \/storage\/cells\/{id}\/ (TODO 6a-fix2 ocr_new_screen.dart:45) | средний | 6e-1 |
-| ТД-89 | Решить судьбу well в ZONE_TYPES (остаток плана 6f-1) | средний | 6e-1 |
-| ТД-90 | Mobile: два входа в OCR (batch-экран и сессия) — склеить, перенести функционал | средний | 6e-a2 |
-| ТД-91 | Короткие ошибки OCR: views отдаёт весь stderr в 500, mobile SnackBar не обрезает текст | средний | следующая ревизия OCR |
-| ТД-92 | Дубль ТД-81: web tsc MUI 9. См. ТД-81. | средний | ✅ закрыто как дубль |
-| ТД-93 | Web: OcrReviewPage 617 и ImageWithBboxes 775 строк против порога 500 — вынести onSubmit, мемо связей и панель вида фото | средний | следующая ревизия web |
-| ТД-94 | Web: правки OCR-токенов живут в state и не переживают F5 — localStorage по task_id или PATCH на сервер | средний | 6e-2-web-7 |
-| ТД-95 | Backend: POST /ocr/tasks/{id}/zones/ пересчитывает extracted и возвращает его | ✅ | закрыто в 6e-3-backend |
-| ТД-96 | Web: фото сессии оцифровки не переживают F5 — File в памяти; IndexedDB для blob + восстановление записей | средний | 6e-3-web-persist |
-| ТД-97 | Имя пакета (авто «ячейка + дата» / вручную) + на мобилке — требует миграции OcrBatch.name | ✅ | закрыто в 6e-3-backend |
-| ТД-98 | Шрифт DejaVuSans.ttf игнорируется git (.gitignore:126), но нужен в рантайме PDF; в CI ставится из fonts-dejavu-core. В installer (3.x-deploy) включить в поставку или закоммитить | средний | перед 3.x-deploy |
-| ТД-99 | Web: чип «уточните» не запрашивается для Н/З текущего — ContainerHeaderFields спрашивает verdicts по site / research_type / work_order_incoming | низкий | следующий web-заход |
-| ТД-100 | Backend: нет action repack-samples в ShipmentViewSet, web-диалог переупаковки обращается к нему (ISSUES И-8) | высокий | отдельной backend-пачкой |
+| **`feature/3.x-offline`** | **—** | **на паузе** (бранч `fix/2.x-mobile-bundle-c-2`, WIP) 
 
 ## Серия 3.x-mobile-gap (бэклог gap-анализа 2026-11-24)
 
@@ -706,3 +722,30 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - [ ] П2 fix/3.x-ocr-learned-ui — экран выученных правил OCR: список пар буква→цифра со счётчиками применений, кнопка «забыть» ошибочное правило; серверная синхронизация уже есть (push/sync learnedRules). Источник: аудит learned, 2026-12-17.
 
 <!-- toc:auto -->
+
+- [Стратегия](#стратегия)
+- [⚡ Коротко](#коротко)
+- [Ближайший план](#ближайший-план)
+- [Следующие серии (план)](#следующие-серии-план)
+- [Требует обсуждения (серия 2.x-lifecycle)](#требует-обсуждения-серия-2x-lifecycle)
+- [Запланированные фичи](#запланированные-фичи)
+- [🔧 Технический долг](#технический-долг)
+- [Отложено (🔮)](#отложено)
+- [Архив серий](#архив-серий)
+- [Серия 3.x-mobile-gap (бэклог gap-анализа 2026-11-24)](#серия-3x-mobile-gap-бэклог-gap-анализа-2026-11-24)
+- [Серия 3.x-topology-redesign (бэклог 2026-11-25)](#серия-3x-topology-redesign-бэклог-2026-11-25)
+- [topology-zones — напольные зоны (дизайн 2026-11-27)](#topology-zones-напольные-зоны-дизайн-2026-11-27)
+- [zones-stack-ui — схема зон через дерево (дизайн 2026-11-27)](#zones-stack-ui-схема-зон-через-дерево-дизайн-2026-11-27)
+- [Закрыто: зоны (2026-12-02)](#закрыто-зоны-2026-12-02)
+- [Очередь зон/OCR](#очередь-зонocr)
+  - [Принцип паритета платформ (2026-12-04)](#принцип-паритета-платформ-2026-12-04)
+  - [Единообразие интерфейсов и аудит порта (2026-12-04, по коду)](#единообразие-интерфейсов-и-аудит-порта-2026-12-04-по-коду)
+  - [zones-create-mobile закрыт (2026-12-04, девайс-чек отложен)](#zones-create-mobile-закрыт-2026-12-04-девайс-чек-отложен)
+  - [mobile-place-card закрыт (2026-12-04, девайс-чек отложен)](#mobile-place-card-закрыт-2026-12-04-девайс-чек-отложен)
+  - [mobile-sorting-helper закрыт (2026-12-04, девайс-чек отложен)](#mobile-sorting-helper-закрыт-2026-12-04-девайс-чек-отложен)
+  - [mobile-smart-suggestions закрыт (2026-12-04, девайс-чек отложен)](#mobile-smart-suggestions-закрыт-2026-12-04-девайс-чек-отложен)
+  - [mobile-sample-registry закрыт (2026-12-04, девайс-чек отложен)](#mobile-sample-registry-закрыт-2026-12-04-девайс-чек-отложен)
+  - [mobile-print-batches закрыт (2026-12-05, девайс-чек отложен)](#mobile-print-batches-закрыт-2026-12-05-девайс-чек-отложен)
+  - [mobile-zones-edit закрыт (2026-12-05, девайс-чек отложен)](#mobile-zones-edit-закрыт-2026-12-05-девайс-чек-отложен)
+  - [Эпик offline-uuid (решение А, 2026-12-06)](#эпик-offline-uuid-решение-а-2026-12-06)
+- [OCR-роадмап 2026-12-15 (приоритеты П1–П6)](#ocr-роадмап-2026-12-15-приоритеты-п1п6)

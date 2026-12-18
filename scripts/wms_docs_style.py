@@ -75,12 +75,16 @@ def cmd_toc(doc):
         print(p.name + ": область оглавления больше 100 строк — проверь маркеры")
         return 1
     flags = fenced_flags(lines)
-    # Заголовок самого раздела оглавления в список не включаем.
+    # Пропускаем только заголовок самого раздела оглавления: ближайшая
+    # непустая строка сверху — заголовок. Если сверху текст (маркер в конце
+    # файла), пропускать нечего: иначе теряется последний раздел.
     skip = set()
     for j in range(i - 1, -1, -1):
+        if not lines[j].strip():
+            continue
         if H.match(lines[j]):
             skip.add(j)
-            break
+        break
     items = []
     for j, l in enumerate(lines):
         if flags[j] or j in skip or i <= j < end:
@@ -90,7 +94,7 @@ def cmd_toc(doc):
             continue
         title = m.group(2).strip()
         pad = "  " if len(m.group(1)) == 3 else ""
-        items.append(pad + "- [" + title + "](#" + slug(title) + ")")
+        items.append(pad + "- [" + title.replace(chr(96), "") + "](#" + slug(title) + ")")
     lines[i + 1:end] = [""] + items + [""]
     wd.write_lines(p, lines, eol)
     print(p.name + " [toc]: " + str(len(items)) + " пунктов")

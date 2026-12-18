@@ -1,9 +1,19 @@
 # ISSUES.md — открытые проблемы
 
+> **Обновлено:** 2026-12-18 · **Блоков:** 3
+
 > Только открытые. Закрытые — в `PROGRESS.md`.
 > Технический долг — в `PLAN.md`.
 
 ---
+
+<!-- b:tldr -->
+## ⚡ Коротко
+
+- **Открыто:** И-1, И-2, И-3 — наблюдения и долг; И-8 — 🔴 функциональный дефект.
+- **Горит:** И-8 — web-диалог переупаковки вызывает отсутствующий эндпоинт (ТД-100 в PLAN).
+- **Архив:** И-0, И-4…И-7 решены; ниже датированные заметки и отложенные девайс-чеки.
+- **Техдолг:** не здесь — [PLAN.md](PLAN.md), блок techdebt.
 
 <!-- b:open -->
 ## Открытые
@@ -63,45 +73,48 @@
 ---
 
 ### И-8. Web: диалог переупаковки вызывает отсутствующий эндпоинт
-Статус: 🔴 открыт (функциональный дефект)
-Найдено: 2026-12-18, docs/triage — сверка по коду.
-Симптом: в web есть `RepackSamplesDialog.tsx`, вызов в `api/shipments.ts`, вход в `ShipmentDetailPage.tsx`; действие обрывается ошибкой — эндпоинта под ним нет.
-Причина: grep repack по `backend/apps` пуст, в `ShipmentViewSet` нет action `repack-samples`. Решение 1.115 принято, реализация отложена (статус 1.124 исправлен).
-Что делать: backend-пачка — action `repack-samples` (перенос части проб в транспортную тару, `Sample.id` сохраняется, меняется `container_id`, аудит обеих тар). Либо снять кнопку в web до реализации.
-Файлы: `backend/apps/picking/views.py`, `web/src/components/RepackSamplesDialog.tsx`, `web/src/api/shipments.ts`.
-Связано: DECISIONS 1.115 / 1.124, PLAN ТД-100, PLAN mobile-repack ⛔.
+**Статус:** 🔴 открыт (функциональный дефект)
+**Найдено:** 2026-12-18, docs/triage — сверка по коду.
+**Симптом:** в web есть `RepackSamplesDialog.tsx`, вызов в `api/shipments.ts`, вход в `ShipmentDetailPage.tsx`; действие обрывается ошибкой — эндпоинта под ним нет.
+**Причина:** grep repack по `backend/apps` пуст, в `ShipmentViewSet` нет action `repack-samples`. Решение 1.115 принято, реализация отложена (статус 1.124 исправлен).
+**Что делать:** backend-пачка — action `repack-samples` (перенос части проб в транспортную тару, `Sample.id` сохраняется, меняется `container_id`, аудит обеих тар). Либо снять кнопку в web до реализации.
+**Файлы:** `backend/apps/picking/views.py`, `web/src/components/RepackSamplesDialog.tsx`, `web/src/api/shipments.ts`.
+**Связано:** DECISIONS 1.115 / 1.124, PLAN ТД-100, PLAN mobile-repack ⛔.
+
 <!-- b:archive -->
 ## Решённые (архив)
 
 ### И-0. Git не работал через HTTPS (schannel)
 
-**Статус:** 🟢 решено переходом на SSH через порт 443.И-4. `apps/samples/views.py` encrypt action — 4 бага (починено в 6f-1-pre)
-Статус: 🟢 решено (2026-11-17)
-Симптом: Кнопка «Зашифровать» отдавала 500 всем пользователям.
-Причина: `log_audit` импортировался из `models` вместо `services`; отсутствовал импорт `transaction`; устаревшая константа `ORDER_TYPE_CODED`.
-Решение: Исправлены импорты, добавлен `transaction`, обновлена константа на `TYPE_CODED`.
-Файлы:`apps/samples/views.py`.
+**Статус:** 🟢 решено переходом на SSH через порт 443.
 
-И-5. RBAC для encrypt — worker мог шифровать пробы
-Статус: 🟢 решено (2026-11-17)
-Симптом: Worker получал 200 OK при POST на `/samples/{id}/encrypt/`, хотя должен был получить 403.
-Причина: `SampleViewSet.get_permissions()` перебивал `permission_classes=[IsManagerOrAdmin]` из `@action` и возвращал `IsWorkerOrHigher` для всех не-GET действий.
-Решение: Добавлен `elif self.action == "encrypt"` в `get_permissions`.
-Файлы:`apps/samples/views.py`.
+### И-4. `apps/samples/views.py` encrypt action — 4 бага (починено в 6f-1-pre)
+**Статус:** 🟢 решено (2026-11-17)
+**Симптом:** Кнопка «Зашифровать» отдавала 500 всем пользователям.
+**Причина:** `log_audit` импортировался из `models` вместо `services`; отсутствовал импорт `transaction`; устаревшая константа `ORDER_TYPE_CODED`.
+**Решение:** Исправлены импорты, добавлен `transaction`, обновлена константа на `TYPE_CODED`.
+**Файлы:** `apps/samples/views.py`.
 
-И-6. Stale-тесты в `storage` и `samples`
-Статус: 🟢 решено (2026-11-17)
-Симптом: `test_sorting.py` ждал старую формулировку `reason`; `test_encryption.py` использовал несуществующую константу `WorkOrder.ORDER_TYPE_CODED`.
-Причина: Тесты не обновлялись после изменений логики в сериях `2.x-sorting` и `2.x-lifecycle`.
-Решение: Обновлены ассерты и константы в тестах.
-Файлы:`apps/storage/tests/test_sorting.py`, `apps/samples/tests/test_encryption.py`.
+### И-5. RBAC для encrypt — worker мог шифровать пробы
+**Статус:** 🟢 решено (2026-11-17)
+**Симптом:** Worker получал 200 OK при POST на `/samples/{id}/encrypt/`, хотя должен был получить 403.
+**Причина:** `SampleViewSet.get_permissions()` перебивал `permission_classes=[IsManagerOrAdmin]` из `@action` и возвращал `IsWorkerOrHigher` для всех не-GET действий.
+**Решение:** Добавлен `elif self.action == "encrypt"` в `get_permissions`.
+**Файлы:** `apps/samples/views.py`.
 
-И-7. 6a-fix2: Label ячейки отображался как заглушка "Ячейка #N"
-Статус: 🟢 решено (в рамках 6e-1, 2026-11-17)
-Симптом: После сканирования QR ячейки на экране оцифровки отображался временный label вместо реального адреса.
-Причина: Отсутствовал запрос к API для получения `full_address` ячейки.
-Решение: В `OcrNewScreen._scanCell()` добавлен запрос `GET /storage/cells/{id}/` и обновление стейта реальным `full_address`.
-Файлы: `mobile/lib/screens/ocr_new_screen.dart`.
+### И-6. Stale-тесты в `storage` и `samples`
+**Статус:** 🟢 решено (2026-11-17)
+**Симптом:** `test_sorting.py` ждал старую формулировку `reason`; `test_encryption.py` использовал несуществующую константу `WorkOrder.ORDER_TYPE_CODED`.
+**Причина:** Тесты не обновлялись после изменений логики в сериях `2.x-sorting` и `2.x-lifecycle`.
+**Решение:** Обновлены ассерты и константы в тестах.
+**Файлы:** `apps/storage/tests/test_sorting.py`, `apps/samples/tests/test_encryption.py`.
+
+### И-7. 6a-fix2: Label ячейки отображался как заглушка "Ячейка #N"
+**Статус:** 🟢 решено (в рамках 6e-1, 2026-11-17)
+**Симптом:** После сканирования QR ячейки на экране оцифровки отображался временный label вместо реального адреса.
+**Причина:** Отсутствовал запрос к API для получения `full_address` ячейки.
+**Решение:** В `OcrNewScreen._scanCell()` добавлен запрос `GET /storage/cells/{id}/` и обновление стейта реальным `full_address`.
+**Файлы:** `mobile/lib/screens/ocr_new_screen.dart`.
 
 ⚠ Устарело (triage, 2026-12-18): строка таблицы техдолга попала в ISSUES. Номер ТД-99 закреплён за [PLAN.md](PLAN.md) блок [techdebt] — чип «уточните» для Н/З текущего. «7 ошибок tsc» ведётся пунктом fix/3.x-tsc-debt-3 в PLAN блок [roadmap]. Канон техдолга — PLAN.md.
 
@@ -208,3 +221,29 @@
 2026-12-17 — наблюдение: список проб стал пустым после F5 (кейс фото 4 серии bulk); после list-sync не воспроизводился. При рецидиве — замер порядка эффектов префилла, не гипотезы.
 
 <!-- toc:auto -->
+
+- [⚡ Коротко](#коротко)
+- [Открытые](#открытые)
+  - [И-1. RULES.md и TEMPLATES.md не покрывают проектную фазу](#и-1-rulesmd-и-templatesmd-не-покрывают-проектную-фазу)
+  - [И-2. Не определён формат legacy_data для старых этикеток](#и-2-не-определён-формат-legacy_data-для-старых-этикеток)
+  - [И-3. .vscode/settings.json — противоречие .gitignore и PROJECT.md](#и-3-vscodesettingsjson-противоречие-gitignore-и-projectmd)
+  - [И-8. Web: диалог переупаковки вызывает отсутствующий эндпоинт](#и-8-web-диалог-переупаковки-вызывает-отсутствующий-эндпоинт)
+- [Решённые (архив)](#решённые-архив)
+  - [И-0. Git не работал через HTTPS (schannel)](#и-0-git-не-работал-через-https-schannel)
+  - [И-4. apps/samples/views.py encrypt action — 4 бага (починено в 6f-1-pre)](#и-4-appssamplesviewspy-encrypt-action-4-бага-починено-в-6f-1-pre)
+  - [И-5. RBAC для encrypt — worker мог шифровать пробы](#и-5-rbac-для-encrypt-worker-мог-шифровать-пробы)
+  - [И-6. Stale-тесты в storage и samples](#и-6-stale-тесты-в-storage-и-samples)
+  - [И-7. 6a-fix2: Label ячейки отображался как заглушка "Ячейка #N"](#и-7-6a-fix2-label-ячейки-отображался-как-заглушка-ячейка-n)
+- [2026-12-04 — PROJECT.md обрезан](#2026-12-04-projectmd-обрезан)
+- [2026-12-04 — карточка PROJECT.md восстановлена](#2026-12-04-карточка-projectmd-восстановлена)
+- [2026-12-04 — канон карточки — docs/PROJECT.md](#2026-12-04-канон-карточки-docsprojectmd)
+- [2026-12-04 — девайс-чек zones-create-mobile отложен](#2026-12-04-девайс-чек-zones-create-mobile-отложен)
+- [2026-12-04 — девайс-чек mobile-place-card отложен](#2026-12-04-девайс-чек-mobile-place-card-отложен)
+- [2026-12-04 — девайс-чек mobile-sorting-helper отложен](#2026-12-04-девайс-чек-mobile-sorting-helper-отложен)
+- [2026-12-04 — девайс-чек mobile-smart-suggestions отложен](#2026-12-04-девайс-чек-mobile-smart-suggestions-отложен)
+- [2026-12-04 — девайс-чек mobile-sample-registry отложен](#2026-12-04-девайс-чек-mobile-sample-registry-отложен)
+- [2026-12-05 — девайс-чек mobile-print-batches отложен](#2026-12-05-девайс-чек-mobile-print-batches-отложен)
+- [2026-12-05 — девайс-чек mobile-zones-edit отложен](#2026-12-05-девайс-чек-mobile-zones-edit-отложен)
+- [2026-12-07 — миграция 0015 на второй машине](#2026-12-07-миграция-0015-на-второй-машине)
+- [2026-12-07 — девайс-чек миграции SQLite v10 отложен](#2026-12-07-девайс-чек-миграции-sqlite-v10-отложен)
+- [2026-12-07 — офлайн-создание ячейки: клиент не шлёт full_address](#2026-12-07-офлайн-создание-ячейки-клиент-не-шлёт-full_address)

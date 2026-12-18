@@ -275,6 +275,35 @@ def test_dedup_ignores_short_lines():
 
 
 
+def test_toc_keeps_last_heading_when_marker_at_eof():
+    doc = chr(10).join(["# T.md", "", "## Раздел один", "Текст.", "", "## Раздел два", "Текст.", "", "<!-- toc:auto -->", ""])
+    root = make_root({"T.md": doc})
+    rc, _ = run(root, lambda: st.cmd_toc("T"))
+    assert rc == 0
+    lines = (root / "docs" / "T.md").read_text(encoding="utf-8").split(chr(10))
+    i, end = st.after_toc(lines)
+    r = chr(10).join(lines[i + 1:end])
+    assert "Раздел один" in r and "Раздел два" in r
+
+def test_toc_skips_own_nav_heading():
+    doc = chr(10).join(["# T.md", "", "<!-- b:nav -->", "## Оглавление", "<!-- toc:auto -->", "", "<!-- b:body -->", "## Раздел", "Текст.", ""])
+    root = make_root({"T.md": doc})
+    run(root, lambda: st.cmd_toc("T"))
+    lines = (root / "docs" / "T.md").read_text(encoding="utf-8").split(chr(10))
+    i, end = st.after_toc(lines)
+    r = chr(10).join(lines[i + 1:end])
+    assert "Оглавление" not in r and "Раздел" in r
+
+def test_toc_strips_backticks_in_link_text():
+    doc = chr(10).join(["# T.md", "", "## Серия "+ chr(96) + "2.x" + chr(96), "Текст.", "", "<!-- toc:auto -->", ""])
+    root = make_root({"T.md": doc})
+    run(root, lambda: st.cmd_toc("T"))
+    lines = (root / "docs" / "T.md").read_text(encoding="utf-8").split(chr(10))
+    i, end = st.after_toc(lines)
+    r = chr(10).join(lines[i + 1:end])
+    assert chr(96) not in r
+    assert "Серия 2.x" in r
+
 if __name__ == "__main__":
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
