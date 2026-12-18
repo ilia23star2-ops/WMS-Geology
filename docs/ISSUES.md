@@ -95,7 +95,7 @@
 Решение: В `OcrNewScreen._scanCell()` добавлен запрос `GET /storage/cells/{id}/` и обновление стейта реальным `full_address`.
 Файлы: `mobile/lib/screens/ocr_new_screen.dart`.
 
-| ТД-99 | 7 ошибок tsc на baseline (вне файлов захода): необъявленные поля/типы | низкий | техдолг типов, отдельной пачкой |
+⚠ Устарело (triage, 2026-12-18): строка таблицы техдолга попала в ISSUES. Номер ТД-99 закреплён за [PLAN.md](PLAN.md) блок [techdebt] — чип «уточните» для Н/З текущего. «7 ошибок tsc» ведётся пунктом fix/3.x-tsc-debt-3 в PLAN блок [roadmap]. Канон техдолга — PLAN.md.
 
 
 ## 2026-12-04 — PROJECT.md обрезан
