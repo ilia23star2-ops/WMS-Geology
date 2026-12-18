@@ -382,6 +382,8 @@ USAGE = """wms-docs <cmd> [args]
   lint                       — целостность доков (заголовки/дубли)
   verify                     — базовые доки читаются и целы
   handoff <серия> <пачка> <ветка> — блок переноса чата
+  toc <doc>                  — оглавление по заголовкам вне кода
+  header <doc>               — строка «Обновлено · Блоков» в шапке
 """
 
 
@@ -421,6 +423,12 @@ def main(argv):
         return cmd_verify()
     if c == "handoff" and len(argv) == 4:
         return cmd_handoff(*argv[1:4])
+    if c == "toc" and len(argv) == 2:
+        import wms_docs_style as st
+        return st.cmd_toc(argv[1])
+    if c == "header" and len(argv) == 2:
+        import wms_docs_style as st
+        return st.cmd_header(argv[1])
     sys.stdout.write(USAGE)
     return 1
 

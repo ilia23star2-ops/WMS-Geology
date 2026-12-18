@@ -1,0 +1,157 @@
+"""Тесты оформления доков (docs-style, П2).
+
+Запуск: python scripts/test_wms_docs_style.py (или pytest).
+Временные папки через tempfile — без /tmp (грабля MSYS2/Windows).
+"""
+import sys
+import tempfile
+import io
+import contextlib
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import wms_docs as wd
+import wms_docs_style as st
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
+
+DOC = """# T.md — тест
+
+> Описание карточки.
+
+<!-- b:nav -->
+## Оглавление
+<!-- toc:auto -->
+
+<!-- b:body -->
+## Раздел один
+Текст.
+
+### Подраздел
+Текст.
+
+```markdown
+## Внутри кода
+```
+"""
+
+DOC_HEADER = """# H.md — тест
+
+> Описание.
+> **Обновлено:** 2020-01-01 · **Блоков:** 0
+
+<!-- b:one -->
+## Один
+Текст.
+
+<!-- b:two -->
+## Два
+Текст.
+"""
+
+
+def make_root(texts, eol="\n"):
+    root = Path(tempfile.mkdtemp())
+    for name, text in texts.items():
+        p = root / "docs" / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text.replace("\n", eol), encoding="utf-8")
+    return root
+
+
+def run(root, fn):
+    """Подменяет repo_root, гоняет fn, возвращает (код, вывод)."""
+    old = wd.repo_root
+    wd.repo_root = lambda: root
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            rc = fn()
+    finally:
+        wd.repo_root = old
+    return rc, buf.getvalue()
+
+
+def region(path):
+    lines = path.read_text(encoding="utf-8").split("\n")
+    i, end = st.after_toc(lines)
+    return "\n".join(lines[i + 1:end])
+
+
+def test_toc_skips_fenced_headings():
+    root = make_root({"T.md": DOC})
+    rc, _ = run(root, lambda: st.cmd_toc("T"))
+    assert rc == 0
+    r = region(root / "docs" / "T.md")
+    assert "Раздел один" in r
+    assert "Подраздел" in r
+    assert "Внутри кода" not in r
+
+
+def test_toc_idempotent():
+    root = make_root({"T.md": DOC})
+    run(root, lambda: st.cmd_toc("T"))
+    first = (root / "docs" / "T.md").read_text(encoding="utf-8")
+    run(root, lambda: st.cmd_toc("T"))
+    second = (root / "docs" / "T.md").read_text(encoding="utf-8")
+    assert first == second
+
+
+def test_toc_without_marker_refuses():
+    root = make_root({"T.md": "# T.md\n\n## Раздел\nТекст.\n"})
+    p = root / "docs" / "T.md"
+    before = p.read_text(encoding="utf-8")
+    rc, _ = run(root, lambda: st.cmd_toc("T"))
+    assert rc == 1
+    assert p.read_text(encoding="utf-8") == before
+
+
+def test_header_rewrites_date_and_count():
+    root = make_root({"H.md": DOC_HEADER})
+    rc, _ = run(root, lambda: st.cmd_header("H"))
+    assert rc == 0
+    text = (root / "docs" / "H.md").read_text(encoding="utf-8")
+    assert "**Блоков:** 2" in text
+    assert "2020-01-01" not in text
+    assert wd.today() in text
+
+
+def test_header_inserts_when_absent():
+    root = make_root({"H.md": "# H.md — тест\n\n<!-- b:one -->\n## Один\nТекст.\n"})
+    rc, _ = run(root, lambda: st.cmd_header("H"))
+    assert rc == 0
+    lines = (root / "docs" / "H.md").read_text(encoding="utf-8").split("\n")
+    assert lines[0].startswith("# H.md")
+    assert any(l.startswith("> **Обновлено:**") for l in lines[:5])
+
+
+def test_toc_preserves_crlf():
+    root = make_root({"T.md": DOC}, eol="\r\n")
+    run(root, lambda: st.cmd_toc("T"))
+    raw = (root / "docs" / "T.md").read_bytes()
+    assert b"\r\n" in raw
+    assert raw.count(b"\n") == raw.count(b"\r\n")
+
+
+if __name__ == "__main__":
+    fns = [(n, f) for n, f in sorted(globals().items())
+           if n.startswith("test_") and callable(f)]
+    bad = 0
+    for n, f in fns:
+        try:
+            f()
+            print("OK   " + n)
+        except AssertionError as e:
+            bad += 1
+            print("FAIL " + n + ": " + str(e))
+    print("===== ИТОГ =====")
+    if bad:
+        print("❌ " + str(bad) + " из " + str(len(fns)) + " упало")
+    else:
+        print("✅ " + str(len(fns)) + " passed")
+    sys.exit(1 if bad else 0)
