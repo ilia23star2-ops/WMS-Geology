@@ -96,7 +96,6 @@ ios/Runner/GeneratedPluginRegistrant.*
 
 # --- IDE ---
 .vscode/*
-!.vscode/settings.json
 !.vscode/extensions.json
 !.vscode/launch.json
 .idea/
