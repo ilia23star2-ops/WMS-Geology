@@ -382,8 +382,23 @@ USAGE = """wms-docs <cmd> [args]
   lint                       — целостность доков (заголовки/дубли)
   verify                     — базовые доки читаются и целы
   handoff <серия> <пачка> <ветка> — блок переноса чата
+  toc <doc>                  — оглавление по заголовкам вне кода
+  header <doc>               — строка «Обновлено · Блоков» в шапке
+  style [doc]                — оформление: стены текста, код без языка, даты
+  topics                     — навигатор по тегам тем
+  links [doc]                — битые относительные ссылки + обратные
+  dedup                      — одинаковые строки в разных доках
 """
 
+
+def _style():
+    # Ленивый импорт модуля оформления: каталог скрипта добавляем в sys.path явно,
+    # иначе запуск из корня репозитория падает ModuleNotFoundError.
+    d = str(Path(__file__).resolve().parent)
+    if d not in sys.path:
+        sys.path.insert(0, d)
+    import wms_docs_style
+    return wms_docs_style
 
 def main(argv):
     try:
@@ -421,6 +436,24 @@ def main(argv):
         return cmd_verify()
     if c == "handoff" and len(argv) == 4:
         return cmd_handoff(*argv[1:4])
+    if c == "toc" and len(argv) == 2:
+        st = _style()
+        return st.cmd_toc(argv[1])
+    if c == "header" and len(argv) == 2:
+        st = _style()
+        return st.cmd_header(argv[1])
+    if c == "style":
+        st = _style()
+        return st.cmd_style(argv[1] if len(argv) == 2 else None)
+    if c == "topics" and len(argv) == 1:
+        st = _style()
+        return st.cmd_topics()
+    if c == "links":
+        st = _style()
+        return st.cmd_links(argv[1] if len(argv) == 2 else None)
+    if c == "dedup" and len(argv) == 1:
+        st = _style()
+        return st.cmd_dedup()
     sys.stdout.write(USAGE)
     return 1
 
