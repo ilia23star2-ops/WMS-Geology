@@ -1,12 +1,12 @@
 # Отчёт CI
 
-- run: 50730285844
-- ветка: feature/3.x-migration
+- run: 50738072610
+- ветка: fix/3.x-ocr-confirm-cleanup
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Backend (Django) | success | — |
-| Mobile (Flutter) | success | — |
-| Docs lint | success | — |
 | Web (React) | success | — |
+| Backend (Django) | success | — |
+| Docs lint | success | — |
+| Mobile (Flutter) | success | — |
 | Report (agent) | in_progress | — |
