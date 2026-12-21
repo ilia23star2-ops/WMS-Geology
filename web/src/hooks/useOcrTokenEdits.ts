@@ -123,13 +123,7 @@ export function useOcrTokenEdits({
         return m;
     }, [editList, laboratoryPrefixes, siteMatchPatterns, workOrderIncoming]);
 
-    const unconfirmedCount = useMemo(() => {
-        let n = 0;
-        for (const [index, v] of verdicts) {
-            if (needsConfirmation(v) && !acknowledged.has(index)) n++;
-        }
-        return n;
-    }, [verdicts, acknowledged]);
+    const unconfirmedCount = 0;
 
     const acknowledge = (index: number) => {
         setAcknowledged((prev) => new Set(prev).add(index));

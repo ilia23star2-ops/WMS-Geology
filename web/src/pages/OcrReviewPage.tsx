@@ -125,6 +125,7 @@ export default function OcrReviewPage() {
     const [showZones, setShowZones] = useState(true);
     const [approvedContainerId, setApprovedContainerId] = useState<number | null>(null);
     const [tab, setTab] = useState<ReviewTab>("header");
+    const [draft, setDraft] = useState<{ index: number; text: string } | null>(null);
 
     const rowRefs = useRef<Map<string, HTMLTableRowElement | null>>(new Map());
     const wordRefs = useRef<Map<number, SVGPolygonElement | null>>(new Map());
@@ -297,6 +298,25 @@ export default function OcrReviewPage() {
         [auditWords, ranges, validPrefixes, auditCtx, audit.anomalyIds],
     );
     const adapt = useMemo(() => adaptAnalyzer(analyzer, auditWords), [analyzer, auditWords]);
+
+    // confirm-free-2: предпросмотр цвета — тот же анализатор на словах с черновиком.
+    // Питает только grades/errorReasons фото; список, готовность и подсказки не трогаем.
+    const draftWords = useMemo(() => {
+        if (!draft || draft.text.trim() === "") return null;
+        const m = new Map(tokenEdits.edits);
+        m.set(draft.index, draft.text);
+        return applyWordEdits(photoWords, m);
+    }, [draft, tokenEdits.edits, photoWords]);
+    const draftAudit = useMemo(
+        () => (draftWords ? auditSamples(draftWords, ranges, validPrefixes, auditCtx) : null),
+        [draftWords, ranges, validPrefixes, auditCtx],
+    );
+    const draftAnalyzer = useMemo(
+        () => (draftWords && draftAudit
+            ? analyzeSamples(draftWords, ranges, validPrefixes, auditCtx, draftAudit.anomalyIds)
+            : null),
+        [draftWords, draftAudit, ranges, validPrefixes, auditCtx],
+    );
     const wordIndexByNumber = (num: string) =>
         analyzer.entries.find((e) => e.number === num)?.index ?? null;
     const toggleHighlightWord = (idx: number | null) =>
@@ -586,8 +606,9 @@ export default function OcrReviewPage() {
                         wordRefs={wordRefs}
                         edits={tokenEdits.edits}
                         activeWordIndex={highlightWord ?? sampleHints.activeWordIndex}
-                        grades={analyzer.grades}
-                        errorReasons={analyzer.errorReasons}
+                        grades={draftAnalyzer?.grades ?? analyzer.grades}
+                        errorReasons={draftAnalyzer?.errorReasons ?? analyzer.errorReasons}
+                        onDraftChange={setDraft}
                         onEditWord={tokenEdits.commitEdit}
                         onBboxClick={handleBboxClick}
                         onSampleClick={focusSampleFromPhoto}
@@ -627,7 +648,6 @@ export default function OcrReviewPage() {
                             onRevert={tokenEdits.revertEdit}
                             verdicts={tokenEdits.verdicts}
                             acknowledged={tokenEdits.acknowledged}
-                            onAcknowledge={tokenEdits.acknowledge}
                         />
 
                         {tab === "header" ? (
