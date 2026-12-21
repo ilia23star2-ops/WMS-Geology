@@ -23,7 +23,7 @@
 **Активная серия:** `feature/3.x-migration` (OCR, переоткрыта 2026-11-13).
 **Ветка:** `feature/3.x-migration`.
 
-**Текущий заход:** confirm-free + edit-replace + confirm-cleanup + single-canon + prefix-align закрыты 2026-12-21 (мержи 1441c08, 813e4c3, 5412f33, 2e446b8, 8462792); очередь: rule-key → learned-ui → rawinput-source → prefill-order → rule-types → apply-order → header-zones → zones-ui → docs-debt. Серия «универсальная система ошибок» — решение 1.146. Топология: mobile-create-ux и mobile-tree-description отложены до планшета.
+**Текущий заход:** confirm-free + edit-replace + confirm-cleanup + single-canon + prefix-align + rule-key закрыты 2026-12-21 (мержи 1441c08, 813e4c3, 5412f33, 2e446b8, 8462792, 232cd5f); очередь: learned-ui → rawinput-source → prefill-order → rule-types → apply-order → header-zones → zones-ui → docs-debt. Серия «универсальная система ошибок» — решение 1.146. Топология: mobile-create-ux и mobile-tree-description отложены до планшета.
 Остаток OCR: очередь в PLAN.md; аудит синхронизации 2026-12-21 завёл три пачки и И-9.
 
 **Тесты (замерено 2026-11-23, run.sh all на рабочем ПК):**
@@ -33,6 +33,7 @@
 
 ### Закрыто в серии OCR (последнее сверху)
 
+- **rule-key** ✅ ca6d8f8 — ключ правила памяти из трёх полей; конфликтующие пары не перезаписываются; счётчик backend уточнён до 1214 (прежний 1182 был stale). И-10 закрыт.
 - **prefix-align** ✅ 8462792 — голова номера срезом по длине префикса; PRSO6501077 → PNS06501077 без ручной правки; +4 теста.
 - **single-canon** ✅ 2e446b8 — счётчики терпят двойников OCR через confusableEqual; полная консолидация канонов отклонена (1.145).
 - **confirm-cleanup** ✅ 5412f33 — мёртвый код подтверждений удалён: acknowledged, acknowledge, unconfirmedCount, edits_confirmed, модуль ackStorage. Хук 275 → 241 строка.
@@ -164,18 +165,17 @@
 
 <!-- b:queue -->
 ## [очередь]
-1. rule-key — ключ правила включает resolved_value (И-10).
-2. learned-ui — экран правил: посмотреть, откатить, забанить.
-3. rawinput-source — rawInput из трёх источников, слабый дедуп (аудит 2026-12-21).
-4. prefill-order — два префилла, перезапись правок (И-9).
-5. rule-types — типы правил: символ, префикс, токен, шаблон.
-6. apply-order — приоритет справочник > токен > префикс > символ.
-7. header-zones — авто-зоны шапки (формат обсудить на старте).
-8. zones-ui — компактная панель зон (эскиз обсудить на старте).
-9. docs-debt — хвосты аудита.
+1. learned-ui — экран правил: посмотреть, откатить, забанить.
+2. rawinput-source — rawInput из трёх источников, слабый дедуп (аудит 2026-12-21).
+3. prefill-order — два префилла, перезапись правок (И-9).
+4. rule-types — типы правил: символ, префикс, токен, шаблон.
+5. apply-order — приоритет справочник > токен > префикс > символ.
+6. header-zones — авто-зоны шапки (формат обсудить на старте).
+7. zones-ui — компактная панель зон (эскиз обсудить на старте).
+8. docs-debt — хвосты аудита.
 
 <!-- b:counters gen -->
-backend 1182 · web 590 · mobile 603 · tsc 7 · 2026-12-21
+backend 1214 · web 590 · mobile 603 · tsc 7 · 2026-12-21
 <!-- b:log -->
 
 Лог состояний перенесён в PROGRESS, блок [хроника] (migration-a, 2026-12-17). Ничего не удалено.
