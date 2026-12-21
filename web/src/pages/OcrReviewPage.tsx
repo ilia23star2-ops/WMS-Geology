@@ -438,10 +438,9 @@ export default function OcrReviewPage() {
             anomalyCount: audit.anomalyIds.length,
             duplicateCount: audit.duplicateNumbers.length,
             notOnPhotoCount: adapt.notOnPhotoIds.length,
-            unconfirmedEditCount: tokenEdits.unconfirmedCount,
         }),
         [siteName, researchTypeName, workOrderCoded, containerTypeName,
-            task, containerNumber, ranges.length, audit, tokenEdits.unconfirmedCount, zoneDrawing.rereadValues],
+            task, containerNumber, ranges.length, audit, zoneDrawing.rereadValues],
     );
     const issuesByKey = useMemo(() => readinessByKey(readiness), [readiness]);
 
@@ -647,7 +646,6 @@ export default function OcrReviewPage() {
                             edits={tokenEdits.editList}
                             onRevert={tokenEdits.revertEdit}
                             verdicts={tokenEdits.verdicts}
-                            acknowledged={tokenEdits.acknowledged}
                         />
 
                         {tab === "header" ? (

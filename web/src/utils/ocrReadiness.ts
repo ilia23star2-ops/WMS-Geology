@@ -33,8 +33,6 @@ export interface ReadinessInput {
     anomalyCount: number;
     duplicateCount?: number;
     notOnPhotoCount?: number;
-    /** Сколько правок отличаются от фото и ещё не подтверждены человеком. */
-    unconfirmedEditCount?: number;
 }
 
 export type ReadinessTone = "success" | "warning" | "error";
@@ -62,7 +60,6 @@ export function checkReadiness(i: ReadinessInput): Readiness {
     const photoCn = i.photoContainerNumber;
     const dupCount = i.duplicateCount ?? 0;
     const notOnPhoto = i.notOnPhotoCount ?? 0;
-    const unconfirmed = i.unconfirmedEditCount ?? 0;
     const photoCnMatches =
         photoCn !== null &&
         normalizeContainerNumber(photoCn) === normalizeContainerNumber(i.containerNumber);
@@ -125,13 +122,6 @@ export function checkReadiness(i: ReadinessInput): Readiness {
             ok: dupCount === 0,
             required: true,
             hint: `одинаковых номеров: ${dupCount} — удали лишнюю строку`,
-        },
-        {
-            key: "edits_confirmed",
-            label: "Правки, отличные от фото, подтверждены",
-            ok: unconfirmed === 0,
-            required: true,
-            hint: `не подтверждено: ${unconfirmed} — сверь номер с фото и нажми «Подтвердить»`,
         },
         {
             key: "photo_match",
