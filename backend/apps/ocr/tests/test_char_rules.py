@@ -62,3 +62,25 @@ def test_sample_char_choice_valid(user):
     learn_char_pairs([{'original': 'KBS1S9', 'clean': 'KBS159'}], user)
     entry = OcrMemoryEntry.objects.get(zone_type='sample_char')
     entry.full_clean()
+
+@pytest.mark.django_db
+def test_learn_conflict_creates_separate_rows(user):
+    # rule-key (И-10): конфликтующая пара не перезаписывает накопленную.
+    learn_char_pairs([{'original': 'KBS1O9', 'clean': 'KBS109'}], user)
+    learn_char_pairs([{'original': 'KBS1O9', 'clean': 'KBS109'}], user)
+    learn_char_pairs([{'original': 'KBS1O9', 'clean': 'KBS199'}], user)
+    assert OcrMemoryEntry.objects.filter(zone_type='sample_char', raw_token='O').count() == 2
+    strong = OcrMemoryEntry.objects.get(zone_type='sample_char', raw_token='O', resolved_value='0')
+    assert strong.hit_count == 2
+    weak = OcrMemoryEntry.objects.get(zone_type='sample_char', raw_token='O', resolved_value='9')
+    assert weak.hit_count == 1
+
+
+@pytest.mark.django_db
+def test_applied_picks_strongest_on_conflict(user):
+    # rule-key (И-10): наружу отдаём пару с большим hit_count; слабая не отравляет.
+    for _ in range(5):
+        learn_char_pairs([{'original': 'KBS1O9', 'clean': 'KBS109'}], user)
+    for _ in range(3):
+        learn_char_pairs([{'original': 'KBS1O9', 'clean': 'KBS199'}], user)
+    assert applied_char_pairs() == {'O': '0'}

@@ -17,14 +17,20 @@ def test_memory_entry_created_with_defaults():
 
 
 @pytest.mark.django_db
-def test_memory_entry_unique_zone_plus_raw():
+def test_memory_entry_unique_zone_raw_value():
+    # rule-key (И-10): ключ — тройка (zone, raw, resolved); разные значения
+    # одного токена легальны, дубль полной тройки — нет.
     OcrMemoryEntry.objects.create(
         zone_type='site', raw_token='TST', resolved_value='TST',
     )
+    other = OcrMemoryEntry.objects.create(
+        zone_type='site', raw_token='TST', resolved_value='OTHER',
+    )
+    assert other.pk is not None
     with pytest.raises(IntegrityError):
         with transaction.atomic():
             OcrMemoryEntry.objects.create(
-                zone_type='site', raw_token='TST', resolved_value='OTHER',
+                zone_type='site', raw_token='TST', resolved_value='TST',
             )
 
 

@@ -38,26 +38,32 @@ def learn_char_pairs(edits, user=None):
         entry, created = OcrMemoryEntry.objects.get_or_create(
             zone_type=ZONE_CHAR,
             raw_token=p['from'],
+            resolved_value=p['to'],
             defaults={
-                'resolved_value': p['to'],
                 'hit_count': p['count'],
                 'created_by': user,
             },
         )
         if not created:
+            # Конфликтующие пары — отдельные строки: значение не перезаписываем,
+            # иначе одна ошибочная правка отравляет накопленное правило (И-10).
             entry.hit_count += p['count']
-            entry.resolved_value = p['to']
             entry.last_used_at = timezone.now()
-            entry.save(update_fields=['hit_count', 'resolved_value', 'last_used_at'])
+            entry.save(update_fields=['hit_count', 'last_used_at'])
         n += 1
     return n
 
 
 def applied_char_pairs():
-    """Пары с hit_count>=CONFIRM_MIN → словарь {буква: цифра}."""
-    return {
-        e.raw_token: e.resolved_value
-        for e in OcrMemoryEntry.objects.filter(
-            zone_type=ZONE_CHAR, hit_count__gte=CONFIRM_MIN,
-        )
-    }
+    """Пары с hit_count>=CONFIRM_MIN → словарь {буква: цифра}.
+
+    Пар с одной буквой может быть несколько (rule-key): наружу отдаём
+    ту, что набрала больше подтверждений. Контракт «буква → цифра» сохранён.
+    """
+    best = {}
+    rows = OcrMemoryEntry.objects.filter(
+        zone_type=ZONE_CHAR, hit_count__gte=CONFIRM_MIN,
+    ).order_by('-hit_count', '-id')
+    for e in rows:
+        best.setdefault(e.raw_token, e.resolved_value)
+    return best
