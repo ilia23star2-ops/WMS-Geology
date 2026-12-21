@@ -18,6 +18,7 @@ import { rangeNumbers, type SampleWordLink } from "../utils/ocrSampleAudit";
 import {
     bestWordMatch,
     canonNumber,
+    confusableEqual,
     findSimilarHints,
     type SampleHint,
 } from "../utils/ocrSampleHints";
@@ -52,15 +53,16 @@ interface Options {
     photoSampleCount: number;
 }
 
-/** Честные счётчики: сырые строки = ждут ручной правки; не хватает = номера вне списка и вне сырых (заход 6). */
+/** Честные счётчики: сырые строки = ждут ручной правки; не хватает = номера вне списка и вне сырых (заход 6).
+ * Сравнение сырых с недостающими терпит двойников OCR (confusableEqual), иначе счётчик врёт при O/0. */
 export function honestCounts(
     ranges: RangeEntry[],
     photoCount: number,
     missing: string[],
 ): { awaiting: number; covered: number; missingHonest: number; extra: number; parsedCount: number } {
     const raw = ranges.filter((r) => r.prefix === "");
-    const rawKeys = new Set(raw.map((r) => canonNumber(r.rawInput)));
-    const missingHonest = missing.filter((m) => !rawKeys.has(canonNumber(m))).length;
+    const rawTexts = raw.map((r) => r.rawInput);
+    const missingHonest = missing.filter((m) => !rawTexts.some((x) => confusableEqual(x, m))).length;
     const parsedCount = listSampleCount(ranges.filter((r) => r.prefix !== ""));
     const covered = Math.max(0, photoCount - raw.length - missingHonest);
     const extra = Math.max(0, parsedCount - covered);

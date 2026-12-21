@@ -52,4 +52,14 @@ describe("honestCounts", () => {
         expect(hc.extra).toBe(0);
         expect(hc.covered).toBe(1);
     });
+    // Кейс задачи 127: OCR читает ноль как букву O — счётчик не должен врать.
+    it("сырая строка с буквой O покрывает недостающий номер с нулём", () => {
+        const hc = honestCounts([raw("b", "PRSO6501077")], 1, ["PRS06501077"]);
+        expect(hc.missingHonest).toBe(0);
+        expect(hc.awaiting).toBe(1);
+    });
+    it("похожий, но другой номер не считается покрытым", () => {
+        const hc = honestCounts([raw("b", "PRSO6501077")], 2, ["PRS06501078"]);
+        expect(hc.missingHonest).toBe(1);
+    });
 });
