@@ -45,6 +45,15 @@
 **Файлы:** `backend/apps/picking/views.py`, `web/src/components/RepackSamplesDialog.tsx`, `web/src/api/shipments.ts`.
 **Связано:** DECISIONS 1.115 / 1.124, PLAN ТД-100, PLAN mobile-repack ⛔.
 
+
+### И-9. Web: два префилла списка проб расходятся и могут перезаписать правки
+**Статус:** 🔴 открыт (функциональный дефект; гонка не наблюдалась)
+**Найдено:** 2026-12-21 — аудит синхронизации фото и списка.
+**Симптом:** useOcrTaskPrefill и эффект samplesPrefilled в OcrReviewPage оба пишут список оптом и разбирают фото разными наборами префиксов.
+**Причина:** useOcrTaskPrefill:82 без кодов участков против OcrReviewPage:104-107 с ними; useOcrTaskPrefill:83 зовёт анализатор без зон — список пустой (доказано диагностикой); ранний return на строке 68 не ставит prefilled, эффект может отработать поверх правок.
+**Что делать:** один источник префилла, один набор validPrefixes, guard от перезаписи. Пачка fix/3.x-ocr-prefill-order.
+**Файлы:** web/src/hooks/useOcrTaskPrefill.ts, web/src/pages/OcrReviewPage.tsx.
+
 <!-- b:archive -->
 ## Решённые (архив)
 
