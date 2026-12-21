@@ -14,6 +14,7 @@ import OcrReviewPage from "./pages/OcrReviewPage";
 import OcrBatchesPage from "./pages/OcrBatchesPage";
 import OcrSessionPage from "./pages/OcrSessionPage";
 import OcrBatchDetailPage from "./pages/OcrBatchDetailPage";
+import LearnedRulesPage from "./pages/LearnedRulesPage";
 
 // Ленивая загрузка страниц
 const LoginPage = lazy(() => import("./pages/LoginPage"));
@@ -93,6 +94,7 @@ function AppRoutes() {
                         <Route path="/ocr/session" element={<OcrSessionPage />} />
                         <Route path="/ocr/batches" element={<OcrBatchesPage />} />
                         <Route path="/ocr/batches/:id" element={<OcrBatchDetailPage />} />
+                        <Route path="/ocr/learned" element={<LearnedRulesPage />} />
                         <Route path="/samples" element={<SamplesPage />} />
                         <Route path="/shipments" element={<ShipmentsPage />} />
                         <Route

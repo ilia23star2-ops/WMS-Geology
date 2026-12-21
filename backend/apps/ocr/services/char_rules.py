@@ -67,3 +67,36 @@ def applied_char_pairs():
     for e in rows:
         best.setdefault(e.raw_token, e.resolved_value)
     return best
+
+def list_char_rules():
+    """Все пары sample_char с метаданными для экрана управления (learned-ui).
+
+    В отличие от applied_char_pairs, отдаёт все пары, включая ниже порога
+    и конфликтующие: экрану нужна полная картина, а не только применённые.
+    """
+    applied = applied_char_pairs()
+    rows = OcrMemoryEntry.objects.filter(zone_type=ZONE_CHAR).order_by('-hit_count', '-id')
+    return [
+        {
+            'id': e.id,
+            'from': e.raw_token,
+            'to': e.resolved_value,
+            'hit_count': e.hit_count,
+            'applied': applied.get(e.raw_token) == e.resolved_value,
+            'created_by': e.created_by.username if e.created_by else None,
+            'created_at': e.created_at.isoformat(),
+            'last_used_at': e.last_used_at.isoformat() if e.last_used_at else None,
+        }
+        for e in rows
+    ]
+
+
+def reset_char_rule(rule_id):
+    """Обнуляет hit_count пары: правило падает ниже порога и не применяется.
+
+    Откат без миграции (learned-ui, решение А): строка сохраняется,
+    история не теряется. Возвращает True, если правило найдено и сброшено.
+    """
+    return OcrMemoryEntry.objects.filter(
+        zone_type=ZONE_CHAR, id=rule_id,
+    ).update(hit_count=0) == 1
