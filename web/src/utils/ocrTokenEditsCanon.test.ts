@@ -43,3 +43,19 @@ describe("makeRawRows / findStaleRange (заход 5)", () => {
         expect(findStaleRange([rawRange("KBE11-012123")], "QQQ999", "KBS999999999")).toBeUndefined();
     });
 });
+describe("canon OCR-двойники O/0 и I/1 (задача 127)", () => {
+    it("правка находит сырую строку: в слове буква O, в строке ноль", () => {
+        const plan = planSampleEdit([rawRange("PRS06501077")], "PRSO6501077", ["PNS06501077"]);
+        expect(plan.kind).toBe("update");
+    });
+    it("makeRawRows не плодит вторую строку для того же токена с буквой O", () => {
+        expect(makeRawRows(["PRS06501077"], ["PRSO6501077"])).toHaveLength(0);
+    });
+    it("findStaleRange находит строку через двойник O/0", () => {
+        const found = findStaleRange([rawRange("PRS06501077")], "PRSO6501077", "PNS06501077");
+        expect(found?.id).toBe("r1");
+    });
+    it("буква I внутри префикса не сворачивается в единицу", () => {
+        expect(makeRawRows(["ICP123"], ["1CP123"])).toHaveLength(1);
+    });
+});
