@@ -1,12 +1,12 @@
 # Отчёт CI
 
-- run: 50787956305
-- ветка: feature/3.x-migration
+- run: 50795016278
+- ветка: fix/3.x-ocr-learned-ui
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Docs lint | success | — |
+| Mobile (Flutter) | success | — |
 | Backend (Django) | success | — |
 | Web (React) | success | — |
-| Mobile (Flutter) | success | — |
+| Docs lint | success | — |
 | Report (agent) | in_progress | — |
