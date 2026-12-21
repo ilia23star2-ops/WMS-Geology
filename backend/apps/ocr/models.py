@@ -136,8 +136,8 @@ class OcrMemoryEntry(models.Model):
         ordering = ['-created_at']
         constraints = [
             models.UniqueConstraint(
-                fields=['zone_type', 'raw_token'],
-                name='uniq_ocr_memory_zone_raw',
+                fields=['zone_type', 'raw_token', 'resolved_value'],
+                name='uniq_ocr_memory_zone_raw_value',
             ),
         ]
 
