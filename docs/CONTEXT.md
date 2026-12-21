@@ -23,7 +23,7 @@
 **Активная серия:** `feature/3.x-migration` (OCR, переоткрыта 2026-11-13).
 **Ветка:** `feature/3.x-migration`.
 
-**Текущий заход:** confirm-free + edit-replace + confirm-cleanup + single-canon закрыты 2026-12-21 (мержи 1441c08, 813e4c3, 5412f33, 2e446b8); очередь: rawinput-source → prefill-order → header-zones → zones-ui → learned-ui → docs-debt. Топология: mobile-create-ux и mobile-tree-description отложены до планшета.
+**Текущий заход:** confirm-free + edit-replace + confirm-cleanup + single-canon закрыты 2026-12-21 (мержи 1441c08, 813e4c3, 5412f33, 2e446b8); очередь: prefix-align → rule-key → learned-ui → rawinput-source → prefill-order → rule-types → apply-order → header-zones → zones-ui → docs-debt. Серия «универсальная система ошибок» — решение 1.146. Топология: mobile-create-ux и mobile-tree-description отложены до планшета.
 Остаток OCR: очередь в PLAN.md; аудит синхронизации 2026-12-21 завёл три пачки и И-9.
 
 **Тесты (замерено 2026-11-23, run.sh all на рабочем ПК):**
@@ -163,12 +163,16 @@
 
 <!-- b:queue -->
 ## [очередь]
-1. rawinput-source — rawInput из трёх источников, слабый дедуп (аудит 2026-12-21).
-2. prefill-order — два префилла, перезапись правок (И-9).
-3. header-zones — авто-зоны шапки (формат обсудить на старте).
-4. zones-ui — компактная панель зон (эскиз обсудить на старте).
-5. learned-ui — экран выученных правил.
-6. docs-debt — хвосты аудита.
+1. prefix-align — выравнивание префикса по словарю; лечит PRS→PNS (1.146).
+2. rule-key — ключ правила включает resolved_value (И-10).
+3. learned-ui — экран правил: посмотреть, откатить, забанить.
+4. rawinput-source — rawInput из трёх источников, слабый дедуп (аудит 2026-12-21).
+5. prefill-order — два префилла, перезапись правок (И-9).
+6. rule-types — типы правил: символ, префикс, токен, шаблон.
+7. apply-order — приоритет справочник > токен > префикс > символ.
+8. header-zones — авто-зоны шапки (формат обсудить на старте).
+9. zones-ui — компактная панель зон (эскиз обсудить на старте).
+10. docs-debt — хвосты аудита.
 
 <!-- b:counters gen -->
 backend 1182 · web 586 · mobile 603 · tsc 7 · 2026-12-21
