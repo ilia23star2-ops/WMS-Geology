@@ -471,6 +471,24 @@ RETURNED / CANCELLED / LOST`.
 
 ---
 
+### OCR-память исправлений (3.x-migration)
+
+#### `OcrMemoryEntry`
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `id` | BIGSERIAL PK | |
+| `zone_type` | VARCHAR(32) db_index | `site / research_type / work_order_coded / work_order_incoming / sample_char` |
+| `raw_token` | VARCHAR(120) db_index | канонизированный сырой токен; для `sample_char` — буква |
+| `resolved_value` | VARCHAR(120) | код справочника; для `sample_char` — цифра |
+| `hit_count` | INT UNSIGNED DEFAULT 0 | число подтверждений |
+| `created_by_id` | INT FK → User NULL | кто подтвердил |
+| `created_at` | TIMESTAMPTZ | |
+| `last_used_at` | TIMESTAMPTZ NULL | |
+
+**Уникальность (rule-key, миграция 0007):** `(zone_type, raw_token, resolved_value)` = `uniq_ocr_memory_zone_raw_value`. Конфликтующие пары живут отдельными строками; прежний ключ `(zone_type, raw_token)` (`uniq_ocr_memory_zone_raw`, миграция 0005) снят.
+**Порог применения:** `hit_count >= 2` (`CONFIRM_MIN`); наружу отдаётся лучшая пара по `hit_count` (`applied_char_pairs`).
+
 ### Отложено (серия 2.x+)
 
 #### `SampleDecryption`
