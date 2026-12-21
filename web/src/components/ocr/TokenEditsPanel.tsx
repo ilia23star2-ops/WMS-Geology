@@ -16,15 +16,14 @@ import { editPanelCounts } from "../../utils/panelCounts";
 
 const SEVERITY_COLOR = { info: "#00838F", warning: "#EF6C00", error: "#C62828" } as const;
 
-export default function TokenEditsPanel({ edits, verdicts, acknowledged, onRevert }: {
+export default function TokenEditsPanel({ edits, verdicts, onRevert }: {
     edits: WordEdit[];
     verdicts: Map<number, EditVerdict>;
-    acknowledged: Set<number>;
     onRevert: (index: number) => void;
 }) {
     const [open, setOpen] = useState(false);
     if (edits.length === 0) return null;
-    const counts = editPanelCounts(edits, verdicts, acknowledged);
+    const counts = editPanelCounts(edits, verdicts);
     const severity = "info";
     return (
         <Alert severity={severity}>

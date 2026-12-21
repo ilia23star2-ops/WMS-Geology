@@ -15,27 +15,28 @@ const verdict = (kind: EditVerdict["kind"]): EditVerdict => ({
 });
 
 describe("editPanelCounts", () => {
-    it("все авто-фиксы → auto = total, pending 0", () => {
+    it("все авто-фиксы → auto = total", () => {
         const edits = [edit(1), edit(2)];
         const verdicts = new Map([
             [1, verdict("confusable")],
             [2, verdict("ocr-fix")],
         ]);
-        expect(editPanelCounts(edits, verdicts, new Set())).toEqual({ total: 2, auto: 2, manual: 0, pending: 0 });
+        expect(editPanelCounts(edits, verdicts)).toEqual({ total: 2, auto: 2, manual: 0 });
     });
 
-    it("ручная без подтверждения → manual и pending", () => {
+    it("расхождение с фото считается ручной правкой", () => {
         const edits = [edit(1), edit(2)];
         const verdicts = new Map([
             [1, verdict("confusable")],
             [2, verdict("divergent")],
         ]);
-        expect(editPanelCounts(edits, verdicts, new Set())).toEqual({ total: 2, auto: 1, manual: 1, pending: 1 });
+        expect(editPanelCounts(edits, verdicts)).toEqual({ total: 2, auto: 1, manual: 1 });
     });
 
-    it("подтверждённая ручная → manual без pending", () => {
+    // Было: «подтверждённая ручная → manual без pending». Подтверждения убраны (1.141).
+    it("счётчика «не подтверждено» больше нет", () => {
         const edits = [edit(2)];
         const verdicts = new Map([[2, verdict("divergent")]]);
-        expect(editPanelCounts(edits, verdicts, new Set([2]))).toEqual({ total: 1, auto: 0, manual: 1, pending: 0 });
+        expect(Object.keys(editPanelCounts(edits, verdicts)).sort()).toEqual(["auto", "manual", "total"]);
     });
 });

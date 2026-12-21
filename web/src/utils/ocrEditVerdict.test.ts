@@ -64,18 +64,13 @@ describe("classifyEdit", () => {
     });
 });
 
-describe("готовность с неподтверждёнными правками", () => {
-    it("есть расхождение с фото без подтверждения → блокер", () => {
-        const r = checkReadiness(input({ unconfirmedEditCount: 1 }));
-        expect(r.blockers).toBeGreaterThan(0);
-        expect(r.ready).toBe(false);
-        const item = r.items.find((x) => x.key === "edits_confirmed");
-        expect(item?.ok).toBe(false);
-        expect(item?.required).toBe(true);
+describe("готовность после отмены подтверждений (решение 1.141)", () => {
+    it("пункта edits_confirmed больше нет", () => {
+        const r = checkReadiness(input({}));
+        expect(r.items.some((x) => x.key === "edits_confirmed")).toBe(false);
     });
-
-    it("все правки подтверждены → готово", () => {
-        const r = checkReadiness(input({ unconfirmedEditCount: 0 }));
+    it("расхождение не блокирует подтверждение задачи", () => {
+        const r = checkReadiness(input({}));
         expect(r.blockers).toBe(0);
         expect(r.ready).toBe(true);
     });
