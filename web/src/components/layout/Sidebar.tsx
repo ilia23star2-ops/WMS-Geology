@@ -33,6 +33,7 @@ import FactCheckIcon from "@mui/icons-material/FactCheck";
 import DocumentScannerIcon from "@mui/icons-material/DocumentScanner";
 import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
 import PlaylistAddIcon from "@mui/icons-material/PlaylistAdd";
+import RuleIcon from "@mui/icons-material/Rule";
 import { type ReactElement } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -63,6 +64,7 @@ const MENU: MenuItem[] = [
     { label: "Актуализация", path: "/actualization", icon: <FactCheckIcon /> },
     { label: "Сессия оцифровки", path: "/ocr/session", icon: <PhotoCameraIcon /> },
     { label: "Пакеты OCR", path: "/ocr/batches", icon: <DocumentScannerIcon /> },
+    { label: "Выученные правила", path: "/ocr/learned", icon: <RuleIcon /> },
 ];
 
 /**
