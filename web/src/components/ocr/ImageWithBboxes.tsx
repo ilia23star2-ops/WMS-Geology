@@ -128,6 +128,7 @@ export default function ImageWithBboxes({
     sampleOrder,
     grades,
     errorReasons,
+    onDraftChange,
 }: {
     task: OcrTask;
     activeField: string | null;
@@ -146,6 +147,7 @@ export default function ImageWithBboxes({
     sampleOrder?: Map<number, number>;
     grades?: Map<number, "ok" | "attention" | "bad" | "fixed">;
     errorReasons?: Map<number, string[]>;
+    onDraftChange?: (draft: { index: number; text: string } | null) => void;
 }) {
     const imgRef = useRef<HTMLImageElement | null>(null);
     const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -289,6 +291,11 @@ export default function ImageWithBboxes({
         onEditWord(editor.index, editor.text);
         setEditor(null);
     }
+
+    // confirm-free-2: черновик наружу — цвет боксов пересчитывается на каждый символ.
+    useEffect(() => {
+        onDraftChange?.(editor ? { index: editor.index, text: editor.text } : null);
+    }, [editor, onDraftChange]);
 
     /** Локальная точка вьюпорта из события указателя. */
     function localPoint(e: ReactPointerEvent<HTMLDivElement>): Pt {

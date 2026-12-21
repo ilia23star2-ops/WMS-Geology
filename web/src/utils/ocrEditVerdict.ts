@@ -103,6 +103,6 @@ export function classifyEdit(
         ...base,
         kind: "divergent",
         severity: "error",
-        message: `на фото «${original}», в списке «${text}» — это другая проба, подтверди вручную`,
+        message: `на фото «${original}», в списке «${text}» — это другая проба`,
     };
 }
