@@ -10,9 +10,11 @@ import type { RangeEntry } from "../components/ocr/RangesTable";
 import { rangeNumbers } from "./ocrSampleAudit";
 import { cyrToLat } from "./sampleCanonicalizer";
 
-/** Канонический вид номера для сравнения: верхний регистр, без пробелов. */
+/** Канонический вид номера для сравнения: верхний регистр, без пробелов, OCR-двойники. */
 function canon(raw: string): string {
-    return cyrToLat((raw ?? "").toUpperCase().replace(/\s+/g, ""));
+    const s = cyrToLat((raw ?? "").toUpperCase().replace(/\s+/g, ""));
+    // O→0 и I/L→1 только перед цифрой: префиксы (LOT, ICP) не меняются.
+    return s.replace(/O(?=\d)/g, "0").replace(/[IL](?=\d)/g, "1");
 }
 
 export interface WordEdit {
