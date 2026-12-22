@@ -9,6 +9,7 @@ import type { OcrWord } from "../api/ocr";
 import type { RangeEntry } from "../components/ocr/RangesTable";
 import { rangeNumbers } from "./ocrSampleAudit";
 import { cyrToLat } from "./sampleCanonicalizer";
+import { makeRawRange } from "./ocrRangeHelpers";
 
 /** Канонический вид номера для сравнения: верхний регистр, без пробелов, OCR-двойники. */
 function canon(raw: string): string {
@@ -119,7 +120,8 @@ export function planSampleEdit(
     if (duplicate) return { kind: "none" };
     return { kind: "add" };
 }
-/** Сырые строки для неразобранных токенов: дедуп по канону rawInput (list-photo-sync, заход 5). */
+/** Сырые строки для неразобранных токенов: дедуп по канону rawInput (list-photo-sync, заход 5);
+ * рождение делегировано makeRawRange — единая фабрика (rawinput-factory, 2026-12-22). */
 export function makeRawRows(failed: string[], existingRawInputs: string[]): RangeEntry[] {
     const seen = new Set(existingRawInputs.map(canon));
     const out: RangeEntry[] = [];
@@ -127,19 +129,7 @@ export function makeRawRows(failed: string[], existingRawInputs: string[]): Rang
         const k = canon(raw);
         if (!k || seen.has(k)) continue;
         seen.add(k);
-        out.push({
-            id: "raw-" + k,
-            rawInput: raw,
-            prefix: "",
-            middle: raw,
-            sequenceFrom: 1,
-            sequenceTo: 1,
-            sequenceDigits: 1,
-            wellName: null,
-            allSeqs: [1],
-            skippedSeqs: [],
-            selectedSeqs: [],
-        });
+        out.push(makeRawRange(raw, "raw-" + k));
     }
     return out;
 }
