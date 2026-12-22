@@ -79,6 +79,27 @@ describe("rereadFieldPatch", () => {
     it("при ошибке ничего не заполняет", () => {
         expect(rereadFieldPatch("container_number", { ...base, error: "timeout" })).toBeNull();
     });
+
+    it("дробь №4/2 даёт номер этой тары, а не сырьё", () => {
+        expect(rereadFieldPatch("container_number", { ...base, value: "№4/2" })).toEqual({
+            field: "container_number",
+            value: "2",
+        });
+    });
+
+    it("подпись «6 ящ.» даёт номер 6", () => {
+        expect(rereadFieldPatch("container_number", { ...base, value: "6 ящ." })).toEqual({
+            field: "container_number",
+            value: "6",
+        });
+    });
+
+    it("Н/З с буквой О чинится в ноль", () => {
+        expect(rereadFieldPatch("work_order_coded", { ...base, value: "21-ПЕРШО0046" })).toEqual({
+            field: "work_order_coded",
+            value: "21-ПЕРШ00046",
+        });
+    });
 });
 
 describe("zonesNeedingReread", () => {
