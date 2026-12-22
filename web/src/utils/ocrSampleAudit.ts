@@ -85,12 +85,13 @@ export function normalizeToken(
     if (m) {
         const head = m[0];
         const learned = learnedMap();
+        // apply-order: выученное старше статики — иначе символ уже стал цифрой и правило мертво.
         const tail = normalizeSampleTail(
-            s.slice(head.length).replace(/О/g, "O").replace(/І/g, "I"),
-        )
-            .split("")
-            .map((ch) => learned.get(ch) ?? ch)
-            .join("");
+            s.slice(head.length).replace(/О/g, "O").replace(/І/g, "I")
+                .split("")
+                .map((ch) => learned.get(ch) ?? ch)
+                .join(""),
+        );
         s = head + tail;
     }
     return alignPrefix(s, prefixes);
