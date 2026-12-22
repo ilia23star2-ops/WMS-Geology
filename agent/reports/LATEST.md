@@ -1,12 +1,12 @@
 # Отчёт CI
 
-- run: 50964924658
-- ветка: feature/3.x-migration
+- run: 50967604796
+- ветка: fix/3.x-ocr-rawinput-source
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
+| Docs lint | success | — |
+| Web (React) | success | — |
 | Mobile (Flutter) | success | — |
 | Backend (Django) | success | — |
-| Web (React) | success | — |
-| Docs lint | success | — |
 | Report (agent) | in_progress | — |
