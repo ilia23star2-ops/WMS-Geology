@@ -730,6 +730,12 @@ POST /api/v1/ocr/tasks/{id}/approve/ — ответ дополнен полем 
 samples_created — только новые пробы. Существующие номера вырезаются из групп, непрерывные остатки передаются в fill отдельными поддиапазонами.
 Идемпотентность на уровне задачи прежняя (status DONE → ошибка повторного подтверждения).
 
+## ocr: char-rules — выученные правила (learned-ui, 2026-12-21)
+GET /api/v1/ocr/char-rules/ — ответ: applied[] (пары с hit_count>=2, контракт прежний) + rules[] (все пары sample_char: id, from, to, hit_count, applied, created_by, created_at, last_used_at) для экрана управления.
+POST /api/v1/ocr/char-rules/ — тело: edits[] {original, clean}; обучение пар «буква→цифра»; ответ: learned (int), applied[], rules[].
+POST /api/v1/ocr/char-rules/{id}/reset/ — откат: hit_count=0, пара падает ниже порога и не применяется; строка сохраняется. 200: {ok, rules[]}; 404: не найдено. Без миграции.
+RBAC: IsAuthenticated на всех трёх. Мобилка endpoint не использует.
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
@@ -748,3 +754,4 @@ samples_created — только новые пробы. Существующие
 - [Зоны (напольное хранение), 2026-11-27](#зоны-напольное-хранение-2026-11-27)
 - [samples: check-existing (3.x-migration, 2026-12-14)](#samples-check-existing-3x-migration-2026-12-14)
 - [ocr: approve — скип существующих (3.x-migration, 2026-12-14)](#ocr-approve-скип-существующих-3x-migration-2026-12-14)
+- [ocr: char-rules — выученные правила (learned-ui, 2026-12-21)](#ocr-char-rules-выученные-правила-learned-ui-2026-12-21)
