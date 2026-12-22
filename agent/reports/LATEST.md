@@ -1,12 +1,12 @@
 # Отчёт CI
 
-- run: 51023136300
-- ветка: feature/3.x-migration
+- run: 51049184221
+- ветка: fix/3.x-ocr-header-zones
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Mobile (Flutter) | success | — |
-| Docs lint | success | — |
 | Backend (Django) | success | — |
+| Mobile (Flutter) | success | — |
 | Web (React) | success | — |
+| Docs lint | success | — |
 | Report (agent) | in_progress | — |
