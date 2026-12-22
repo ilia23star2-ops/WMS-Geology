@@ -126,7 +126,8 @@ export function useSampleHints({
         for (const r of ranges) {
             if (!ids.has(r.id)) continue;
             const nums = rangeNumbers(r);
-            out.push({ number: nums[0] ?? r.rawInput, rangeId: r.id });
+            if (nums.length === 0) continue; // сырые строки — в панель ошибок разбора, не в чипы аномалий
+        out.push({ number: nums[0], rangeId: r.id });
         }
         return out;
     }, [ranges, anomalyIds]);
@@ -163,7 +164,7 @@ export function useSampleHints({
     /** Клик по строке списка или по чипу — один бокс, без «двойной» обводки. */
     const focusRange = (rangeId: string) => {
         const row = ranges.find((r) => r.id === rangeId);
-        const listNumber = row ? (rangeNumbers(row)[0] ?? row.rawInput) : "";
+        const listNumber = row ? (rangeNumbers(row)[0] ?? "") : "";
         const link = links.find((l) => l.rangeId === rangeId);
         if (link) {
             highlight(link.index, listNumber || link.number);
