@@ -66,8 +66,7 @@ import { useZoneDrawing } from "../hooks/useZoneDrawing";
 import { resolvePhotoContainerNumber } from "../api/ocrZones";
 import { parseVerdicts } from "../utils/ocrVerdicts";
 import { applyWordEdits } from "../utils/wordEdits";
-import { buildPerRow } from "../utils/samplePerRow";
-import { newRangeId } from "../utils/ocrRangeHelpers";
+import { buildListPrefill } from "../utils/listPrefill";
 import { adaptAnalyzer, analyzeSamples } from "../utils/sampleAnalyzer";
 
 const HEADER_KEYS = [
@@ -153,12 +152,9 @@ export default function OcrReviewPage() {
 
     useOcrTaskPrefill({
         task,
-        words: photoWords,
         sites: sites.data,
         researchTypes: researchTypes.data,
         containerTypes: containerTypes.data,
-        laboratoryPrefixes,
-        siteMatchPatterns,
         containerNumber,
         setSiteName,
         setResearchTypeName,
@@ -166,8 +162,6 @@ export default function OcrReviewPage() {
         setWorkOrderCoded,
         setWorkOrderIncoming,
         setContainerNumber,
-        setRanges,
-        setParseErrors,
     });
 
     const tokenEdits = useOcrTokenEdits({
@@ -219,30 +213,12 @@ export default function OcrReviewPage() {
             zones: zoneDrawing.zones,
             scalars: [ex.work_order_coded, ex.work_order_incoming, ex.container_number],
         }, []);
-        const pr = buildPerRow(res, auditWords, {
+        const { rows, errors } = buildListPrefill(res, auditWords, {
             laboratoryPrefixes,
             siteMatchPatterns,
             hasIncomingWorkOrder: (ex.work_order_incoming ?? "").trim() !== "",
         });
-        const parsed = [...pr.rows];
-        const errors: string[] = [];
-        for (const raw of pr.raw) {
-            errors.push(raw.raw);
-            parsed.push({
-                id: newRangeId(),
-                rawInput: raw.raw,
-                prefix: "",
-                middle: raw.raw,
-                sequenceFrom: 1,
-                sequenceTo: 1,
-                sequenceDigits: 1,
-                wellName: null,
-                allSeqs: [1],
-                skippedSeqs: [],
-                selectedSeqs: [],
-            });
-        }
-        setRanges(parsed);
+        setRanges(rows);
         setParseErrors(errors);
     }, [task, auditWords, zoneDrawing.zones, validPrefixes, laboratoryPrefixes, siteMatchPatterns, setRanges, setParseErrors]);
 
