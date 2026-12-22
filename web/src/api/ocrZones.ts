@@ -12,6 +12,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "./client";
 import type { OcrZone, OcrZoneType } from "./ocr";
 import type { ZoneExtracted } from "../utils/zoneExtract";
+import { parseContainerLabel, pickScalar } from "../utils/zoneExtract";
 
 export interface OcrZonesResult {
     task_id: number;
@@ -45,16 +46,22 @@ export interface RereadFieldPatch {
 /** Куда подать значение перечтения (чистая функция, тестируется).
  *  Пробы не трогаем: они идут через «Применить к полям». */
 export function rereadFieldPatch(zoneType: string, r: OcrRereadResult): RereadFieldPatch | null {
-    const value = (r.value || r.text || "").trim();
-    if (!value || r.error) return null;
-    if (
-        zoneType === "container_number" ||
-        zoneType === "work_order_coded" ||
-        zoneType === "work_order_incoming" ||
-        zoneType === "research_type" ||
-        zoneType === "site"
-    ) {
-        return { field: zoneType, value };
+    // header-zones: тот же разбор, что и в extractFromZones — иначе перечит
+    // кладёт в поле сырьё («№4/2», «6 ящ.», Н/З с буквой O).
+    const raw = (r.value || r.text || "").trim();
+    if (!raw || r.error) return null;
+    if (zoneType === "container_number") {
+        const label = parseContainerLabel(raw);
+        return { field: zoneType, value: label.containerNumber ?? pickScalar(raw, "number") ?? raw };
+    }
+    if (zoneType === "work_order_coded" || zoneType === "work_order_incoming") {
+        return { field: zoneType, value: pickScalar(raw, "order") ?? raw };
+    }
+    if (zoneType === "research_type") {
+        return { field: zoneType, value: pickScalar(raw, "code") ?? raw };
+    }
+    if (zoneType === "site") {
+        return { field: zoneType, value: pickScalar(raw, "text") ?? raw };
     }
     return null;
 }

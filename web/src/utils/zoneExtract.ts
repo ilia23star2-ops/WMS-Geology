@@ -192,11 +192,12 @@ export function parseContainerLabel(
     containerTypes: string[] = [],
 ): ContainerLabel {
     const t = upper(raw).replace(/\.+$/, "")
-        .replace(/^(JG|NG|N9|NO|N[ЁЕ]|N)(?=[\s.,–—:-]*\d)/, "№");
+        .replace(/^(JG|NG|N9|NO|N[ЁЕE]|Ј[ЁЕE]|J[ЁЕE]|N)(?=[\s.,–—:-]*\d)/, "№");
     if (!t) return { containerType: null, containerNumber: null };
 
     // №4/2 — тара 2 из 4: номер этой тары после дроби.
-    const pair = t.match(/^[№N]?[\s.,–—:-]*(\d{1,6})\/(\d{1,6})$/);
+    // header-zones: пробелы вокруг дроби — «№ 4 / 2» тоже тара 2 из 4.
+    const pair = t.match(/^[№N]?[\s.,–—:-]*(\d{1,6})\s*\/\s*(\d{1,6})$/);
     if (pair) return { containerType: null, containerNumber: pair[2] };
 
     const typeFirst = t.match(/^([A-ZА-Я]{1,10})[\s.,\-–—№:]*(\d{1,6})$/);
