@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { rangeDisplayLabel } from "./rangeLabel";
+import { rangeDisplayLabel, UNPARSED_LABEL } from "./rangeLabel";
 
 describe("rangeDisplayLabel", () => {
     it("одиночный номер → канон из номеров, не сырой токен", () => {
@@ -13,7 +13,7 @@ describe("rangeDisplayLabel", () => {
         );
     });
 
-    it("сырая строка без номеров → rawInput как есть", () => {
-        expect(rangeDisplayLabel([], "PRSO6501077")).toBe("PRSO6501077");
+    it("сырая строка без номеров → маркер, сырьё не рисуется как номер (rawinput-source)", () => {
+        expect(rangeDisplayLabel([], "PRSO6501077")).toBe(UNPARSED_LABEL);
     });
 });
