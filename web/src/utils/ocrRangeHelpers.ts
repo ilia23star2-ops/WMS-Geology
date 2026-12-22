@@ -106,10 +106,11 @@ export function sampleWordColor(status: string | null, rawText: string): string 
     return tokenWasAutoCorrected(rawText) ? SAMPLE_COLOR_FIXED : SAMPLE_COLOR_OK;
 }
 
-/** Raw-строка для непарсящейся правки: видна в «Без скважины», в backend не уходит. */
-export function makeRawRange(clean: string): RangeEntry {
+/** Raw-строка для непарсящейся правки: видна в «Без скважины», в backend не уходит.
+ * id опционален: авто-сырые передают детерминированный raw-канон, ручные получают newRangeId. */
+export function makeRawRange(clean: string, id?: string): RangeEntry {
     return {
-        id: newRangeId(),
+        id: id ?? newRangeId(),
         rawInput: clean,
         prefix: "",
         middle: clean,
