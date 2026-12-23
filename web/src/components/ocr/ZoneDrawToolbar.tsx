@@ -251,7 +251,7 @@ export default function ZoneDrawToolbar({ drawing, taskId }: { drawing: ZoneDraw
                 </Stack>
             )}
 
-            {(drawing.applying || drawing.saving || drawing.dirty) && (
+            {(drawing.applying || drawing.saving) && (
                 <LinearProgress sx={{ mt: 0.5, height: 2 }} />
             )}
             {!collapsed && rereadNotice && (

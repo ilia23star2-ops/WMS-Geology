@@ -38,6 +38,8 @@ import { compareZoneSets } from "../utils/zoneCompare";
 import { validateZones, zonePresence } from "../utils/zoneValidate";
 import { compactList, shouldAutoFill } from "../utils/zoneNotice";
 import { mergeMissingZones } from "../utils/zoneAutofill";
+import { shouldAutoSaveZones } from "../utils/zoneAutoSave";
+import { fieldsToClear } from "../utils/zoneClearReset";
 
 interface CatalogSite {
     id: number;
@@ -114,6 +116,7 @@ export function useZoneDrawing({
     const [savedCount, setSavedCount] = useState<number | null>(null);
     const [applying, setApplying] = useState(false);
     const applyingRef = useRef(false);
+    const clearedRef = useRef(false);
     const lastAutoRef = useRef<Record<string, string>>({});
     const [rereadValues, setRereadValues] = useState<Record<string, string>>({});
     const saveZones = useSaveOcrZones(task?.id ?? null);
@@ -128,6 +131,7 @@ export function useZoneDrawing({
         setError(null);
         setSavedCount(null);
         setMode("view");
+        clearedRef.current = false;
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [taskId]);
 
@@ -203,14 +207,21 @@ export function useZoneDrawing({
     // Авто-применение и авто-сохранение при изменениях (П2 zones-autosave, режим А).
     const autoTimer = useRef<number | null>(null);
     useEffect(() => {
-        if (taskId === 0 || words.length === 0 || zones.length === 0) return;
-        if (!sites || !researchTypes || laboratoryPrefixes.length === 0) return;
+        if (!shouldAutoSaveZones({
+            taskId,
+            wordCount: words.length,
+            zoneCount: zones.length,
+            cleared: clearedRef.current,
+            catalogsReady: !!sites && !!researchTypes,
+            prefixCount: laboratoryPrefixes.length,
+        })) return;
+        if (saveZones.isPending) return;
         if (autoTimer.current !== null) window.clearTimeout(autoTimer.current);
         autoTimer.current = window.setTimeout(() => {
             autoTimer.current = null;
-            void apply();
+            if (zones.length > 0) void apply();
             if (dirty) saveZones.mutate(zones, {
-                onSuccess: (res) => { setSavedCount(res.zones_count); setBaseline(zones); },
+                onSuccess: (res) => { setSavedCount(res.zones_count); setBaseline(zones); clearedRef.current = false; },
                 onError: (e) => setError((e as { response?: { data?: { error?: string } } })?.response?.data?.error ?? String(e)),
             });
         }, 900);
@@ -218,7 +229,7 @@ export function useZoneDrawing({
             if (autoTimer.current !== null) window.clearTimeout(autoTimer.current);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [taskId, words, zones, sites, researchTypes, laboratoryPrefixes, dirty]);
+    }, [taskId, words, zones, sites, researchTypes, laboratoryPrefixes, dirty, saveZones.isPending]);
     const extracted: ZoneExtracted = useMemo(
         () => extractFromZones(words, zones, containerTypes),
         [words, zones, containerTypes],
@@ -255,11 +266,38 @@ export function useZoneDrawing({
     };
 
     const clear = () => {
+        clearedRef.current = true;
+        const reset = fieldsToClear({
+            work_order_coded: workOrderCoded,
+            work_order_incoming: workOrderIncoming,
+            container_number: containerNumber,
+            container_type: containerTypeName,
+            research_type: researchTypeName,
+            site: siteName,
+        });
+        if (reset.includes("work_order_coded")) setWorkOrderCoded("");
+        if (reset.includes("work_order_incoming")) setWorkOrderIncoming("");
+        if (reset.includes("container_number")) setContainerNumber("");
+        if (reset.includes("container_type")) setContainerTypeName("");
+        if (reset.includes("research_type")) setResearchTypeName("");
+        if (reset.includes("site")) setSiteName("");
+        lastAutoRef.current = {};
+        setRanges([]);
         setZones([]);
-        setNotice("Разметка очищена — нажми «Сохранить», чтобы применить на сервере.");
+        setNotice("Разметка очищена — сохраняю пустой набор на сервере.");
+        saveZones.mutate([], {
+            onSuccess: (res) => {
+                setSavedCount(res.zones_count);
+                setBaseline([]);
+                clearedRef.current = false;
+                setNotice("Очищено · шапка и список сброшены, пустой набор сохранён.");
+            },
+            onError: (e) => setError((e as { response?: { data?: { error?: string } } })?.response?.data?.error ?? String(e)),
+        });
     };
 
     const reset = () => {
+        clearedRef.current = false;
         setZones(baseline);
         setNotice("Вернул разметку, которая пришла с фото.");
         setError(null);
