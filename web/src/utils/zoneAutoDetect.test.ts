@@ -52,6 +52,29 @@ describe("labelKind", () => {
     });
 });
 
+describe("labelKind: испорченный маркер тары (zones-auto-gaps)", () => {
+    it("узнаёт №, прочитанный как Jё/Јё с цифрой", () => {
+        expect(labelKind("JЁ3/2", "jё3/2")).toBe("container_number");
+        expect(labelKind("ЈЁ3/2", "Јё3/2")).toBe("container_number");
+    });
+
+    it("прежние формы маркера не ломает", () => {
+        expect(labelKind("JG3/2", "Jg3/2")).toBe("container_number");
+        expect(labelKind("№3/2", "№3/2")).toBe("container_number");
+    });
+});
+
+describe("detectZones: слитный испорченный маркер (zones-auto-gaps)", () => {
+    it("даёт зону номера тары из одного слова", () => {
+        const words = [
+            { text: "jё3/2", confidence: 0.3, bbox: [[10, 10], [60, 10], [60, 30], [10, 30]] },
+            { text: "KPD534002410", confidence: 0.9, bbox: [[10, 60], [70, 60], [70, 80], [10, 80]] },
+        ];
+        const res = detectZones(words, { w: 200, h: 200 }, {});
+        expect(res.found).toContain("container_number");
+    });
+});
+
 describe("isSampleToken", () => {
     it("Н/З пробой не считается, номер пробы — считается", () => {
         expect(isSampleToken("TST1234")).toBe(false);

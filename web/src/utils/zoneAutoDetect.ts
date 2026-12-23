@@ -65,7 +65,7 @@ export function labelKind(norm: string, raw?: string): OcrZoneType | null {
     if ((/^ИСП/.test(norm) && (marked || norm.length <= 5)) || (/^ТИП/.test(norm) && (marked || norm.length <= 4))) return "research_type";
     if (/^№/.test(norm) || /^НОМЕР/.test(norm) || norm === "N") return "container_number";
     // № на этикетке OCR читает как Jg/Ng: маркер с цифрой сразу за ним.
-    if (/^(JG|NG|N9|NO|NЁ)[0-9]/.test(norm)) return "container_number";
+    if (/^(JG|NG|N9|NO|NЁ|JЁ|ЈЁ|JE|ЈE)[0-9]/.test(norm)) return "container_number";
     return null;
 }
 
