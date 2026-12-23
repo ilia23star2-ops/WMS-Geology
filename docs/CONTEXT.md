@@ -12,7 +12,7 @@
 ## ⚡ Коротко
 
 - **Серия:** feature/3.x-migration (OCR). Ветка та же.
-- **Очередь:** zones-auto-gaps → primary-clean → sample-badges → docs-debt.
+- **Очередь:** primary-clean → sample-badges → docs-debt.
 - **Тесты:** backend 1182 · web 583 · mobile 603 · tsc 7.
 - **Ждёт планшета:** mobile-create-ux, mobile-tree-description.
 - **Блокеров нет.** Открытые проблемы — наблюдения и долг ([ISSUES.md](ISSUES.md)).
@@ -23,7 +23,7 @@
 **Активная серия:** `feature/3.x-migration` (OCR, переоткрыта 2026-11-13).
 **Ветка:** `feature/3.x-migration`.
 
-**Текущий заход:** confirm-free + edit-replace + confirm-cleanup + single-canon + prefix-align + rule-key + learned-ui закрыты 2026-12-21 (мержи 1441c08, 813e4c3, 5412f33, 2e446b8, 8462792, 232cd5f, 0a09eb3), rawinput-source закрыт 2026-12-22 (мержи 4f8e59c, 9f7f8ff), prefill-order закрыт 2026-12-22 (мерж 8159cec); apply-order закрыт 2026-12-22 (мерж b1708d2); header-zones закрыт 2026-12-22 (мерж 4afe13e); zones-ui часть 1 закрыта 2026-12-23 (мерж 81b59d5); zones-ui часть 2 отменена 2026-12-23 (1.150); debt-reconcile закрыт 2026-12-23; repack-samples закрыт 2026-12-23 (мерж 44c4ddb); zones-clear-hang закрыт 2026-12-23 (мерж 14828b1); очередь: zones-auto-gaps → primary-clean → sample-badges → docs-debt; rule-types ретайрнут (1.147). Серия «универсальная система ошибок» — решение 1.146. Топология: mobile-create-ux и mobile-tree-description отложены до планшета.
+**Текущий заход:** confirm-free + edit-replace + confirm-cleanup + single-canon + prefix-align + rule-key + learned-ui закрыты 2026-12-21 (мержи 1441c08, 813e4c3, 5412f33, 2e446b8, 8462792, 232cd5f, 0a09eb3), rawinput-source закрыт 2026-12-22 (мержи 4f8e59c, 9f7f8ff), prefill-order закрыт 2026-12-22 (мерж 8159cec); apply-order закрыт 2026-12-22 (мерж b1708d2); header-zones закрыт 2026-12-22 (мерж 4afe13e); zones-ui часть 1 закрыта 2026-12-23 (мерж 81b59d5); zones-ui часть 2 отменена 2026-12-23 (1.150); debt-reconcile закрыт 2026-12-23; repack-samples закрыт 2026-12-23 (мерж 44c4ddb); zones-clear-hang закрыт 2026-12-23 (мерж 14828b1); zones-auto-gaps закрыт 2026-12-23 (мерж a13d9bc); очередь: primary-clean → sample-badges → docs-debt; rule-types ретайрнут (1.147). Серия «универсальная система ошибок» — решение 1.146. Топология: mobile-create-ux и mobile-tree-description отложены до планшета.
 Остаток OCR: очередь в PLAN.md; аудит синхронизации 2026-12-21 завёл три пачки и И-9.
 
 **Тесты (замерено 2026-11-23, run.sh all на рабочем ПК):**
@@ -41,6 +41,7 @@
 - **debt-reconcile** ✅ 2026-12-23 — реестр долга: записи → ТД-106…111, ложная снята, размеры 745/832, И-9 решён.
 - **repack-samples** ✅ 44c4ddb — POST /shipments/{id}/repack-samples/: перенос проб, аудит обеих тар, тара в рейс; device-check отложен.
 - **zones-clear-hang** ✅ 14828b1 — очистка стирает зоны, шапку и список; пустой набор на сервере; бар только в-flight (1.152).
+- **zones-auto-gaps** ✅ a13d9bc — labelKind узнаёт испорченный маркер тары Jё/Јё; ТИ на 126 не находится (слова «ДГ» в OCR нет, решение А).
 - **learned-ui** ✅ 0a09eb3 — экран выученных правил: список со счётчиками, откат без миграции; GET char-rules расширен полем rules. Сброс руками не проверен (нет фото с повторяющимися ошибками), покрыт backend-тестами.
 - **rule-key** ✅ ca6d8f8 — ключ правила памяти из трёх полей; конфликтующие пары не перезаписываются; счётчик backend уточнён до 1214 (прежний 1182 был stale). И-10 закрыт.
 - **prefix-align** ✅ 8462792 — голова номера срезом по длине префикса; PRSO6501077 → PNS06501077 без ручной правки; +4 теста.
@@ -174,13 +175,12 @@
 
 <!-- b:queue -->
 ## [очередь]
-1. zones-auto-gaps — авто-зоны не видят ТИ и номер тары.
-2. primary-clean — первичный OCR грязнит Н/З, F5 не должен менять.
-3. sample-badges — бейджи проб в списке.
-4. docs-debt — кодовые хвосты ТД-106/107/109/110.
+1. primary-clean — первичный OCR грязнит Н/З, F5 не должен менять.
+2. sample-badges — бейджи проб в списке.
+3. docs-debt — кодовые хвосты ТД-106/107/109/110.
 
 <!-- b:counters gen -->
-backend 1227 · web 628 · mobile 603 · tsc 7 · 2026-12-23
+backend 1227 · web 631 · mobile 603 · tsc 7 · 2026-12-23
 <!-- b:log -->
 
 Лог состояний перенесён в PROGRESS, блок [хроника] (migration-a, 2026-12-17). Ничего не удалено.
