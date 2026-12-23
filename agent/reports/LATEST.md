@@ -1,12 +1,12 @@
 # Отчёт CI
 
-- run: 51298913511
-- ветка: feature/3.x-migration
+- run: 51314706111
+- ветка: fix/3.x-ocr-primary-clean
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Docs lint | success | — |
-| Backend (Django) | success | — |
-| Mobile (Flutter) | success | — |
 | Web (React) | success | — |
+| Backend (Django) | success | — |
+| Docs lint | success | — |
+| Mobile (Flutter) | success | — |
 | Report (agent) | in_progress | — |
