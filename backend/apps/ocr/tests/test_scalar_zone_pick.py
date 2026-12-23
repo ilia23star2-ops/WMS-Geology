@@ -65,3 +65,23 @@ class ScalarZonePickTests(SimpleTestCase):
         ocr = {"text": "TST1234", "words": [_word("TST1234", 0, 40, 120, 70)]}
         res = extract_fields(zones, ocr)
         self.assertEqual(res["work_order_coded"], "TST1234")
+
+# primary-clean: паритет квантификаторов с web pickScalar.
+from apps.ocr.services.mapping import _pick_scalar
+
+
+def test_pick_scalar_order_strips_adjacent_research_code():
+    assert _pick_scalar("work_order_coded", "02-НЕЙВ00006 ДА", []) == "02-НЕЙВ00006"
+
+
+def test_pick_scalar_order_extracts_from_label_text():
+    assert _pick_scalar("work_order_coded", "Н-з № 02-КОПТ00098", []) == "02-КОПТ00098"
+
+
+def test_pick_scalar_order_single_token_untouched():
+    assert _pick_scalar("work_order_coded", "02-Исх001", []) == "02-Исх001"
+
+
+def test_pick_scalar_order_glued_no_space():
+    # glued-no-space: склейка слов зоны без пробела тоже чистится.
+    assert _pick_scalar("work_order_coded", "02-НЕЙВ00006ДА", []) == "02-НЕЙВ00006"

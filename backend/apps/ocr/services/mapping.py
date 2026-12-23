@@ -219,10 +219,10 @@ def _has_valid_prefix(s: str, valid_prefixes: set) -> bool:
 def _pick_scalar(t: str, text: str, research_types: list) -> str:
     """6e-2-site-fix: зона захватила соседнюю строку → берём токен формата.
     Одна лексема — значение как есть (не ломаем 02-Исх001)."""
-    if not text or len(text.split()) == 1:
+    if not text:
         return text
     if t in ("work_order_coded", "work_order_incoming"):
-        m = re.search(r"\b(?:\d{1,3}-)?[A-ZА-ЯЁ]{2,}(?:-[A-ZА-ЯЁ])?-?[0-9OIl]{2,4}\b", text)
+        m = re.search(r"\b(?:\d{1,3}-)?[A-ZА-ЯЁ]{2,6}(?:-[A-ZА-ЯЁ])?-?[0-9OIl]{2,8}(?![0-9OIl])", text)  # primary-clean: паритет + склейка без пробела
         if m:
             return m.group()
     if t == "container_number":
