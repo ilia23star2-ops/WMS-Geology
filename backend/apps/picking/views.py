@@ -39,6 +39,7 @@ from .serializers import (
     ShipmentItemSerializer,
     ShipmentSerializer,
 )
+from .services import RepackError, repack_samples as repack_samples_service
 
 
 class PickListViewSet(viewsets.ModelViewSet):
@@ -131,6 +132,7 @@ class ShipmentViewSet(viewsets.ModelViewSet):
       - POST /shipments/{id}/cancel/   — отмена (до RECEIVED)
       - POST /shipments/{id}/mark-received/ — приёмка (c-2.x-lab-portal-1)
       - POST /shipments/{id}/create-return/ — возврат остатков (c-2.x-lab-portal-3)
+      - POST /shipments/{id}/repack-samples/ — перекладывание проб (И-8, 1.115)
     """
 
     serializer_class = ShipmentSerializer
@@ -532,6 +534,25 @@ class ShipmentViewSet(viewsets.ModelViewSet):
             "status", "cancelled_at", "cancelled_by", "cancel_reason",
         ])
         return Response(ShipmentSerializer(shipment).data)
+
+    @action(detail=True, methods=["post"], url_path="repack-samples")
+    def repack_samples(self, request, pk=None):
+        """Переложить часть проб в транспортную тару (И-8, решение 1.115)."""
+        shipment = self.get_object()
+        try:
+            result = repack_samples_service(
+                shipment,
+                request.data.get("from_container_id"),
+                request.data.get("to_container_id"),
+                request.data.get("sample_ids") or [],
+                request.user,
+            )
+        except RepackError as exc:
+            return Response({"error": exc.message}, status=exc.status_code)
+        return Response({
+            "shipment": ShipmentSerializer(shipment).data,
+            **result,
+        })
 
 
 class ShipmentItemViewSet(viewsets.ModelViewSet):
