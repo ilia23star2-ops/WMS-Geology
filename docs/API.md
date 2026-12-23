@@ -631,6 +631,7 @@ PDF «Акт приёмки». Только `Receipt.status=CONFIRMED`.
 | `POST` | `/shipments/{id}/assemble/` | DRAFT → ASSEMBLED |
 | `POST` | `/shipments/{id}/send/` | DRAFT/ASSEMBLED → SENT (тары и пробы → IN_TRANSIT) |
 | `POST` | `/shipments/{id}/cancel/` | Отмена (до RECEIVED) |
+| `POST` | `/shipments/{id}/repack-samples/` | Переложить часть проб в другую тару (OUTBOUND, DRAFT/ASSEMBLED) |
 
 **Статусы:** `DRAFT` / `ASSEMBLED` / `SENT` / `RECEIVED` / `PARTIALLY_RECEIVED` / `RETURNED` / `CANCELLED` / `LOST`.
 
@@ -639,6 +640,10 @@ PDF «Акт приёмки». Только `Receipt.status=CONFIRMED`.
 **Модель:** `Shipment` содержит `name` (опционально), `container_items` (список тар через `ShipmentContainerItem` — только для OUTBOUND).
 
 **Поведение `send`:** для каждой тары в рейсе: `Container.status = IN_TRANSIT`; все пробы внутри синхронизируются (`Sample.status = IN_TRANSIT`, см. решение 1.110).
+
+**Поведение `repack-samples`** (И-8, решение 1.115): тело `{from_container_id, to_container_id, sample_ids[]}`. Проба остаётся той же (`Sample.id`), меняется `container_id`; исходная тара остаётся `ACTIVE` с остатком; статусы прибывших проб приводятся к статусу целевой тары; целевая тара добавляется в рейс. Аудит — по обеим тарам (`AuditLog.action = repack_samples`). Ответ: `{shipment, moved_count, to_container_id, added_to_shipment}`.
+
+**Ошибки `repack-samples`:** 400 — не OUTBOUND; статус не DRAFT/ASSEMBLED; пустой `sample_ids`; одинаковые тары; пробы не в исходной таре; конфликт типа исследования («одна тара = один ТИ»). 404 — тара или пробы не найдены. Формат `{"error": "..."}`.
 
 ---
 
