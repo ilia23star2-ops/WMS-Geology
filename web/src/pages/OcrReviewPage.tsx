@@ -208,6 +208,7 @@ export default function OcrReviewPage() {
         if (samplesPrefilled.current) return;
         const ex = task?.raw_ocr_data?.extracted;
         if (!ex || photoWords.length === 0 || zoneDrawing.zones.length === 0) return;
+        if (validPrefixes.length === 0 || laboratoryPrefixes.length === 0) return;
         samplesPrefilled.current = true;
         const res = analyzeSamples(auditWords, [], validPrefixes, {
             zones: zoneDrawing.zones,

@@ -84,7 +84,7 @@ def parse_zone_value(zone_type: str, raw_text: str) -> str:
         groups = re.findall(r"\d+", text)
         return groups[0] if len(groups) == 1 else ""
     if zone_type in ("work_order_coded", "work_order_incoming"):
-        return re.sub(r"[^0-9A-ZА-ЯЁ-]", "", text.upper())
+        return _clean_work_order(text)
     if zone_type == "research_type":
         return re.sub(r"\s+", " ", text.upper())
     return text
@@ -184,3 +184,19 @@ def reread_zone(image_path: str, points: Sequence[Sequence[float]], zone_type: s
         "words": data.get("words") or [],
         "error": None,
     }
+
+def _clean_work_order(text: str) -> str:
+    """Код Н/З: снять ярлык, двойники→цифры только в хвостовом цифровом блоке."""
+    t = re.sub(r"[^0-9A-ZА-ЯЁ-]", "", text.upper())
+    m = re.search(r"\d{2}-.*$", t)
+    if not m:
+        return t
+    head, _, tail = m.group(0).partition("-")
+    tail = re.sub(r"[^0-9ОЗБSILІ|]+$", "", tail)
+    m2 = re.search(r"[0-9ОЗБSILІ|]+$", tail)
+    if not m2:
+        return m.group(0)
+    digits = m2.group(0)
+    letters = tail[: len(tail) - len(digits)]
+    digits = digits.translate(str.maketrans({"О": "0", "З": "3", "Б": "6", "S": "5", "B": "8", "I": "1", "L": "1"}))
+    return head + "-" + letters + digits
