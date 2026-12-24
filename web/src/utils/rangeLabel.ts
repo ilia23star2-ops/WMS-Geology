@@ -17,3 +17,9 @@ export function rangeDisplayLabel(nums: string[], _rawInput: string): string {
     if (nums.length === 1) return nums[0];
     return nums[0] + "–" + nums[nums.length - 1];
 }
+
+export function rangeBadgeLabel(orders: number[]): string {
+    if (orders.length === 0) return "—";
+    if (orders.length === 1) return String(orders[0]);
+    return Math.min(...orders) + "–" + Math.max(...orders);
+}

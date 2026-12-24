@@ -338,6 +338,10 @@ export default function OcrReviewPage() {
         ]),
         [analyzer],
     );
+    const orderByCode = useMemo(
+        () => new Map(analyzer.entries.map((e) => [e.number, e.order] as [string, number])),
+        [analyzer],
+    );
     const links = adapt.links;
     const linksByRange = useMemo(() => {
         const m = new Map<string, SampleWordLink[]>();
@@ -657,6 +661,7 @@ export default function OcrReviewPage() {
                             />
                         ) : (
                             <SamplesPanel
+                                orderByCode={orderByCode}
                                 rangesCount={ranges.length}
                                 audit={panelAudit}
                                 merged={analyzer.merged}
