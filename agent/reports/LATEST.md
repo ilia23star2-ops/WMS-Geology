@@ -1,12 +1,12 @@
 # Отчёт CI
 
-- run: 51561316110
-- ветка: feature/3.x-migration
+- run: 51574440036
+- ветка: fix/3.x-ocr-sample-add-dialog
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Docs lint | success | — |
 | Backend (Django) | success | — |
+| Docs lint | success | — |
 | Web (React) | success | — |
 | Mobile (Flutter) | success | — |
 | Report (agent) | in_progress | — |
