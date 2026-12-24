@@ -5,7 +5,9 @@
 import { useMemo, useState } from "react";
 
 import type { RangeEntry } from "../components/ocr/RangesTable";
-import { parseSampleInput } from "../utils/parseSampleInput";
+import { buildSampleNumbers, parseSampleInput } from "../utils/parseSampleInput";
+import { rangeNumberSet } from "../utils/ocrSampleAudit";
+import { duplicateCodes } from "../utils/sampleAddDialog";
 import { makeAllSeqs, newRangeId } from "../utils/ocrRangeHelpers";
 import { rangeOrderKey } from "../utils/wellOrder";
 import type { RangeSortKey, SortDir } from "../utils/rangeSort";
@@ -60,23 +62,32 @@ export function useOcrRanges({
         return entries;
     }, [ranges]);
 
-    const handleAddRange = () => {
-        const result = parseSampleInput(rangeInput, parseOpts);
-        if (!result.ok) {
-            setRangeInputError(result.error);
-            return;
-        }
+    const addFromInput = (raw: string): string | null => {
+        const result = parseSampleInput(raw, parseOpts);
+        if (!result.ok) return result.error;
+        // sample-add-dialog: дубль-гард на входе — оба пути добавления (И-12 продолжение).
+        const dups = duplicateCodes(buildSampleNumbers(result.value), rangeNumberSet(ranges));
+        if (dups.length > 0) return "Проба уже добавлена: " + dups.slice(0, 3).join(", ");
         setRanges((prev) => [
             ...prev,
             {
                 id: newRangeId(),
-                rawInput: rangeInput.trim(),
+                rawInput: raw.trim(),
                 ...result.value,
                 allSeqs: makeAllSeqs(result.value.sequenceFrom, result.value.sequenceTo),
                 skippedSeqs: [],
                 selectedSeqs: [],
             },
         ]);
+        return null;
+    };
+
+    const handleAddRange = () => {
+        const err = addFromInput(rangeInput);
+        if (err) {
+            setRangeInputError(err);
+            return;
+        }
         setRangeInput("");
         setRangeInputError(null);
     };
@@ -131,6 +142,7 @@ export function useOcrRanges({
         sortDir,
         toggleSort,
         handleAddRange,
+        addFromInput,
         handleRangeSave,
         removeRange,
     };
