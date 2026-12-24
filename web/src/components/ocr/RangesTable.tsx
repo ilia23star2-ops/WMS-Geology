@@ -13,6 +13,7 @@ import {
     TableCell,
     TableHead,
     TableRow,
+    TableSortLabel,
     Tooltip,
     Typography,
 } from "@mui/material";
@@ -44,6 +45,9 @@ export default function RangesTable({
     linksByRange,
     numbersByRange,
     orderByCode,
+    sortKey,
+    sortDir,
+    onSort,
     reasonsByRange,
     existingIds,
     activeSample,
@@ -60,6 +64,9 @@ export default function RangesTable({
     linksByRange: Map<string, SampleWordLink[]>;
     numbersByRange: Map<string, string[]>;
     orderByCode?: Map<string, number>;
+    sortKey: "badge" | "tail3" | "well";
+    sortDir: "asc" | "desc";
+    onSort: (key: "badge" | "tail3" | "well") => void;
     reasonsByRange?: Map<string, string[]>;
     existingIds?: Set<string>;
     activeSample: string | null;
@@ -74,8 +81,15 @@ export default function RangesTable({
             <Table size="small" stickyHeader>
                 <TableHead>
                     <TableRow>
-                        <TableCell>Диапазон</TableCell>
-                        <TableCell>Скважина</TableCell>
+                        <TableCell sx={{ width: 52 }}>
+                            <TableSortLabel active={sortKey === "badge"} direction={sortKey === "badge" ? sortDir : "asc"} onClick={() => onSort("badge")}>№</TableSortLabel>
+                        </TableCell>
+                        <TableCell>
+                            <TableSortLabel active={sortKey === "tail3"} direction={sortKey === "tail3" ? sortDir : "asc"} onClick={() => onSort("tail3")}>Пробы</TableSortLabel>
+                        </TableCell>
+                        <TableCell>
+                            <TableSortLabel active={sortKey === "well"} direction={sortKey === "well" ? sortDir : "asc"} onClick={() => onSort("well")}>Скважина</TableSortLabel>
+                        </TableCell>
                         <TableCell align="right">Проб</TableCell>
                         <TableCell align="right"></TableCell>
                     </TableRow>
@@ -85,7 +99,7 @@ export default function RangesTable({
                         <Fragment key={wellKey}>
                             <TableRow>
                                 <TableCell
-                                    colSpan={4}
+                                    colSpan={5}
                                     sx={{
                                         bgcolor: "action.hover",
                                         fontWeight: 600,
@@ -166,6 +180,9 @@ export default function RangesTable({
                                             },
                                         }}
                                     >
+                                        <TableCell sx={{ width: 52 }}>
+                                            <span style={{ display: "inline-block", minWidth: 20, textAlign: "center", borderRadius: 999, background: "#1E3A5F", color: "#fff", fontSize: "0.65rem", fontWeight: 700, padding: "0 5px" }}>{badge}</span>
+                                        </TableCell>
                                         <TableCell>
                                             <Tooltip
                                                 title={
@@ -182,7 +199,6 @@ export default function RangesTable({
                                                         color: rowColor ?? "text.primary",
                                                     }}
                                                 >
-                                                    <span style={{ display: "inline-block", minWidth: 20, textAlign: "center", borderRadius: 999, background: "#1E3A5F", color: "#fff", fontSize: "0.65rem", fontWeight: 700, padding: "0 5px", marginRight: 6 }}>{badge}</span>
                                                     {rowMark}{displayLabel}
                                                 </Typography>
                                             </Tooltip>
