@@ -17,7 +17,7 @@
 <!-- b:tldr -->
 ## ⚡ Коротко
 
-- **Сейчас:** канон Н/З и синхрон обводки закрыты. Продуктовая очередь: raw-dup-guard → sample-add-dialog → sample-status-edit → catalogs-crud → orgs-rework → research-types-rework → sites-rework → pallet-types → status-cascade → mobile-cell-manual → sample-mark-ocr → docs-debt.
+- **Сейчас:** сырые дубли закрыты структурно. Продуктовая очередь: sample-add-dialog → sample-status-edit → catalogs-crud → orgs-rework → research-types-rework → sites-rework → pallet-types → status-cascade → mobile-cell-manual → sample-mark-ocr → docs-debt.
 - **Техдолг:** 42 открыт · 23 закрыт · 4 дубля (всего 70). Высокий: ТД-81 (web tsc MUI 9), ТД-79 (python_exe).
 - **Порог файлов:** OcrReviewPage 745, ImageWithBboxes 832 против 500 (ТД-93).
 - **Отложено:** LIMS, IGSN, 3D-двойник, AGV.
@@ -782,7 +782,7 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - [x] П3 fix/3.x-ocr-sample-order (влита 2026-12-24, мерж 459b5a1) — сортировка списка кликом по шапке (№/Пробы/Скважина), реверс.
 - [x] П2 fix/3.x-ocr-order-canon-single (влита 2026-12-24, мерж a1de1fd) — один канон Н/З; префилл без сырого fallback.
 - [x] П2 fix/3.x-ocr-photo-focus-sync (влита 2026-12-24, мерж bfcf68d) — обводка пробы на фото из одного источника с выбором в списке. Источник: И-13.
-- [ ] П2 fix/3.x-ocr-raw-dup-guard — apply ждёт справочники + дедуп сырых строк по канону кода. Источник: И-12, 2026-12-24.
+- [x] П2 fix/3.x-ocr-raw-dup-guard (влита 2026-12-24, мерж 638dd8a) — сырые дубли убраны структурно: канон-дедуп мержа, гард apply на справочники, узкий гард префилла.
 - [ ] П3 fix/3.x-ocr-sample-add-dialog — создание проб диапазоном как при создании тары. Источник: владелец, 2026-12-24.
 - [ ] П3 fix/3.x-ocr-sample-status-edit — массовая смена статуса + окно редактирования как в карточке тары. Источник: владелец, 2026-12-24.
 - [ ] П3 fix/3.x-ocr-catalogs-crud — добавление/правка/удаление во вкладке справочники. Источник: владелец, 2026-12-24.
