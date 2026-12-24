@@ -17,6 +17,7 @@ import { parseContainerLabel, pickScalar } from "../utils/zoneExtract";
 export interface OcrZonesResult {
     task_id: number;
     zones_count: number;
+    zones?: OcrZone[];
 }
 
 export interface OcrRereadResult {

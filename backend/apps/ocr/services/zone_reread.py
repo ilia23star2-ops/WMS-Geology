@@ -181,5 +181,6 @@ def reread_zone(image_path: str, points: Sequence[Sequence[float]], zone_type: s
         "text": text,
         "value": parse_zone_value(zone_type, text),
         "confidence": mean_confidence(data.get("words") or []),
+        "words": data.get("words") or [],
         "error": None,
     }
