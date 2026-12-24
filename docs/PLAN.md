@@ -17,7 +17,7 @@
 <!-- b:tldr -->
 ## ⚡ Коротко
 
-- **Сейчас:** роадмап проб/справочников записан. Продуктовая очередь: sample-order → sample-add-dialog → sample-status-edit → catalogs-crud → orgs-rework → research-types-rework → sites-rework → pallet-types → status-cascade → mobile-cell-manual → sample-mark-ocr → docs-debt.
+- **Сейчас:** хвост sample-order записан. Продуктовая очередь: order-canon-single → raw-dup-guard → sample-add-dialog → sample-status-edit → catalogs-crud → orgs-rework → research-types-rework → sites-rework → pallet-types → status-cascade → mobile-cell-manual → sample-mark-ocr → docs-debt.
 - **Техдолг:** 42 открыт · 23 закрыт · 4 дубля (всего 70). Высокий: ТД-81 (web tsc MUI 9), ТД-79 (python_exe).
 - **Порог файлов:** OcrReviewPage 745, ImageWithBboxes 832 против 500 (ТД-93).
 - **Отложено:** LIMS, IGSN, 3D-двойник, AGV.
@@ -779,7 +779,9 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - [x] П2 fix/3.x-ocr-zones-container-gap (влита 2026-12-24, мерж ca0e0f0) — допроход зазора тары (ретраи двойного чтения, рамка по слову-цифре), паритет авто-зоны/F5 (web принимает серверные зоны), список проб без сырых дублей. Источник: device-check primary-clean, 2026-12-23.
 - [x] П3 fix/3.x-ocr-sample-badges (влита 2026-12-24, мерж b98a9fe) — бейджи номеров проб в списке = кружки фото.
 - [x] П2 fix/3.x-ocr-canon-gaps (влита 2026-12-24, мерж 52b70b8) — префилл ждёт справочники, чистка Н/З при перечите.
-- [ ] П3 fix/3.x-ocr-sample-order — сортировка списка: бейдж/последние 3 цифры/скважина; по умолч. бейдж. Источник: владелец, 2026-12-24.
+- [x] П3 fix/3.x-ocr-sample-order (влита 2026-12-24, мерж 459b5a1) — сортировка списка кликом по шапке (№/Пробы/Скважина), реверс.
+- [ ] П2 fix/3.x-ocr-order-canon-single — один канон Н/З на всех производителях значения (backend+web), тест-контракт на каждый путь. Источник: И-11, 2026-12-24.
+- [ ] П2 fix/3.x-ocr-raw-dup-guard — apply ждёт справочники + дедуп сырых строк по канону кода. Источник: И-12, 2026-12-24.
 - [ ] П3 fix/3.x-ocr-sample-add-dialog — создание проб диапазоном как при создании тары. Источник: владелец, 2026-12-24.
 - [ ] П3 fix/3.x-ocr-sample-status-edit — массовая смена статуса + окно редактирования как в карточке тары. Источник: владелец, 2026-12-24.
 - [ ] П3 fix/3.x-ocr-catalogs-crud — добавление/правка/удаление во вкладке справочники. Источник: владелец, 2026-12-24.

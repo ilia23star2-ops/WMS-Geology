@@ -1485,6 +1485,20 @@
 - **Где:** rangeLabel.ts, OcrReviewPage.tsx, SamplesPanel.tsx, RangesTable.tsx, zone_reread.py.
 - **Тема:** `#ocr` `#web` `#backend` · **Источник:** b98a9fe, 52b70b8
 
+
+<a id="p-sample-order"></a>
+## ✅ 2026-12-24 — sample-order: сортировка списка кликом по шапке
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Web | 643 | +5 | tsc 7 (база) |
+| Backend | 1258 | 0 | прогон не повторялся (web-only, 1.158) |
+
+- **Что сделано:** ключи badge/tail3/well + направление (sortRangeGroups), колонка «№» под бейдж, «Диапазон» переименован в «Пробы», клик по шапке сортирует, повторный клик реверсит.
+- **Честно:** три итерации якорей (orderByCode встал между строками; guard совпал с самим мемо; TDZ — numbersByRange объявлен ниже мема) — порядок считаем в месте рендера.
+- **Где:** rangeSort.ts, useOcrRanges.ts, RangesTable.tsx, SamplesPanel.tsx, OcrReviewPage.tsx.
+- **Тема:** `#ocr` `#web` · **Источник:** мерж 459b5a1
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
