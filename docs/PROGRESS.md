@@ -1540,6 +1540,20 @@
 - **Где:** rangeMerge.ts, rangeMergeCanon.test.ts, useZoneDrawing.ts, listPrefill.ts.
 - **Тема:** `#ocr` `#web` · **Источник:** мерж 638dd8a, И-12
 
+
+<a id="p-sample-add"></a>
+## ✅ 2026-12-24 — sample-add-dialog: добавление по эталону карточки тары
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Web | 661 | +5 | tsc 7 (база) |
+| Backend | 1258 | 0 | прогон не повторялся (web-only, 1.158) |
+
+- **Что сделано:** addFromInput в useOcrRanges (парсинг + дубль-гард «Проба уже добавлена: …» дословно как в FillContainerContent); composeRangeInput/duplicateCodes — чистые хелперы с тестами; кнопка добавляет напрямую, Enter — как раньше.
+- **Честно:** диалог (вариант А) построен и откачен по уточнению владельца: эталон — карточка тары без модалок; мёртвый AddSamplesDialog.tsx удалён до коммита, composeRangeInput оставлен под превью пачки sample-range-expand.
+- **Где:** sampleAddDialog.ts, sampleAddDialog.test.ts, useOcrRanges.ts.
+- **Тема:** `#ocr` `#web` · **Источник:** мерж 1e57ec4
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
