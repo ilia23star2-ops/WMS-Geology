@@ -1456,6 +1456,21 @@
 - **Где:** mapping.py, recompute.py, ocr_recompute_extracted.py, test_scalar_zone_pick.py (+4), test_recompute.py (+2).
 - **Тема:** `#ocr` `#backend` · **Источник:** primary-clean (6fec6d4, мерж 4db42ee)
 
+
+<a id="p-container-gap"></a>
+## ✅ 2026-12-24 — container-gap: тара и список на авто-зонах и F5
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Backend | 1254 | +21 | tsc 7 (база) |
+| Web | 634 | +3 | — |
+
+- **Что сделано:** допроход зазора тары (геометрия 2 колонок, пословный гейт + отсечка годов, ретраи двойного чтения, рамка по слову-цифре); backend отдаёт zones в POST /zones/; web принимает серверные зоны после сохранения (паритет авто-зоны/F5); мерж списка без сырых дублей (mergeRangeRows).
+- **Честно:** проваленные прогоны — импорт sampleCanon (нет модуля), Set.map вместо spread, невалидные фикстуры RangeEntry (wellName/allSeqs); устаревший dev-сервер возвращал «ДА» в Н/З (лечится перезапуском).
+- **Ops:** команды ocr_gap_container_backfill / ocr_gap_container_recheck; stray-ветка container-gap-guard удалена (только CI-коммит).
+- **Где:** gap_container.py, zone_reread.py, views.py, useZoneDrawing.ts, ocrZones.ts, rangeMerge.ts.
+- **Тема:** `#ocr` `#web` `#backend` · **Источник:** container-gap (ecd5218, мерж ca0e0f0)
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
