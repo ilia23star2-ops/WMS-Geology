@@ -35,6 +35,9 @@ export default function SamplesPanel({
     linksByRange,
     numbersByRange,
     orderByCode,
+    sortKey,
+    sortDir,
+    onSort,
     reasonsByRange,
     existingIds,
     existingNumbers,
@@ -73,6 +76,9 @@ export default function SamplesPanel({
     linksByRange: Map<string, SampleWordLink[]>;
     numbersByRange: Map<string, string[]>;
     orderByCode?: Map<string, number>;
+    sortKey: "badge" | "tail3" | "well";
+    sortDir: "asc" | "desc";
+    onSort: (key: "badge" | "tail3" | "well") => void;
     reasonsByRange: Map<string, string[]>;
     existingIds: Set<string>;
     existingNumbers: string[];
@@ -126,6 +132,9 @@ export default function SamplesPanel({
                     linksByRange={linksByRange}
                     numbersByRange={numbersByRange}
                     orderByCode={orderByCode}
+                    sortKey={sortKey}
+                    sortDir={sortDir}
+                    onSort={onSort}
                     reasonsByRange={reasonsByRange}
                     existingIds={existingIds}
                     activeSample={activeSample}

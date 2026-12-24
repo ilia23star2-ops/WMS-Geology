@@ -8,6 +8,7 @@ import type { RangeEntry } from "../components/ocr/RangesTable";
 import { parseSampleInput } from "../utils/parseSampleInput";
 import { makeAllSeqs, newRangeId } from "../utils/ocrRangeHelpers";
 import { rangeOrderKey } from "../utils/wellOrder";
+import type { RangeSortKey, SortDir } from "../utils/rangeSort";
 
 interface Options {
     laboratoryPrefixes: string[];
@@ -27,6 +28,13 @@ export function useOcrRanges({
     const [rangeInputError, setRangeInputError] = useState<string | null>(null);
     const [editingRange, setEditingRange] = useState<RangeEntry | null>(null);
     const [parseErrors, setParseErrors] = useState<string[]>([]);
+    const [sortKey, setSortKey] = useState<RangeSortKey>("badge");
+    const [sortDir, setSortDir] = useState<SortDir>("asc");
+
+    const toggleSort = (key: RangeSortKey) => {
+        if (key === sortKey) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+        else { setSortKey(key); setSortDir("asc"); }
+    };
 
     const parseOpts = {
         laboratoryPrefixes,
@@ -119,6 +127,9 @@ export function useOcrRanges({
         parseErrors,
         setParseErrors,
         rangesByWell,
+        sortKey,
+        sortDir,
+        toggleSort,
         handleAddRange,
         handleRangeSave,
         removeRange,

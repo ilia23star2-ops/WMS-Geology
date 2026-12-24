@@ -68,6 +68,7 @@ import { parseVerdicts } from "../utils/ocrVerdicts";
 import { applyWordEdits } from "../utils/wordEdits";
 import { buildListPrefill } from "../utils/listPrefill";
 import { adaptAnalyzer, analyzeSamples } from "../utils/sampleAnalyzer";
+import { sortRangeGroups } from "../utils/rangeSort";
 
 const HEADER_KEYS = [
     "site",
@@ -140,6 +141,9 @@ export default function OcrReviewPage() {
         setEditingRange,
         setParseErrors,
         rangesByWell,
+        sortKey,
+        sortDir,
+        toggleSort,
         handleAddRange,
         handleRangeSave,
         removeRange,
@@ -678,7 +682,10 @@ export default function OcrReviewPage() {
                                 onAddRange={handleAddRange}
                                 onFocusInput={() => focusField("sample")}
                                 onBlurInput={blurField}
-                                rangesByWell={rangesByWell}
+                                rangesByWell={sortRangeGroups(rangesByWell, sortKey, orderByCode, numbersByRange, sortDir)}
+                                sortKey={sortKey}
+                                sortDir={sortDir}
+                                onSort={toggleSort}
                                 anomalySet={anomalySet}
                                 notOnPhotoSet={notOnPhotoSet}
                                 duplicateSet={duplicateSet}
