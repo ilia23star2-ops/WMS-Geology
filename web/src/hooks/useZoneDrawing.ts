@@ -25,6 +25,7 @@ import type { RangeEntry } from "../components/ocr/RangesTable";
 import { parseSampleInput } from "../utils/parseSampleInput";
 import { preNormalize } from "../utils/samplePreNormalize";
 import { makeAllSeqs, newRangeId } from "../utils/ocrRangeHelpers";
+import { mergeRangeRows } from "../utils/rangeMerge";
 import { makeRawRows } from "../utils/ocrTokenEdits";
 import { rangeNumberSet } from "../utils/ocrSampleAudit";
 import {
@@ -221,7 +222,7 @@ export function useZoneDrawing({
             autoTimer.current = null;
             if (zones.length > 0) void apply();
             if (dirty) saveZones.mutate(zones, {
-                onSuccess: (res) => { setSavedCount(res.zones_count); setBaseline(zones); clearedRef.current = false; },
+                onSuccess: (res) => { const sz = res.zones ?? zones; setSavedCount(res.zones_count); setZones(sz); setBaseline(sz); clearedRef.current = false; },
                 onError: (e) => setError((e as { response?: { data?: { error?: string } } })?.response?.data?.error ?? String(e)),
             });
         }, 900);
@@ -434,12 +435,7 @@ export function useZoneDrawing({
         }
         const rawRows = makeRawRows(failed, ranges.map((r) => r.rawInput));
         if (added.length > 0 || rawRows.length > 0) {
-            setRanges((prev) => {
-                const have = new Set([...rangeNumberSet(prev)].map(canon));
-                const add = added.filter((r) => r.allSeqs.some((i) => !have.has(canon(r.prefix + r.middle + String(i).padStart(r.sequenceDigits, "0")))));
-                const raw = rawRows.filter((r) => !prev.some((p) => p.rawInput === r.rawInput));
-                return add.length > 0 || raw.length > 0 ? [...prev, ...add, ...raw] : prev;
-            });
+            setRanges((prev) => mergeRangeRows(prev, added, rawRows));
         }
         const needs = zonesNeedingReread(zones, ex);
         const rereadLabels: string[] = [];
@@ -488,8 +484,10 @@ export function useZoneDrawing({
         setError(null);
         saveZones.mutate(zones, {
             onSuccess: (res) => {
+                const sz = res.zones ?? zones;
                 setSavedCount(res.zones_count);
-                setBaseline(zones);
+                setZones(sz);
+                setBaseline(sz);
                 setNotice(`Разметка сохранена на сервере: зон ${res.zones_count}.`);
             },
             onError: (e) => {

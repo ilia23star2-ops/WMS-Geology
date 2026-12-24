@@ -412,6 +412,19 @@ class OcrTaskZonesView(APIView):
             container_types=cts_meta,
             valid_prefixes=vp,
         )
+        # zones-container-gap: допроход зазора двух колонок проб —
+        # рукописный номер тары не входит в слова OCR (125).
+        if not extracted.get("container_number"):
+            from .services.gap_container import gap_container_pass
+            hit = gap_container_pass(task.image.path, task.zones)
+            if hit:
+                task.zones = (task.zones or []) + [{
+                    "type": "container_number",
+                    "bbox": hit["bbox"],
+                    "source": "auto",
+                }]
+                task.save(update_fields=["zones"])
+                extracted["container_number"] = hit["value"]
         raw = dict(task.raw_ocr_data or {})
         raw["extracted"] = extracted
         raw["zone_verdicts"] = _zone_verdicts(extracted)
@@ -422,6 +435,7 @@ class OcrTaskZonesView(APIView):
             {
                 'task_id': task.id,
                 'zones_count': len(task.zones),
+                'zones': task.zones,
                 'extracted': extracted,
                 'zone_verdicts': _zone_verdicts(extracted),
             },
