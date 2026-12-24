@@ -1499,6 +1499,33 @@
 - **Где:** rangeSort.ts, useOcrRanges.ts, RangesTable.tsx, SamplesPanel.tsx, OcrReviewPage.tsx.
 - **Тема:** `#ocr` `#web` · **Источник:** мерж 459b5a1
 
+
+<a id="p-order-canon"></a>
+## ✅ 2026-12-24 — order-canon-single: один канон Н/З
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Web | 648 | +5 | tsc 7 (база) |
+| Backend | 1258 | 0 | прогон не повторялся (web-only, 1.158) |
+
+- **Что сделано:** normalizeWorkOrder срезает хвост кода ТИ после цифр и приоритизирует известный код участка; префилл пишет только канон (без сырого fallback).
+- **Честно:** apply и перечит уже давали канон (pickScalar / серверный _clean_work_order) — протекал именно префилл со старым extracted.
+- **Где:** zoneExtract.ts, useOcrTaskPrefill.ts, workOrderCanon.test.ts.
+- **Тема:** `#ocr` `#web` · **Источник:** мерж a1de1fd, И-11
+
+
+<a id="p-photo-focus"></a>
+## ✅ 2026-12-24 — photo-focus-sync: обводка пробы из одного источника
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Web | 652 | +4 | tsc 7 (база) |
+
+- **Что сделано:** клик по слову фото делегирует в focusBoth (+setActiveSample); обводка = isSampleWordActive(индекс ИЛИ выбрано в списке).
+- **Честно:** красный шаг формально пропущен (утилита и тест легли до блока) — отмечено в закрытии пачки.
+- **Где:** photoActive.ts, ImageWithBboxes.tsx, OcrReviewPage.tsx.
+- **Тема:** `#ocr` `#web` · **Источник:** мерж bfcf68d, И-13
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
