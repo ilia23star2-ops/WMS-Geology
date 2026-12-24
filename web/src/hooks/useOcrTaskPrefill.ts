@@ -49,7 +49,9 @@ export function useOcrTaskPrefill({
             setPrefilled(true);
             return;
         }
-        if (ex.work_order_coded) setWorkOrderCoded(normalizeWorkOrder(ex.work_order_coded) ?? ex.work_order_coded);
+        const siteCodes = (sites ?? []).map((s) => s.code);
+        const woCoded = ex.work_order_coded ? normalizeWorkOrder(ex.work_order_coded, siteCodes) : null;
+        if (woCoded) setWorkOrderCoded(woCoded);
         if (ex.work_order_incoming) setWorkOrderIncoming(normalizeWorkOrder(ex.work_order_incoming) ?? ex.work_order_incoming);
         if (!sites || !researchTypes || !containerTypes) return;
         if (ex.container_number) setContainerNumber(ex.container_number);

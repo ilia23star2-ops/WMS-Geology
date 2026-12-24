@@ -138,13 +138,24 @@ const WO_CONF: Record<string, string> = {
 };
 
 /** Н/З, у которого хвост стал цифрами после замены похожих букв; иначе null. */
-export function normalizeWorkOrder(raw: string): string | null {
-    const t = (raw ?? "").toUpperCase().replace(/\s+/g, "");
+export function normalizeWorkOrder(raw: string, knownPrefixes: string[] = []): string | null {
+    // Хвост кода исследования после цифр («02-НЕЙВ00006 ДА») — не часть Н/З.
+    const t = (raw ?? "").toUpperCase().replace(/\s+/g, "").replace(/(\d)[A-ZА-Я]{1,3}$/, (_m, d) => d);
     const head = t.match(/^(\d{1,3}-)?([A-ZА-Я]+)-?(.*)$/);
     if (!head) return null;
     const lead = head[1] ?? "";
     const letters = head[2];
     const rest = head[3] ?? "";
+    const mapDigits = (s: string) => s.split("").map((ch) => WO_CONF[ch] ?? ch).join("");
+    // Известный код участка приоритетнее перебора: не съедаем его букву-двойник.
+    const known = knownPrefixes
+        .map((p) => (p ?? "").toUpperCase())
+        .filter((p) => p.length >= 2 && letters.startsWith(p))
+        .sort((a, b) => b.length - a.length)[0];
+    if (known) {
+        const tail = mapDigits(letters.slice(known.length) + rest);
+        if (/^\d{2,8}$/.test(tail)) return lead + known + tail;
+    }
     for (let p = 2; p <= Math.min(6, letters.length); p++) {
         const tailRaw = letters.slice(p) + rest;
         const tail = tailRaw
