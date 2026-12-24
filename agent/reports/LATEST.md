@@ -1,12 +1,12 @@
 # Отчёт CI
 
-- run: 51548408392
-- ветка: feature/3.x-migration
+- run: 51551290101
+- ветка: fix/3.x-ocr-photo-focus-sync
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Docs lint | success | — |
 | Web (React) | success | — |
 | Backend (Django) | success | — |
 | Mobile (Flutter) | success | — |
+| Docs lint | success | — |
 | Report (agent) | in_progress | — |
