@@ -70,7 +70,7 @@
 
 | | |
 |---|---|
-| **Статус** | 🐞 открыт |
+| **Статус** | ✅ закрыт: order-canon-single, мерж a1de1fd |
 | **Тема** | `#ocr` `#web` `#backend` |
 | **Источник** | device-check 125, 2026-12-24 |
 
@@ -293,6 +293,21 @@
 - **Файлы:** `backend/apps/ocr/services/char_rules.py`.
 
 **См.:** [1.146](DECISIONS.md#d-1-146) · пачка `fix/3.x-ocr-rule-key`
+
+
+<a id="i-13"></a>
+### И-13. ✅ 2026-12-24 — Обводка пробы на фото отставала на шаг
+
+| | |
+|---|---|
+| **Статус** | ✅ закрыт: photo-focus-sync, мерж bfcf68d |
+| **Тема** | `#ocr` `#web` |
+| **Источник** | device-check 125, 2026-12-24 |
+
+- **Факт:** клик по пробе на фото подсвечивал список верно, а обводка оставалась на прошлом слове.
+- **Причина:** focusSampleFromPhoto не ставил highlightWord; фото брало highlightWord ?? activeWordIndex; isSelectedInList не участвовал в обводке.
+- **Что сделано:** один источник выбора (focusBoth + setActiveSample), обводка через isSampleWordActive.
+- **См.:** PLAN photo-focus-sync, PROGRESS p-photo-focus.
 
 <!-- toc:auto -->
 
