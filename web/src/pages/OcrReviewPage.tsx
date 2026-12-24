@@ -440,18 +440,9 @@ export default function OcrReviewPage() {
         (ranges.length === 0 ? 1 : 0);
 
     const focusSampleFromPhoto = (link: SampleWordLink) => {
-        sampleHints.focusWord(link.index, link.number);
-        setActiveField("sample");
-        setTab("samples");
-        if (link.rangeId) {
-            const rid = link.rangeId;
-            window.setTimeout(() => {
-                rowRefs.current.get(rid)?.scrollIntoView({
-                    block: "nearest",
-                    behavior: "smooth",
-                });
-            }, 60);
-        }
+        // Один источник выбора: тот же путь, что клик по строке списка.
+        setActiveSample(link.number);
+        focusBoth(link.rangeId ?? null, link.number);
     };
 
     const focusSampleFromRow = (rangeId: string) => focusBoth(rangeId, null);
