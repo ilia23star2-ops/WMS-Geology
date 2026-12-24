@@ -1,12 +1,12 @@
 # Отчёт CI
 
-- run: 51553085828
-- ветка: feature/3.x-migration
+- run: 51557784918
+- ветка: fix/3.x-ocr-raw-dup-guard
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Mobile (Flutter) | success | — |
-| Docs lint | success | — |
 | Backend (Django) | success | — |
 | Web (React) | success | — |
+| Mobile (Flutter) | success | — |
+| Docs lint | success | — |
 | Report (agent) | in_progress | — |
