@@ -24,6 +24,11 @@ export function buildListPrefill(
     const rows: RangeEntry[] = [...pr.rows];
     const errors: string[] = [];
     for (const raw of pr.raw) {
+        // raw-dup-guard: год и Н/З уже забрало другое поле — сырых строк не плодим (И-12).
+        const tok = raw.raw.toUpperCase().replace(/\s+/g, "");
+        const isYear = /^\d{4}(ГОД|GOD|Г)?$/.test(tok);
+        const isOrder = /^\d{1,3}-[A-ZА-Я]{2,6}-?\d{2,8}$/.test(tok);
+        if (isYear || isOrder) continue;
         errors.push(raw.raw);
         rows.push(makeRawRange(raw.raw));
     }
