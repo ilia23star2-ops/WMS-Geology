@@ -1471,6 +1471,20 @@
 - **Где:** gap_container.py, zone_reread.py, views.py, useZoneDrawing.ts, ocrZones.ts, rangeMerge.ts.
 - **Тема:** `#ocr` `#web` `#backend` · **Источник:** container-gap (ecd5218, мерж ca0e0f0)
 
+
+<a id="p-badges-canon"></a>
+## ✅ 2026-12-24 — sample-badges + canon-gaps: бейджи и чистый список
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Backend | 1258 | +4 | tsc 7 (база) |
+| Web | 638 | +4 | — |
+
+- **Что сделано:** бейджи номеров проб в списке = кружки фото (rangeBadgeLabel, orderByCode); префилл ждёт справочники (убраны 15 «не распознано»); чистка кода Н/З при перечите (trailing-run двойников).
+- **Честно:** гипотезы трижды опровергнуты кодом; корень найден эмпирической репродукцией (COUNTS empty raw=15 vs KPD raw=0); жадная группа букв съедала ООО — исправлено trailing-run.
+- **Где:** rangeLabel.ts, OcrReviewPage.tsx, SamplesPanel.tsx, RangesTable.tsx, zone_reread.py.
+- **Тема:** `#ocr` `#web` `#backend` · **Источник:** b98a9fe, 52b70b8
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
