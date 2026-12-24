@@ -1,12 +1,12 @@
 # Отчёт CI
 
-- run: 51512568441
-- ветка: feature/3.x-migration
+- run: 51518207239
+- ветка: fix/3.x-ocr-sample-badges
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Web (React) | success | — |
-| Mobile (Flutter) | success | — |
 | Docs lint | success | — |
 | Backend (Django) | success | — |
+| Web (React) | success | — |
+| Mobile (Flutter) | success | — |
 | Report (agent) | in_progress | — |
