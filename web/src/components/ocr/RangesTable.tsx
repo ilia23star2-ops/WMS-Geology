@@ -22,7 +22,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import type { ParsedSampleRange } from "../../utils/parseSampleInput";
 import type { SampleWordLink, SampleWordStatus } from "../../utils/ocrSampleAudit";
 import { STATUS_COLORS, STATUS_LABELS } from "./ImageWithBboxes";
-import { rangeDisplayLabel } from "../../utils/rangeLabel";
+import { rangeBadgeLabel, rangeDisplayLabel } from "../../utils/rangeLabel";
 
 /** fix6: цвета статусов, которых нет на фото (они только у строк списка). */
 const DUPLICATE_COLOR = "#C62828";
@@ -43,6 +43,7 @@ export default function RangesTable({
     duplicateSet,
     linksByRange,
     numbersByRange,
+    orderByCode,
     reasonsByRange,
     existingIds,
     activeSample,
@@ -58,6 +59,7 @@ export default function RangesTable({
     duplicateSet: Set<string>;
     linksByRange: Map<string, SampleWordLink[]>;
     numbersByRange: Map<string, string[]>;
+    orderByCode?: Map<string, number>;
     reasonsByRange?: Map<string, string[]>;
     existingIds?: Set<string>;
     activeSample: string | null;
@@ -104,6 +106,10 @@ export default function RangesTable({
                                 const rowLinks = linksByRange.get(r.id) ?? [];
                                 const nums = numbersByRange.get(r.id) ?? [];
                                 const displayLabel = rangeDisplayLabel(nums, r.rawInput);
+                                const orders = nums
+                                    .map((n) => orderByCode?.get(n))
+                                    .filter((x): x is number => x != null);
+                                const badge = rangeBadgeLabel(orders);
                                 const isActiveRow =
                                     activeSample !== null && nums.includes(activeSample);
                                 const rowStatus: SampleWordStatus | null = isAnomaly
@@ -176,6 +182,7 @@ export default function RangesTable({
                                                         color: rowColor ?? "text.primary",
                                                     }}
                                                 >
+                                                    <span style={{ display: "inline-block", minWidth: 20, textAlign: "center", borderRadius: 999, background: "#1E3A5F", color: "#fff", fontSize: "0.65rem", fontWeight: 700, padding: "0 5px", marginRight: 6 }}>{badge}</span>
                                                     {rowMark}{displayLabel}
                                                 </Typography>
                                             </Tooltip>

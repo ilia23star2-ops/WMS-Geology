@@ -34,6 +34,7 @@ export default function SamplesPanel({
     duplicateSet,
     linksByRange,
     numbersByRange,
+    orderByCode,
     reasonsByRange,
     existingIds,
     existingNumbers,
@@ -71,6 +72,7 @@ export default function SamplesPanel({
     duplicateSet: Set<string>;
     linksByRange: Map<string, SampleWordLink[]>;
     numbersByRange: Map<string, string[]>;
+    orderByCode?: Map<string, number>;
     reasonsByRange: Map<string, string[]>;
     existingIds: Set<string>;
     existingNumbers: string[];
@@ -123,6 +125,7 @@ export default function SamplesPanel({
                     duplicateSet={duplicateSet}
                     linksByRange={linksByRange}
                     numbersByRange={numbersByRange}
+                    orderByCode={orderByCode}
                     reasonsByRange={reasonsByRange}
                     existingIds={existingIds}
                     activeSample={activeSample}
