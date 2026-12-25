@@ -70,6 +70,7 @@ import { applyWordEdits } from "../utils/wordEdits";
 import { buildListPrefill } from "../utils/listPrefill";
 import { adaptAnalyzer, analyzeSamples } from "../utils/sampleAnalyzer";
 import { sortRangeGroups } from "../utils/rangeSort";
+import { useSampleRowsPersist } from "../hooks/useSampleRowsPersist";
 
 const HEADER_KEYS = [
     "site",
@@ -157,6 +158,8 @@ export default function OcrReviewPage() {
         onError: setSubmitError,
     });
 
+    const { hadStored } = useSampleRowsPersist(task ? task.id : null, ranges, setRanges);
+
     useOcrTaskPrefill({
         task,
         sites: sites.data,
@@ -212,6 +215,7 @@ export default function OcrReviewPage() {
     const [highlightWord, setHighlightWord] = useState<number | null>(null);
     const samplesPrefilled = useRef(false);
     useEffect(() => {
+        if (hadStored) return;
         if (samplesPrefilled.current) return;
         const ex = task?.raw_ocr_data?.extracted;
         if (!ex || photoWords.length === 0 || zoneDrawing.zones.length === 0) return;
@@ -228,7 +232,7 @@ export default function OcrReviewPage() {
         });
         setRanges(rows);
         setParseErrors(errors);
-    }, [task, auditWords, zoneDrawing.zones, validPrefixes, laboratoryPrefixes, siteMatchPatterns, setRanges, setParseErrors]);
+    }, [task, auditWords, zoneDrawing.zones, validPrefixes, laboratoryPrefixes, siteMatchPatterns, setRanges, setParseErrors, hadStored]);
 
     const siteId = useMemo(() => {
         if (!siteName) return null;
@@ -674,6 +678,7 @@ export default function OcrReviewPage() {
                                 baseSampleOptions={baseSampleOptions}
                                 suggestionsLoading={suggestions.isFetching}
                                 hasSessionCell={hasSessionCell}
+                                parseOptions={{ laboratoryPrefixes, siteMatchPatterns, hasIncomingWorkOrder: workOrderIncoming.trim() !== "" }}
                                 onAddRange={handleAddRange}
                                 onRemoveSeq={removeSeq}
                                 reasonsByRange={reasonsByRange}

@@ -4,6 +4,7 @@ import {
     defaultSampleStatus,
     expandRangeToSamples,
     marksToSeqs,
+    splitFreeRuns,
     SAMPLE_STATUS_LABEL,
 } from "./sampleRows";
 
@@ -54,6 +55,18 @@ describe("marksToSeqs", () => {
         const out = marksToSeqs({ 999: "missing" }, 506, 508);
         expect(out.skippedSeqs).toEqual([]);
         expect(out.selectedSeqs).toEqual([]);
+    });
+});
+
+describe("splitFreeRuns", () => {
+    it("без занятых — один кусок", () => {
+        expect(splitFreeRuns(900, 905, new Set())).toEqual([{ from: 900, to: 905 }]);
+    });
+    it("занятые в середине режут на куски", () => {
+        expect(splitFreeRuns(900, 905, new Set([901, 902]))).toEqual([{ from: 900, to: 900 }, { from: 903, to: 905 }]);
+    });
+    it("всё занято — кусков нет", () => {
+        expect(splitFreeRuns(900, 902, new Set([900, 901, 902]))).toEqual([]);
     });
 });
 

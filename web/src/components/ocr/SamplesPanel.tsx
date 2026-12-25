@@ -4,8 +4,8 @@
  * 6e-2-web-6: аномалии чипами и подсказки «похоже на ошибку OCR» с переходом
  * к мини-зоне на фото и исправлением номера.
  */
-import type { MutableRefObject } from "react";
-import { Box, Typography } from "@mui/material";
+import { useEffect, useMemo, useState, type MutableRefObject } from "react";
+import { Box, Button, Typography } from "@mui/material";
 
 import type { SampleAudit, SampleWordLink } from "../../utils/ocrSampleAudit";
 import type { SampleHint } from "../../utils/ocrSampleHints";
@@ -14,6 +14,8 @@ import type { PrefixIssue } from "../../utils/samplePrefixCheck";
 import type { RangeEntry } from "./RangesTable";
 import RangesTable from "./RangesTable";
 import SampleInputBar from "./SampleInputBar";
+import { parseSampleInput } from "../../utils/parseSampleInput";
+import { expandRangeToSamples, type PreviewMark } from "../../utils/sampleRows";
 import AuditAlerts from "./AuditAlerts";
 
 export default function SamplesPanel({
@@ -26,6 +28,7 @@ export default function SamplesPanel({
     baseSampleOptions,
     suggestionsLoading,
     onAddRange,
+    parseOptions,
     onFocusInput,
     onBlurInput,
     rangesByWell,
@@ -67,7 +70,8 @@ export default function SamplesPanel({
     rangeInputError: string | null;
     baseSampleOptions: string[];
     suggestionsLoading: boolean;
-    onAddRange: () => void;
+    onAddRange: (marks?: Record<number, PreviewMark>) => void;
+    parseOptions: { laboratoryPrefixes: string[]; siteMatchPatterns: string[]; hasIncomingWorkOrder: boolean };
     onFocusInput: () => void;
     onBlurInput: () => void;
     rangesByWell: [string, RangeEntry[]][];
@@ -101,6 +105,20 @@ export default function SamplesPanel({
     onMergedClick: (wordIndex: number) => void;
     onMissingHighlight: (number: string) => void;
 }) {
+    const [previewMarks, setPreviewMarks] = useState<Record<number, PreviewMark>>({});
+    useEffect(() => { setPreviewMarks({}); }, [rangeInput]);
+    const preview = useMemo(() => {
+        const res = parseSampleInput(rangeInput, parseOptions);
+        return res.ok ? res.value : null;
+    }, [rangeInput, parseOptions]);
+    const toggleMark = (seq: number, mark: PreviewMark) => {
+        setPreviewMarks((prev) => {
+            const next = { ...prev };
+            if (next[seq] === mark) delete next[seq];
+            else next[seq] = mark;
+            return next;
+        });
+    };
     return (
         <>
             <Box>
@@ -120,10 +138,25 @@ export default function SamplesPanel({
                 options={baseSampleOptions}
                 loading={suggestionsLoading}
                 error={rangeInputError}
-                onAdd={onAddRange}
+                onAdd={() => onAddRange(previewMarks)}
                 onFocus={onFocusInput}
                 onBlur={onBlurInput}
             />
+
+            {preview && preview.sequenceTo > preview.sequenceFrom && (
+                <Box sx={{ maxHeight: 180, overflow: "auto", border: 1, borderColor: "divider", borderRadius: 1, p: 1 }}>
+                    <Typography variant="caption" color="text.secondary">
+                        Проб: {preview.sequenceTo - preview.sequenceFrom + 1} · отсутствует: {Object.values(previewMarks).filter((m) => m === "missing").length} · выбрано: {Object.values(previewMarks).filter((m) => m === "selected").length}
+                    </Typography>
+                    {expandRangeToSamples(preview, hasSessionCell).map((row) => (
+                        <Box key={row.seq} sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                            <Typography variant="body2" sx={{ fontFamily: "monospace", flexGrow: 1 }}>{row.code}</Typography>
+                            <Button size="small" color={previewMarks[row.seq] === "missing" ? "error" : "inherit"} onClick={() => toggleMark(row.seq, "missing")}>отсутствует</Button>
+                            <Button size="small" color={previewMarks[row.seq] === "selected" ? "success" : "inherit"} onClick={() => toggleMark(row.seq, "selected")}>выбрана</Button>
+                        </Box>
+                    ))}
+                </Box>
+            )}
 
             {rangesCount > 0 && (
                 <RangesTable
