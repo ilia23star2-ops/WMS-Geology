@@ -25,7 +25,7 @@ import EditIcon from "@mui/icons-material/Edit";
 
 import type { ParsedSampleRange } from "../../utils/parseSampleInput";
 import type { SampleWordLink } from "../../utils/ocrSampleAudit";
-import { SAMPLE_STATUS_LABEL, type SampleStatus } from "../../utils/sampleRows";
+import { SAMPLE_STATUS_LABEL, sampleStatusOf, type SampleStatus } from "../../utils/sampleRows";
 import { rangeBadgeLabel } from "../../utils/rangeLabel";
 import { sampleGradeColor } from "../../utils/ocrRangeHelpers";
 import { STATUS_COLORS } from "./ImageWithBboxes";
@@ -40,18 +40,10 @@ export interface RangeEntry extends ParsedSampleRange {
     allSeqs: number[];
     skippedSeqs: number[];
     selectedSeqs: number[];
+    statusOverrides?: Record<number, SampleStatus>;
 }
 
-/** Статус пробы: пометки диапазона → отсутствие/выбор, иначе размещение сессии. */
-export function sampleStatusOf(
-    range: RangeEntry,
-    seq: number,
-    hasSessionCell: boolean,
-): SampleStatus {
-    if (range.skippedSeqs.includes(seq)) return "missing";
-    if (range.selectedSeqs.includes(seq)) return "selected";
-    return hasSessionCell ? "placed" : "awaiting";
-}
+export { sampleStatusOf } from "../../utils/sampleRows";
 
 export default function RangesTable({
     rangesByWell,

@@ -5,7 +5,7 @@
  * к мини-зоне на фото и исправлением номера.
  */
 import { useEffect, useMemo, useState, type MutableRefObject } from "react";
-import { Box, Button, Typography } from "@mui/material";
+import { Box, Button, MenuItem, TextField, Typography } from "@mui/material";
 
 import type { SampleAudit, SampleWordLink } from "../../utils/ocrSampleAudit";
 import type { SampleHint } from "../../utils/ocrSampleHints";
@@ -15,7 +15,7 @@ import type { RangeEntry } from "./RangesTable";
 import RangesTable from "./RangesTable";
 import SampleInputBar from "./SampleInputBar";
 import { parseSampleInput } from "../../utils/parseSampleInput";
-import { expandRangeToSamples, type BulkMark, type PreviewMark } from "../../utils/sampleRows";
+import { expandRangeToSamples, SAMPLE_STATUS_LABEL, type BulkMark, type PreviewMark, type SampleStatus } from "../../utils/sampleRows";
 import AuditAlerts from "./AuditAlerts";
 
 export default function SamplesPanel({
@@ -54,6 +54,10 @@ export default function SamplesPanel({
     onRemoveSeq,
     onBulkStatus,
     onBulkRemove,
+    selectedCodes,
+    onToggleSelect,
+    onToggleAll,
+    onClearSelection,
     reasonsByRange,
     badgeByCode,
     hasSessionCell,
@@ -100,6 +104,10 @@ export default function SamplesPanel({
     onRemoveSeq: (rangeId: string, seq: number) => void;
     onBulkStatus: (codes: Set<string>, mark: BulkMark) => void;
     onBulkRemove: (codes: Set<string>) => void;
+    selectedCodes: Set<string>;
+    onToggleSelect: (code: string) => void;
+    onToggleAll: () => void;
+    onClearSelection: () => void;
     reasonsByRange: Map<string, string[]>;
     badgeByCode?: Map<string, number>;
     hasSessionCell: boolean;
@@ -112,9 +120,6 @@ export default function SamplesPanel({
     onMissingHighlight: (number: string) => void;
 }) {
     const [previewMarks, setPreviewMarks] = useState<Record<number, PreviewMark>>({});
-    const [selectedCodes, setSelectedCodes] = useState<Set<string>>(new Set());
-    const toggleSelect = (code: string) => setSelectedCodes((prev) => { const n = new Set(prev); if (n.has(code)) n.delete(code); else n.add(code); return n; });
-    const toggleAll = () => setSelectedCodes((prev) => { const vis = rangesByWell.flatMap(([, rs]) => rs.flatMap((r) => r.allSeqs.map((s) => `${r.prefix}${r.middle}${String(s).padStart(r.sequenceDigits, "0")}`))); const all = vis.length > 0 && vis.every((c) => prev.has(c)); return all ? new Set() : new Set(vis); });
     useEffect(() => { setPreviewMarks({}); }, [rangeInput]);
     const preview = useMemo(() => {
         const res = parseSampleInput(rangeInput, parseOptions);
@@ -170,11 +175,13 @@ export default function SamplesPanel({
             {selectedCodes.size > 0 && (
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
                         <Typography variant="body2">Выбрано: {selectedCodes.size}</Typography>
-                        <Button size="small" color="error" onClick={() => { onBulkRemove(selectedCodes); setSelectedCodes(new Set()); }}>Удалить</Button>
-                        <Button size="small" color="success" onClick={() => { onBulkStatus(selectedCodes, "selected"); setSelectedCodes(new Set()); }}>Выбрана</Button>
-                        <Button size="small" color="error" variant="outlined" onClick={() => { onBulkStatus(selectedCodes, "missing"); setSelectedCodes(new Set()); }}>Отсутствует</Button>
-                        <Button size="small" onClick={() => { onBulkStatus(selectedCodes, "default"); setSelectedCodes(new Set()); }}>По умолчанию</Button>
-                        <Button size="small" onClick={() => setSelectedCodes(new Set())}>Снять</Button>
+                        <TextField select size="small" label="Статус" value="" onChange={(e) => { const v = e.target.value as SampleStatus; if (v) onBulkStatus(selectedCodes, v); }} sx={{ minWidth: 200 }}>
+                            {(Object.keys(SAMPLE_STATUS_LABEL) as SampleStatus[]).map((s) => (
+                                <MenuItem key={s} value={s}>{SAMPLE_STATUS_LABEL[s]}</MenuItem>
+                            ))}
+                        </TextField>
+                        <Button size="small" color="error" onClick={() => { onBulkRemove(selectedCodes); onClearSelection(); }}>Удалить</Button>
+                        <Button size="small" onClick={onClearSelection}>Снять</Button>
                     </Box>
             )}
 
@@ -198,8 +205,8 @@ export default function SamplesPanel({
                     reasonsByRange={reasonsByRange}
                     badgeByCode={badgeByCode}
                     selectedCodes={selectedCodes}
-                    onToggleSelect={toggleSelect}
-                    onToggleAll={toggleAll}
+                    onToggleSelect={onToggleSelect}
+                    onToggleAll={onToggleAll}
                     hasSessionCell={hasSessionCell}
                     maxHeight="calc(100vh - 430px)"
                 />
