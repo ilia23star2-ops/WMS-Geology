@@ -17,7 +17,7 @@
 <!-- b:tldr -->
 ## ⚡ Коротко
 
-- **Сейчас:** комбобокс и общий выбор закрыты. Продуктовая очередь: photo-sample-select → sample-status-edit → catalogs-crud → orgs-rework → research-types-rework → sites-rework → pallet-types → status-cascade → mobile-cell-manual → sample-mark-ocr → docs-debt.
+- **Сейчас:** выбор кликом по фото закрыт. Продуктовая очередь: photo-scroll-to-sample → sample-status-edit → catalogs-crud → orgs-rework → research-types-rework → sites-rework → pallet-types → status-cascade → mobile-cell-manual → sample-mark-ocr → docs-debt.
 - **Техдолг:** 42 открыт · 23 закрыт · 4 дубля (всего 70). Высокий: ТД-81 (web tsc MUI 9), ТД-79 (python_exe).
 - **Порог файлов:** OcrReviewPage 745, ImageWithBboxes 832 против 500 (ТД-93).
 - **Отложено:** LIMS, IGSN, 3D-двойник, AGV.
@@ -790,7 +790,8 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - [x] П3 fix/3.x-ocr-manual-badge (влита 2026-12-24, мерж 63ab9fd) — номера-продолжение для ручных проб, стабильные при сортировках.
 - [x] П3 fix/3.x-ocr-sample-multi-select (влита 2026-12-24, мерж 68a72b4) — мультивыбор чекбоксами, bulk-удаление и смена статуса кнопками.
 - [x] П3 fix/3.x-ocr-sample-select-photo-sync (влита 2026-12-24, мерж 422e996) — комбобокс 4 статусов, общий выбор список↔фото, Ctrl+клик, рамка выбора цвета активного выделения.
-- [ ] П3 fix/3.x-ocr-photo-sample-select — клик по боксу фото → «Выбрана»; мультивыбор боксов с подсветкой и компактной панелью действий (одна строка, не поверх фото). Источник: владелец, 2026-12-24.
+- [x] П3 fix/3.x-ocr-photo-sample-select (влита 2026-12-25, мерж 037fef5) — клик по боксу = активная проба + прокрутка списка (без галочки); Ctrl+клик = мультивыбор с галочками; клик по фону сбрасывает всё; компактная панель в одну строку.
+- [ ] П3 fix/3.x-ocr-photo-scroll-to-sample — клик по строке списка скроллит ФОТО к боксу пробы (wordRefs + зум), сейчас скроллится только список. Источник: владелец, 2026-12-24.
 - [ ] П3 fix/3.x-ocr-sample-status-edit — массовая смена статуса + окно редактирования как в карточке тары. Источник: владелец, 2026-12-24.
 - [ ] П3 fix/3.x-ocr-catalogs-crud — добавление/правка/удаление во вкладке справочники. Источник: владелец, 2026-12-24.
 - [ ] П3 fix/3.x-ocr-orgs-rework — Лаборатории→Организации (rename, без типа пока). Источник: владелец, 2026-12-24.
