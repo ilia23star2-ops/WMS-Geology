@@ -38,7 +38,6 @@ export default function SamplesPanel({
     sortKey,
     sortDir,
     onSort,
-    reasonsByRange,
     existingIds,
     existingNumbers,
     activeSample,
@@ -49,7 +48,9 @@ export default function SamplesPanel({
     countMismatch,
     onRowClick,
     onEdit,
-    onRemove,
+    onRemoveSeq,
+    reasonsByRange,
+    hasSessionCell,
     onAnomalyClick,
     onHintView,
     onHintFix,
@@ -79,7 +80,6 @@ export default function SamplesPanel({
     sortKey: "badge" | "tail3" | "well";
     sortDir: "asc" | "desc";
     onSort: (key: "badge" | "tail3" | "well") => void;
-    reasonsByRange: Map<string, string[]>;
     existingIds: Set<string>;
     existingNumbers: string[];
     activeSample: string | null;
@@ -90,7 +90,9 @@ export default function SamplesPanel({
     countMismatch: CountMismatch | null;
     onRowClick: (rangeId: string) => void;
     onEdit: (range: RangeEntry) => void;
-    onRemove: (id: string) => void;
+    onRemoveSeq: (rangeId: string, seq: number) => void;
+    reasonsByRange: Map<string, string[]>;
+    hasSessionCell: boolean;
     onAnomalyClick: (rangeId: string) => void;
     onHintView: (rangeId: string) => void;
     onHintFix: (hint: SampleHint) => void;
@@ -130,18 +132,18 @@ export default function SamplesPanel({
                     notOnPhotoSet={notOnPhotoSet}
                     duplicateSet={duplicateSet}
                     linksByRange={linksByRange}
-                    numbersByRange={numbersByRange}
                     orderByCode={orderByCode}
                     sortKey={sortKey}
                     sortDir={sortDir}
                     onSort={onSort}
-                    reasonsByRange={reasonsByRange}
                     existingIds={existingIds}
                     activeSample={activeSample}
                     rowRefs={rowRefs}
                     onRowClick={onRowClick}
                     onEdit={onEdit}
-                    onRemove={onRemove}
+                    onRemoveSeq={onRemoveSeq}
+                    reasonsByRange={reasonsByRange}
+                    hasSessionCell={hasSessionCell}
                     maxHeight="calc(100vh - 430px)"
                 />
             )}

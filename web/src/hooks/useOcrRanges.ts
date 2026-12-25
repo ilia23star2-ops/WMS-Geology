@@ -8,6 +8,7 @@ import type { RangeEntry } from "../components/ocr/RangesTable";
 import { buildSampleNumbers, parseSampleInput } from "../utils/parseSampleInput";
 import { rangeNumberSet } from "../utils/ocrSampleAudit";
 import { duplicateCodes } from "../utils/sampleAddDialog";
+import { marksToSeqs, type PreviewMark } from "../utils/sampleRows";
 import { makeAllSeqs, newRangeId } from "../utils/ocrRangeHelpers";
 import { rangeOrderKey } from "../utils/wellOrder";
 import type { RangeSortKey, SortDir } from "../utils/rangeSort";
@@ -62,12 +63,13 @@ export function useOcrRanges({
         return entries;
     }, [ranges]);
 
-    const addFromInput = (raw: string): string | null => {
+    const addFromInput = (raw: string, marks?: Record<number, PreviewMark>): string | null => {
         const result = parseSampleInput(raw, parseOpts);
         if (!result.ok) return result.error;
         // sample-add-dialog: дубль-гард на входе — оба пути добавления (И-12 продолжение).
         const dups = duplicateCodes(buildSampleNumbers(result.value), rangeNumberSet(ranges));
         if (dups.length > 0) return "Проба уже добавлена: " + dups.slice(0, 3).join(", ");
+        const seqs = marksToSeqs(marks ?? {}, result.value.sequenceFrom, result.value.sequenceTo);
         setRanges((prev) => [
             ...prev,
             {
@@ -75,8 +77,8 @@ export function useOcrRanges({
                 rawInput: raw.trim(),
                 ...result.value,
                 allSeqs: makeAllSeqs(result.value.sequenceFrom, result.value.sequenceTo),
-                skippedSeqs: [],
-                selectedSeqs: [],
+                skippedSeqs: seqs.skippedSeqs,
+                selectedSeqs: seqs.selectedSeqs,
             },
         ]);
         return null;
@@ -122,6 +124,23 @@ export function useOcrRanges({
         setEditingRange(null);
     };
 
+    const removeSeq = (rangeId: string, seq: number) => {
+        setRanges((prev) =>
+            prev
+                .map((r) =>
+                    r.id === rangeId
+                        ? {
+                            ...r,
+                            allSeqs: r.allSeqs.filter((s) => s !== seq),
+                            skippedSeqs: r.skippedSeqs.filter((s) => s !== seq),
+                            selectedSeqs: r.selectedSeqs.filter((s) => s !== seq),
+                        }
+                        : r,
+                )
+                .filter((r) => r.allSeqs.length > 0),
+        );
+    };
+
     const removeRange = (id: string) => {
         setRanges((prev) => prev.filter((r) => r.id !== id));
     };
@@ -145,5 +164,6 @@ export function useOcrRanges({
         addFromInput,
         handleRangeSave,
         removeRange,
+        removeSeq,
     };
 }
