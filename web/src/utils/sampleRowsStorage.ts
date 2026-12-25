@@ -42,3 +42,34 @@ export function parseSamples(text: string): RangeEntry[] | null {
         return null;
     }
 }
+/** Состояние персиста: ключ задачи, для которой память уже прочитана. */
+export interface PersistState {
+    hydratedKey: string | null;
+}
+
+/** Шаг загрузки: читает память задачи; ranges null — оставить текущие. */
+export function loadStep(
+    taskId: number | null,
+    read: (key: string) => string | null,
+): { state: PersistState; ranges: RangeEntry[] | null } {
+    if (taskId === null) return { state: { hydratedKey: null }, ranges: null };
+    const key = storageKey(taskId);
+    let ranges: RangeEntry[] | null = null;
+    try {
+        const text = read(key);
+        const parsed = text ? parseSamples(text) : null;
+        if (parsed && parsed.length > 0) ranges = parsed;
+    } catch {
+        ranges = null;
+    }
+    return { state: { hydratedKey: key }, ranges };
+}
+
+/** Шаг записи: молчит до гидрации (§17); ключ — из состояния, не из taskId. */
+export function writeStep(
+    state: PersistState,
+    ranges: RangeEntry[],
+): { key: string; text: string } | null {
+    if (state.hydratedKey === null) return null;
+    return { key: state.hydratedKey, text: serializeSamples(ranges) };
+}

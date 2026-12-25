@@ -62,6 +62,23 @@ export function marksToSeqs(
     return { skippedSeqs, selectedSeqs };
 }
 
+/** Свободные (не занятые) непрерывные куски диапазона. */
+export function splitFreeRuns(
+    sequenceFrom: number,
+    sequenceTo: number,
+    blocked: Set<number>,
+): { from: number; to: number }[] {
+    const runs: { from: number; to: number }[] = [];
+    let start: number | null = null;
+    for (let seq = sequenceFrom; seq <= sequenceTo; seq++) {
+        if (blocked.has(seq)) {
+            if (start !== null) { runs.push({ from: start, to: seq - 1 }); start = null; }
+        } else if (start === null) start = seq;
+    }
+    if (start !== null) runs.push({ from: start, to: sequenceTo });
+    return runs;
+}
+
 export function applyPreviewMarks(
     rows: SampleRow[],
     marks: Record<number, PreviewMark>,

@@ -6,9 +6,9 @@ import { useMemo, useState } from "react";
 
 import type { RangeEntry } from "../components/ocr/RangesTable";
 import { buildSampleNumbers, parseSampleInput } from "../utils/parseSampleInput";
-import { rangeNumberSet } from "../utils/ocrSampleAudit";
+import { normalizeToken, rangeNumberSet } from "../utils/ocrSampleAudit";
 import { duplicateCodes } from "../utils/sampleAddDialog";
-import { marksToSeqs, type PreviewMark } from "../utils/sampleRows";
+import { marksToSeqs, splitFreeRuns, type PreviewMark } from "../utils/sampleRows";
 import { makeAllSeqs, newRangeId } from "../utils/ocrRangeHelpers";
 import { rangeOrderKey } from "../utils/wellOrder";
 import type { RangeSortKey, SortDir } from "../utils/rangeSort";
@@ -67,25 +67,36 @@ export function useOcrRanges({
         const result = parseSampleInput(raw, parseOpts);
         if (!result.ok) return result.error;
         // sample-add-dialog: дубль-гард на входе — оба пути добавления (И-12 продолжение).
-        const dups = duplicateCodes(buildSampleNumbers(result.value), rangeNumberSet(ranges));
-        if (dups.length > 0) return "Проба уже добавлена: " + dups.slice(0, 3).join(", ");
-        const seqs = marksToSeqs(marks ?? {}, result.value.sequenceFrom, result.value.sequenceTo);
+        const existing = rangeNumberSet(ranges);
+        const dups = duplicateCodes(buildSampleNumbers(result.value), existing);
+        const { sequenceFrom, sequenceTo, sequenceDigits, prefix, middle } = result.value;
+        const blocked = new Set<number>();
+        for (let seq = sequenceFrom; seq <= sequenceTo; seq++) {
+            const code = prefix + middle + String(seq).padStart(sequenceDigits, "0");
+            if (existing.has(normalizeToken(code))) blocked.add(seq);
+        }
+        const runs = splitFreeRuns(sequenceFrom, sequenceTo, blocked);
+        if (runs.length === 0) return "Проба уже добавлена: " + dups.slice(0, 3).join(", ");
+        const seqs = marksToSeqs(marks ?? {}, sequenceFrom, sequenceTo);
         setRanges((prev) => [
             ...prev,
-            {
+            ...runs.map((run) => ({
                 id: newRangeId(),
                 rawInput: raw.trim(),
                 ...result.value,
-                allSeqs: makeAllSeqs(result.value.sequenceFrom, result.value.sequenceTo),
-                skippedSeqs: seqs.skippedSeqs,
-                selectedSeqs: seqs.selectedSeqs,
-            },
+                sequenceFrom: run.from,
+                sequenceTo: run.to,
+                allSeqs: makeAllSeqs(run.from, run.to),
+                skippedSeqs: seqs.skippedSeqs.filter((s) => s >= run.from && s <= run.to),
+                selectedSeqs: seqs.selectedSeqs.filter((s) => s >= run.from && s <= run.to),
+            })),
         ]);
+        if (dups.length > 0) onError("Уже в списке, пропущены: " + dups.slice(0, 3).join(", "));
         return null;
     };
 
-    const handleAddRange = () => {
-        const err = addFromInput(rangeInput);
+    const handleAddRange = (marks?: Record<number, PreviewMark>) => {
+        const err = addFromInput(rangeInput, marks);
         if (err) {
             setRangeInputError(err);
             return;
