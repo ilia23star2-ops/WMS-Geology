@@ -1554,6 +1554,20 @@
 - **Где:** sampleAddDialog.ts, sampleAddDialog.test.ts, useOcrRanges.ts.
 - **Тема:** `#ocr` `#web` · **Источник:** мерж 1e57ec4
 
+
+<a id="p-range-expand"></a>
+## ✅ 2026-12-24 — sample-range-expand: список строками проб со статусами
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Web | 674 | +13 | tsc 7 (база) |
+| Backend | 1258 | 0 | прогон не повторялся (web-only, 1.158) |
+
+- **Что сделано:** sampleRows (статусы, expandRangeToSamples, applyPreviewMarks, marksToSeqs) и sampleRowsStorage (serialize/parse, ключ по задаче); addFromInput принимает пометки, removeSeq удаляет одну пробу; RangesTable строками проб с колонкой «Статус», галочкой у выбранных и причинами Tooltipом; hasSessionCell из batch.cell через useOcrBatch.
+- **Честно:** пачка вышла на 8 файлов при пороге 7 — превью и персист вынесены в sample-range-preview-persist решением владельца (А); до той пачки список живёт до F5 (персиста нет) — ожидаемо, не баг.
+- **Где:** sampleRows.ts, sampleRowsStorage.ts, useOcrRanges.ts, RangesTable.tsx, SamplesPanel.tsx, OcrReviewPage.tsx.
+- **Тема:** `#ocr` `#web` · **Источник:** мерж d86b6fe
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
