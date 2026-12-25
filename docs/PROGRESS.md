@@ -1596,6 +1596,20 @@
 - **Где:** sampleRows.ts, sampleRows.test.ts, RangesTable.tsx, SamplesPanel.tsx, OcrReviewPage.tsx.
 - **Тема:** `#ocr` `#web` · **Источник:** мерж 63ab9fd
 
+
+<a id="p-multi-select"></a>
+## ✅ 2026-12-24 — multi-select: мультивыбор проб и bulk-операции
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Web | 690 | +4 | tsc 7 (база) |
+| Backend | 1258 | 0 | прогон не повторялся (web-only, 1.158) |
+
+- **Что сделано:** applyBulkStatus/removeSeqs (чистые, под тестами), bulkStatus/bulkRemove в хуке; чекбокс-колонка и «выбрать все видимые» в таблице; панель массовых действий (Выбрано N · Удалить · Выбрана · Отсутствует · По умолчанию · Снять); персист статусов покрыт персистом списка.
+- **Честно:** guard-подстрока по отступам дала ложный ALREADY (12 пробелов — подстрока 16) — практика «guard с якорем начала строки»; панель массовых действий легла внутрь условия rangesCount (TS1005/TS1382) — вынесена наружу; фабрика mk вынесена на module scope после третьего повтора класса ошибок.
+- **Где:** sampleRows.ts, sampleRows.test.ts, useOcrRanges.ts, RangesTable.tsx, SamplesPanel.tsx, OcrReviewPage.tsx.
+- **Тема:** `#ocr` `#web` · **Источник:** мерж 68a72b4
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
