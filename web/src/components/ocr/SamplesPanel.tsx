@@ -102,7 +102,7 @@ export default function SamplesPanel({
     prefixIssues: PrefixIssue[];
     countMismatch: CountMismatch | null;
     onRowClick: (rangeId: string) => void;
-    onEdit: (range: RangeEntry) => void;
+    onEdit: (range: RangeEntry, seq: number) => void;
     onRemoveSeq: (rangeId: string, seq: number) => void;
     onBulkStatus: (codes: Set<string>, mark: BulkMark) => void;
     onBulkRemove: (codes: Set<string>) => void;

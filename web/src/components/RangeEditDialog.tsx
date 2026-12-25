@@ -12,10 +12,13 @@ import {
     DialogActions,
     DialogContent,
     DialogTitle,
+    MenuItem,
     Stack,
     TextField,
     Typography,
 } from "@mui/material";
+
+import { SAMPLE_STATUS_LABEL, type SampleStatus } from "../utils/sampleRows";
 
 interface RangeEditDialogProps {
     open: boolean;
@@ -24,6 +27,10 @@ interface RangeEditDialogProps {
     initialSelected: string;
     onClose: () => void;
     onSave: (raw: string, skipped: number[], selected: number[]) => void;
+    sampleCode?: string;
+    sampleStatus?: SampleStatus;
+    onRenameSample?: (code: string) => string | null;
+    onSampleStatus?: (status: SampleStatus) => void;
 }
 
 function parseSeqsInput(input: string): number[] {
@@ -53,11 +60,27 @@ export default function RangeEditDialog({
     initialSelected,
     onClose,
     onSave,
+    sampleCode = "",
+    sampleStatus = "awaiting",
+    onRenameSample,
+    onSampleStatus,
 }: RangeEditDialogProps) {
     const [rawInput, setRawInput] = useState("");
     const [skippedInput, setSkippedInput] = useState("");
     const [selectedInput, setSelectedInput] = useState("");
     const [error, setError] = useState<string | null>(null);
+    const [numberInput, setNumberInput] = useState("");
+    useEffect(() => {
+        if (open) setNumberInput(sampleCode);
+    }, [open, sampleCode]);
+    function commitNumber() {
+        if (!onRenameSample) return;
+        const v = numberInput.trim();
+        if (!v) { setError("Номер не может быть пустым."); return; }
+        const err = onRenameSample(v);
+        setError(err);
+        if (!err) setNumberInput(v);
+    }
 
     useEffect(() => {
         if (!open) return;
@@ -96,11 +119,13 @@ export default function RangeEditDialog({
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-            <DialogTitle>Редактировать запись</DialogTitle>
+            <DialogTitle>{onRenameSample ? "Карточка пробы" : "Редактировать запись"}</DialogTitle>
             <DialogContent>
+                {!onRenameSample && (
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                     Можно полностью изменить ввод. Например: <b>Sev0054401-34</b>.
                 </Typography>
+                )}
 
                 {error && (
                     <Alert severity="error" sx={{ mb: 2 }}>
@@ -109,6 +134,24 @@ export default function RangeEditDialog({
                 )}
 
                 <Stack spacing={2}>
+                    {onRenameSample && onSampleStatus && (<>
+                    <Typography variant="caption" color="text.secondary">Проба — применяется сразу (номер: Enter или уход из поля).</Typography>
+                    <TextField
+                        label="Номер пробы"
+                        size="small"
+                        fullWidth
+                        value={numberInput}
+                        onChange={(e) => setNumberInput(e.target.value)}
+                        onBlur={commitNumber}
+                        onKeyDown={(e) => { if (e.key === "Enter") commitNumber(); }}
+                    />
+                    <TextField select size="small" fullWidth label="Статус пробы" value={sampleStatus} onChange={(e) => onSampleStatus?.(e.target.value as SampleStatus)}>
+                        {(Object.keys(SAMPLE_STATUS_LABEL) as SampleStatus[]).map((s) => (
+                            <MenuItem key={s} value={s}>{SAMPLE_STATUS_LABEL[s]}</MenuItem>
+                        ))}
+                    </TextField>
+                    </>)}
+                    {!onRenameSample && (<>
                     <TextField
                         label="Диапазон (полная строка)"
                         size="small"
@@ -141,13 +184,16 @@ export default function RangeEditDialog({
                         placeholder="17-20"
                         helperText="Эти пробы будут созданы со статусом «Выбрана»."
                     />
+                    </>)}
                 </Stack>
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose}>Отмена</Button>
-                <Button variant="contained" onClick={handleSave}>
-                    Сохранить
-                </Button>
+                <Button onClick={onClose}>{onRenameSample ? "Закрыть" : "Отмена"}</Button>
+                {!onRenameSample && (
+                    <Button variant="contained" onClick={handleSave}>
+                        Сохранить
+                    </Button>
+                )}
             </DialogActions>
         </Dialog>
     );

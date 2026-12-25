@@ -82,7 +82,7 @@ export default function RangesTable({
     activeSample: string | null;
     rowRefs: MutableRefObject<Map<string, HTMLTableRowElement | null>>;
     onRowClick: (rangeId: string) => void;
-    onEdit: (range: RangeEntry) => void;
+    onEdit: (range: RangeEntry, seq: number) => void;
     onRemoveSeq: (rangeId: string, seq: number) => void;
     reasonsByRange?: Map<string, string[]>;
     badgeByCode?: Map<string, number>;
@@ -215,7 +215,7 @@ export default function RangesTable({
                                                         size="small"
                                                         onClick={(e) => {
                                                             e.stopPropagation();
-                                                            onEdit(r);
+                                                            onEdit(r, seq);
                                                         }}
                                                     >
                                                         <EditIcon fontSize="small" />

@@ -7,6 +7,7 @@ import {
     manualBadgeMap,
     marksToSeqs,
     removeSeqs,
+    renameSampleSeq,
     sampleStatusOf,
     splitFreeRuns,
     SAMPLE_STATUS_LABEL,
@@ -140,5 +141,30 @@ describe("SAMPLE_STATUS_LABEL", () => {
     it("все статусы имеют русские подписи", () => {
         expect(Object.values(SAMPLE_STATUS_LABEL).every((s) => s.length > 0)).toBe(true);
         expect(SAMPLE_STATUS_LABEL.selected).toBe("Выбрана");
+    });
+});
+describe("renameSampleSeq", () => {
+    const base = (): RangeEntry => ({ ...mk("r1", 506), sequenceTo: 508, allSeqs: [506, 507, 508] });
+    it("перенос seq внутри того же диапазона", () => {
+        const out = renameSampleSeq([base()], "r1", 506, { ...mk("r1", 509), sequenceTo: 509 });
+        expect(out[0].allSeqs).toEqual([507, 508, 509]);
+    });
+    it("новый префикс создаёт диапазон и несёт пометку выбранной", () => {
+        const r = { ...base(), selectedSeqs: [506] };
+        const out = renameSampleSeq([r], "r1", 506, { ...mk("r2", 1), prefix: "TST", middle: "124" });
+        expect(out[0].allSeqs).toEqual([507, 508]);
+        const nw = out.find((x) => x.prefix === "TST");
+        expect(nw?.allSeqs).toEqual([1]);
+        expect(nw?.selectedSeqs).toEqual([1]);
+        expect(nw?.rawInput).toBe("TST124001");
+    });
+    it("опустевший источник убирается", () => {
+        const out = renameSampleSeq([mk("r2", 506)], "r2", 506, { ...mk("r3", 7), prefix: "TST", middle: "124" });
+        expect(out.length).toBe(1);
+        expect(out[0].prefix).toBe("TST");
+    });
+    it("коллизия с занятым номером — no-op", () => {
+        const input = [base(), mk("r3", 509)];
+        expect(renameSampleSeq(input, "r1", 506, { ...mk("r4", 509), sequenceTo: 509 })).toEqual(input);
     });
 });
