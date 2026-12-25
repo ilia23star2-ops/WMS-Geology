@@ -12,7 +12,7 @@
 ## ⚡ Коротко
 
 - **Серия:** feature/3.x-migration (OCR). Ветка та же.
-- **Очередь:** sample-range-expand → sample-multi-select → photo-sample-select → sample-status-edit → catalogs-crud → orgs-rework → research-types-rework → sites-rework → pallet-types → status-cascade → mobile-cell-manual → sample-mark-ocr → docs-debt.
+- **Очередь:** sample-range-preview-persist → sample-multi-select → photo-sample-select → sample-status-edit → catalogs-crud → orgs-rework → research-types-rework → sites-rework → pallet-types → status-cascade → mobile-cell-manual → sample-mark-ocr → docs-debt.
 - **Тесты:** backend 1182 · web 583 · mobile 603 · tsc 7.
 - **Ждёт планшета:** mobile-create-ux, mobile-tree-description.
 - **Блокеров нет.** Открытые проблемы — наблюдения и долг ([ISSUES.md](ISSUES.md)).
@@ -23,7 +23,7 @@
 **Активная серия:** `feature/3.x-migration` (OCR, переоткрыта 2026-11-13).
 **Ветка:** `feature/3.x-migration`.
 
-**Текущий заход:** confirm-free + edit-replace + confirm-cleanup + single-canon + prefix-align + rule-key + learned-ui закрыты 2026-12-21 (мержи 1441c08, 813e4c3, 5412f33, 2e446b8, 8462792, 232cd5f, 0a09eb3), rawinput-source закрыт 2026-12-22 (мержи 4f8e59c, 9f7f8ff), prefill-order закрыт 2026-12-22 (мерж 8159cec); apply-order закрыт 2026-12-22 (мерж b1708d2); header-zones закрыт 2026-12-22 (мерж 4afe13e); zones-ui часть 1 закрыта 2026-12-23 (мерж 81b59d5); zones-ui часть 2 отменена 2026-12-23 (1.150); debt-reconcile закрыт 2026-12-23; repack-samples закрыт 2026-12-23 (мерж 44c4ddb); zones-clear-hang закрыт 2026-12-23 (мерж 14828b1); zones-auto-gaps закрыт 2026-12-23 (мерж a13d9bc); primary-clean закрыт 2026-12-23 (мерж 4db42ee); zones-container-gap закрыт 2026-12-24 (мерж ca0e0f0); sample-badges закрыт 2026-12-24 (мерж b98a9fe); canon-gaps закрыт 2026-12-24 (мерж 52b70b8); очередь: sample-range-expand → sample-multi-select → photo-sample-select → sample-status-edit → catalogs-crud → orgs-rework → research-types-rework → sites-rework → pallet-types → status-cascade → mobile-cell-manual → sample-mark-ocr → docs-debt; rule-types ретайрнут (1.147). Серия «универсальная система ошибок» — решение 1.146. Топология: mobile-create-ux и mobile-tree-description отложены до планшета.
+**Текущий заход:** confirm-free + edit-replace + confirm-cleanup + single-canon + prefix-align + rule-key + learned-ui закрыты 2026-12-21 (мержи 1441c08, 813e4c3, 5412f33, 2e446b8, 8462792, 232cd5f, 0a09eb3), rawinput-source закрыт 2026-12-22 (мержи 4f8e59c, 9f7f8ff), prefill-order закрыт 2026-12-22 (мерж 8159cec); apply-order закрыт 2026-12-22 (мерж b1708d2); header-zones закрыт 2026-12-22 (мерж 4afe13e); zones-ui часть 1 закрыта 2026-12-23 (мерж 81b59d5); zones-ui часть 2 отменена 2026-12-23 (1.150); debt-reconcile закрыт 2026-12-23; repack-samples закрыт 2026-12-23 (мерж 44c4ddb); zones-clear-hang закрыт 2026-12-23 (мерж 14828b1); zones-auto-gaps закрыт 2026-12-23 (мерж a13d9bc); primary-clean закрыт 2026-12-23 (мерж 4db42ee); zones-container-gap закрыт 2026-12-24 (мерж ca0e0f0); sample-badges закрыт 2026-12-24 (мерж b98a9fe); canon-gaps закрыт 2026-12-24 (мерж 52b70b8); очередь: sample-range-preview-persist → sample-multi-select → photo-sample-select → sample-status-edit → catalogs-crud → orgs-rework → research-types-rework → sites-rework → pallet-types → status-cascade → mobile-cell-manual → sample-mark-ocr → docs-debt; rule-types ретайрнут (1.147). Серия «универсальная система ошибок» — решение 1.146. Топология: mobile-create-ux и mobile-tree-description отложены до планшета.
 Остаток OCR: очередь в PLAN.md; аудит синхронизации 2026-12-21 завёл три пачки и И-9.
 
 **Тесты (замерено 2026-11-23, run.sh all на рабочем ПК):**
@@ -181,7 +181,7 @@
 2. docs-debt — кодовые хвосты ТД-106/107/109/110.
 
 <!-- b:counters gen -->
-backend 1258 · web 661 · mobile 603 · tsc 7 · 2026-12-24
+backend 1258 · web 674 · mobile 603 · tsc 7 · 2026-12-25
 <!-- b:log -->
 
 Лог состояний перенесён в PROGRESS, блок [хроника] (migration-a, 2026-12-17). Ничего не удалено.
