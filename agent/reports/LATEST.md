@@ -1,12 +1,12 @@
 # Отчёт CI
 
-- run: 51739977877
-- ветка: feature/3.x-migration
+- run: 51756744072
+- ветка: fix/3.x-ocr-photo-sample-select
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Backend (Django) | success | — |
-| Docs lint | success | — |
-| Web (React) | success | — |
 | Mobile (Flutter) | success | — |
+| Docs lint | success | — |
+| Backend (Django) | success | — |
+| Web (React) | success | — |
 | Report (agent) | in_progress | — |
