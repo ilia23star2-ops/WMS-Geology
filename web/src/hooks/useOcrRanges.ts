@@ -8,7 +8,7 @@ import type { RangeEntry } from "../components/ocr/RangesTable";
 import { buildSampleNumbers, parseSampleInput } from "../utils/parseSampleInput";
 import { normalizeToken, rangeNumberSet } from "../utils/ocrSampleAudit";
 import { duplicateCodes } from "../utils/sampleAddDialog";
-import { applyBulkStatus, marksToSeqs, removeSeqs, splitFreeRuns, type BulkMark, type PreviewMark } from "../utils/sampleRows";
+import { applyBulkStatus, marksToSeqs, removeSeqs, renameSampleSeq, splitFreeRuns, type BulkMark, type PreviewMark, type SampleStatus } from "../utils/sampleRows";
 import { makeAllSeqs, newRangeId } from "../utils/ocrRangeHelpers";
 import { rangeOrderKey } from "../utils/wellOrder";
 import type { RangeSortKey, SortDir } from "../utils/rangeSort";
@@ -160,6 +160,29 @@ export function useOcrRanges({
         );
     };
 
+    const setStatus = (rangeId: string, seq: number, status: SampleStatus) => {
+        setRanges((prev) => {
+            const r = prev.find((x) => x.id === rangeId);
+            if (!r) return prev;
+            const code = r.prefix + r.middle + String(seq).padStart(r.sequenceDigits, "0");
+            return applyBulkStatus(prev, new Set([code]), status);
+        });
+    };
+
+    const renameSample = (rangeId: string, seq: number, raw: string): string | null => {
+        const result = parseSampleInput(raw, parseOpts);
+        if (!result.ok) return result.error;
+        if (result.value.sequenceTo !== result.value.sequenceFrom) return "Номер пробы — одна проба, не диапазон.";
+        const src = ranges.find((r) => r.id === rangeId);
+        if (!src) return "Диапазон не найден.";
+        const oldCode = src.prefix + src.middle + String(seq).padStart(src.sequenceDigits, "0");
+        const newCode = result.value.prefix + result.value.middle + String(result.value.sequenceFrom).padStart(result.value.sequenceDigits, "0");
+        const existing = rangeNumberSet(ranges);
+        if (normalizeToken(newCode) !== normalizeToken(oldCode) && existing.has(normalizeToken(newCode))) return "Проба уже добавлена: " + newCode;
+        setRanges((prev) => renameSampleSeq(prev, rangeId, seq, result.value));
+        return null;
+    };
+
     const removeRange = (id: string) => {
         setRanges((prev) => prev.filter((r) => r.id !== id));
     };
@@ -186,5 +209,7 @@ export function useOcrRanges({
         removeSeq,
         bulkStatus,
         bulkRemove,
+        setStatus,
+        renameSample,
     };
 }

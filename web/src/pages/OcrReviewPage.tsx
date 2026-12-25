@@ -72,6 +72,8 @@ import { adaptAnalyzer, analyzeSamples } from "../utils/sampleAnalyzer";
 import { sortRangeGroups } from "../utils/rangeSort";
 import { useSampleRowsPersist } from "../hooks/useSampleRowsPersist";
 import { manualBadgeMap } from "../utils/sampleRows";
+import { sampleStatusOf } from "../utils/sampleRows";
+import type { RangeEntry } from "../components/ocr/RangesTable";
 
 const HEADER_KEYS = [
     "site",
@@ -153,6 +155,8 @@ export default function OcrReviewPage() {
         removeSeq,
         bulkStatus,
         bulkRemove,
+        setStatus,
+        renameSample,
         handleRangeSave,
     } = useOcrRanges({
         laboratoryPrefixes,
@@ -220,6 +224,29 @@ export default function OcrReviewPage() {
     const toggleSelect = (code: string) => setSelectedCodes((prev) => { const n = new Set(prev); if (n.has(code)) n.delete(code); else n.add(code); return n; });
     const toggleAllSamples = () => setSelectedCodes((prev) => { const vis = rangesByWell.flatMap(([, rs]) => rs.flatMap((r) => r.allSeqs.map((s) => `${r.prefix}${r.middle}${String(s).padStart(r.sequenceDigits, "0")}`))); const all = vis.length > 0 && vis.every((c) => prev.has(c)); return all ? new Set() : new Set(vis); });
     const clearSelection = () => setSelectedCodes(new Set());
+    const [editingCode, setEditingCode] = useState<string | null>(null);
+    const editTarget = useMemo(() => {
+        if (!editingCode) return null;
+        for (const r of ranges) for (const s of r.allSeqs) {
+            if (r.prefix + r.middle + String(s).padStart(r.sequenceDigits, "0") === editingCode) return { r, seq: s };
+        }
+        return null;
+    }, [ranges, editingCode]);
+    const openSampleEdit = (r: RangeEntry, seq: number) => {
+        setEditingRange(r);
+        setEditingCode(r.prefix + r.middle + String(seq).padStart(r.sequenceDigits, "0"));
+    };
+    const handleRenameSample = (code: string): string | null => {
+        if (!editingRange || !editTarget) return "Проба не выбрана.";
+        const old = editingCode ?? "";
+        const err = renameSample(editingRange.id, editTarget.seq, code);
+        if (!err) {
+            setEditingCode(code);
+            const idx = wordIndexByNumber(old);
+            if (idx != null) tokenEdits.commitEdit(idx, code);
+        }
+        return err;
+    };
     const samplesPrefilled = useRef(false);
     useEffect(() => {
         if (hadStored) return;
@@ -715,7 +742,7 @@ export default function OcrReviewPage() {
                                 activeSample={activeSample}
                                 rowRefs={rowRefs}
                                 onRowClick={focusSampleFromRow}
-                                onEdit={setEditingRange}
+                                onEdit={openSampleEdit}
                                 anomalies={sampleHints.anomalies}
                                 hints={sampleHints.hints}
                                 onAnomalyClick={(id) => focusBoth(id, null)}
@@ -768,8 +795,12 @@ export default function OcrReviewPage() {
                 initialRaw={editingRange?.rawInput ?? ""}
                 initialSkipped={editingRange?.skippedSeqs.join(" ") ?? ""}
                 initialSelected={editingRange?.selectedSeqs.join(" ") ?? ""}
-                onClose={() => setEditingRange(null)}
+                onClose={() => { setEditingRange(null); setEditingCode(null); }}
                 onSave={handleRangeSave}
+                sampleCode={editingCode ?? ""}
+                sampleStatus={editTarget ? sampleStatusOf(editTarget.r, editTarget.seq, hasSessionCell) : "awaiting"}
+                onRenameSample={handleRenameSample}
+                onSampleStatus={(s) => { if (editTarget) setStatus(editTarget.r.id, editTarget.seq, s); }}
             />
         </Box>
     );

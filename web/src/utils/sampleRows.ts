@@ -165,3 +165,50 @@ export function applyPreviewMarks(
         return r;
     });
 }
+/** Переименование одной пробы: перенос seq между диапазонами с сохранением пометок. */
+export function renameSampleSeq(
+    ranges: RangeEntry[],
+    rangeId: string,
+    seq: number,
+    parsed: ParsedSampleRange,
+): RangeEntry[] {
+    const src = ranges.find((r) => r.id === rangeId);
+    if (!src || !src.allSeqs.includes(seq)) return ranges;
+    const newSeq = parsed.sequenceFrom;
+    const wasSkipped = src.skippedSeqs.includes(seq);
+    const wasSelected = src.selectedSeqs.includes(seq);
+    const override = src.statusOverrides?.[seq];
+    const stripped = ranges
+        .map((r) => r.id !== rangeId ? r : {
+            ...r,
+            allSeqs: r.allSeqs.filter((s) => s !== seq),
+            skippedSeqs: r.skippedSeqs.filter((s) => s !== seq),
+            selectedSeqs: r.selectedSeqs.filter((s) => s !== seq),
+            statusOverrides: Object.fromEntries(Object.entries(r.statusOverrides ?? {}).filter(([k]) => Number(k) !== seq)),
+        })
+        .filter((r) => r.allSeqs.length > 0);
+    const same = stripped.filter((r) => r.prefix === parsed.prefix && r.middle === parsed.middle && r.sequenceDigits === parsed.sequenceDigits);
+    if (same.some((r) => r.allSeqs.includes(newSeq))) return ranges;
+    const target = same[0];
+    const carry = (sk: number[], se: number[], ov?: Record<number, SampleStatus>) => ({
+        skippedSeqs: wasSkipped ? [...sk, newSeq] : sk,
+        selectedSeqs: wasSelected ? [...se, newSeq] : se,
+        statusOverrides: override ? { ...(ov ?? {}), [newSeq]: override } : ov,
+    });
+    if (target) {
+        return stripped.map((r) => r.id !== target.id ? r : {
+            ...r,
+            allSeqs: [...r.allSeqs, newSeq].sort((a, b) => a - b),
+            ...carry(r.skippedSeqs, r.selectedSeqs, r.statusOverrides),
+        });
+    }
+    const entry: RangeEntry = {
+        ...parsed,
+        id: "rn-" + rangeId + "-" + newSeq,
+        rawInput: parsed.prefix + parsed.middle + String(newSeq).padStart(parsed.sequenceDigits, "0"),
+        allSeqs: [newSeq],
+        ...carry([], [], undefined),
+        wellName: src.wellName,
+    };
+    return [...stripped, entry];
+}
