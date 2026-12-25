@@ -37,6 +37,7 @@ import {
     useApproveOcrTask,
     useOcrTask,
     type OcrApprovePayload,
+    useOcrBatch,
 } from "../api/ocr";
 import { useSuggestions } from "../api/suggestions";
 import RangeEditDialog from "../components/RangeEditDialog";
@@ -125,6 +126,8 @@ export default function OcrReviewPage() {
     const [showZones, setShowZones] = useState(true);
     const [approvedContainerId, setApprovedContainerId] = useState<number | null>(null);
     const [tab, setTab] = useState<ReviewTab>("header");
+    const { data: ocrBatch } = useOcrBatch(task ? task.batch : null);
+    const hasSessionCell = ocrBatch?.cell != null;
     const [draft, setDraft] = useState<{ index: number; text: string } | null>(null);
 
     const rowRefs = useRef<Map<string, HTMLTableRowElement | null>>(new Map());
@@ -145,8 +148,8 @@ export default function OcrReviewPage() {
         sortDir,
         toggleSort,
         handleAddRange,
+        removeSeq,
         handleRangeSave,
-        removeRange,
     } = useOcrRanges({
         laboratoryPrefixes,
         siteMatchPatterns,
@@ -670,7 +673,10 @@ export default function OcrReviewPage() {
                                 rangeInputError={rangeInputError}
                                 baseSampleOptions={baseSampleOptions}
                                 suggestionsLoading={suggestions.isFetching}
+                                hasSessionCell={hasSessionCell}
                                 onAddRange={handleAddRange}
+                                onRemoveSeq={removeSeq}
+                                reasonsByRange={reasonsByRange}
                                 onFocusInput={() => focusField("sample")}
                                 onBlurInput={blurField}
                                 rangesByWell={sortRangeGroups(rangesByWell, sortKey, orderByCode, numbersByRange, sortDir)}
@@ -682,14 +688,12 @@ export default function OcrReviewPage() {
                                 duplicateSet={duplicateSet}
                                 linksByRange={linksByRange}
                                 numbersByRange={numbersByRange}
-                                reasonsByRange={reasonsByRange}
                                 existingIds={existingIds}
                                 existingNumbers={existingNumbersList}
                                 activeSample={activeSample}
                                 rowRefs={rowRefs}
                                 onRowClick={focusSampleFromRow}
                                 onEdit={setEditingRange}
-                                onRemove={removeRange}
                                 anomalies={sampleHints.anomalies}
                                 hints={sampleHints.hints}
                                 onAnomalyClick={(id) => focusBoth(id, null)}

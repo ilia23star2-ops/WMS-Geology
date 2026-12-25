@@ -1,0 +1,75 @@
+/**
+ * Модель строк проб OCR (sample-range-expand): статус пробы, разбор
+ * диапазона в отдельные пробы и применение пометок превью «отсутствует/
+ * выбрана». Чистая логика, без UI — покрывается тестами.
+ */
+import type { ParsedSampleRange } from "./parseSampleInput";
+
+export type SampleStatus = "placed" | "awaiting" | "selected" | "missing";
+
+export const SAMPLE_STATUS_LABEL: Record<SampleStatus, string> = {
+    placed: "Размещена",
+    awaiting: "Ожидает размещения",
+    selected: "Выбрана",
+    missing: "Отсутствует",
+};
+
+export interface SampleRow {
+    code: string;
+    seq: number;
+    status: SampleStatus;
+}
+
+export type PreviewMark = "none" | "missing" | "selected";
+
+/** Статус по умолчанию: в сессии оцифровки указана ячейка → размещены. */
+export function defaultSampleStatus(hasSessionCell: boolean): SampleStatus {
+    return hasSessionCell ? "placed" : "awaiting";
+}
+
+/** Диапазон → отдельные пробы (код + seq + статус по умолчанию). */
+export function expandRangeToSamples(
+    parsed: ParsedSampleRange,
+    hasSessionCell: boolean,
+): SampleRow[] {
+    const { prefix, middle, sequenceFrom, sequenceTo, sequenceDigits } = parsed;
+    const status = defaultSampleStatus(hasSessionCell);
+    const rows: SampleRow[] = [];
+    for (let seq = sequenceFrom; seq <= sequenceTo; seq++) {
+        rows.push({
+            code: `${prefix}${middle}${String(seq).padStart(sequenceDigits, "0")}`,
+            seq,
+            status,
+        });
+    }
+    return rows;
+}
+
+/** Пометки превью перед добавлением: отсутствует / выбрана / без пометки. */
+/** Пометки превью → пропуски/выбранные в границах диапазона. */
+export function marksToSeqs(
+    marks: Record<number, PreviewMark>,
+    sequenceFrom: number,
+    sequenceTo: number,
+): { skippedSeqs: number[]; selectedSeqs: number[] } {
+    const skippedSeqs: number[] = [];
+    const selectedSeqs: number[] = [];
+    for (let seq = sequenceFrom; seq <= sequenceTo; seq++) {
+        const m = marks[seq];
+        if (m === "missing") skippedSeqs.push(seq);
+        if (m === "selected") selectedSeqs.push(seq);
+    }
+    return { skippedSeqs, selectedSeqs };
+}
+
+export function applyPreviewMarks(
+    rows: SampleRow[],
+    marks: Record<number, PreviewMark>,
+): SampleRow[] {
+    return rows.map((r) => {
+        const m = marks[r.seq];
+        if (m === "missing") return { ...r, status: "missing" as SampleStatus };
+        if (m === "selected") return { ...r, status: "selected" as SampleStatus };
+        return r;
+    });
+}
