@@ -17,7 +17,7 @@
 <!-- b:tldr -->
 ## ⚡ Коротко
 
-- **Сейчас:** номера ручных проб закрыты. Продуктовая очередь: sample-multi-select → photo-sample-select → sample-status-edit → catalogs-crud → orgs-rework → research-types-rework → sites-rework → pallet-types → status-cascade → mobile-cell-manual → sample-mark-ocr → docs-debt.
+- **Сейчас:** мультивыбор и bulk-операции закрыты. Продуктовая очередь: sample-select-photo-sync → photo-sample-select → sample-status-edit → catalogs-crud → orgs-rework → research-types-rework → sites-rework → pallet-types → status-cascade → mobile-cell-manual → sample-mark-ocr → docs-debt.
 - **Техдолг:** 42 открыт · 23 закрыт · 4 дубля (всего 70). Высокий: ТД-81 (web tsc MUI 9), ТД-79 (python_exe).
 - **Порог файлов:** OcrReviewPage 745, ImageWithBboxes 832 против 500 (ТД-93).
 - **Отложено:** LIMS, IGSN, 3D-двойник, AGV.
@@ -788,7 +788,8 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - [x] П3 fix/3.x-ocr-sample-range-preview-persist (влита 2026-12-24, мерж fbfd893) — превью с пометками, свободные куски диапазона, персист списка с hadStored против затирания префиллом.
 - [ ] П3 fix/3.x-ocr-samples-server-persist — серверное поле draft у OCR-задачи (migration + api + backend-тесты): список и статусы переживают смену браузера/машины; заменяет localStorage-перист. Источник: владелец, 2026-12-24.
 - [x] П3 fix/3.x-ocr-manual-badge (влита 2026-12-24, мерж 63ab9fd) — номера-продолжение для ручных проб, стабильные при сортировках.
-- [ ] П3 fix/3.x-ocr-sample-multi-select — мультивыбор в списке (значок-галочка как в предпросмотре), массовое удаление и смена статуса, персист статусов; дополняет sample-status-edit, не заменяет. Источник: владелец, 2026-12-24.
+- [x] П3 fix/3.x-ocr-sample-multi-select (влита 2026-12-24, мерж 68a72b4) — мультивыбор чекбоксами, bulk-удаление и смена статуса кнопками.
+- [ ] П3 fix/3.x-ocr-sample-select-photo-sync — комбобокс статуса (4 закреплённых статуса), Ctrl+клик по боксу фото добавляет в выбор, все выбранные в списке подсвечены на фото; общий выбор список↔фото. Источник: владелец, 2026-12-24.
 - [ ] П3 fix/3.x-ocr-photo-sample-select — клик по боксу фото → «Выбрана»; мультивыбор боксов с подсветкой и компактной панелью действий (одна строка, не поверх фото). Источник: владелец, 2026-12-24.
 - [ ] П3 fix/3.x-ocr-sample-status-edit — массовая смена статуса + окно редактирования как в карточке тары. Источник: владелец, 2026-12-24.
 - [ ] П3 fix/3.x-ocr-catalogs-crud — добавление/правка/удаление во вкладке справочники. Источник: владелец, 2026-12-24.
