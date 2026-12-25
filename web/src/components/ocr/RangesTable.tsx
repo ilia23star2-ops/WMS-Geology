@@ -7,6 +7,7 @@
 import { Fragment, type MutableRefObject } from "react";
 import {
     Box,
+    Checkbox,
     Chip,
     IconButton,
     Table,
@@ -70,6 +71,9 @@ export default function RangesTable({
     onRemoveSeq,
     reasonsByRange,
     badgeByCode,
+    selectedCodes,
+    onToggleSelect,
+    onToggleAll,
     hasSessionCell,
     maxHeight,
 }: {
@@ -90,14 +94,25 @@ export default function RangesTable({
     onRemoveSeq: (rangeId: string, seq: number) => void;
     reasonsByRange?: Map<string, string[]>;
     badgeByCode?: Map<string, number>;
+    selectedCodes: Set<string>;
+    onToggleSelect: (code: string) => void;
+    onToggleAll: () => void;
     hasSessionCell: boolean;
     maxHeight?: number | string;
 }) {
+    const visibleCodes = rangesByWell.flatMap(([, rs]) =>
+        rs.flatMap((r) => r.allSeqs.map((seq) => `${r.prefix}${r.middle}${String(seq).padStart(r.sequenceDigits, "0")}`)),
+    );
+    const allSelected = visibleCodes.length > 0 && visibleCodes.every((c) => selectedCodes.has(c));
+    const someSelected = visibleCodes.some((c) => selectedCodes.has(c));
     return (
         <Box sx={{ maxHeight: maxHeight ?? 340, overflow: "auto" }}>
             <Table size="small" stickyHeader>
                 <TableHead>
                     <TableRow>
+                        <TableCell padding="checkbox">
+                            <Checkbox size="small" checked={allSelected} indeterminate={someSelected && !allSelected} onChange={onToggleAll} />
+                        </TableCell>
                         <TableCell sx={{ width: 52 }}>
                             <TableSortLabel active={sortKey === "badge"} direction={sortKey === "badge" ? sortDir : "asc"} onClick={() => onSort("badge")}>№</TableSortLabel>
                         </TableCell>
@@ -115,7 +130,7 @@ export default function RangesTable({
                     {rangesByWell.map(([wellKey, wellRanges]) => (
                         <Fragment key={wellKey}>
                             <TableRow>
-                                <TableCell colSpan={5} sx={{ bgcolor: "action.hover", fontWeight: 600, fontSize: "0.85rem" }}>
+                                <TableCell colSpan={6} sx={{ bgcolor: "action.hover", fontWeight: 600, fontSize: "0.85rem" }}>
                                     {wellKey === "__none__" ? "Без скважины (шифрованные)" : `Скважина: ${wellKey}`}
                                 </TableCell>
                             </TableRow>
@@ -166,6 +181,9 @@ export default function RangesTable({
                                                 },
                                             }}
                                         >
+                                            <TableCell padding="checkbox">
+                                                <Checkbox size="small" checked={selectedCodes.has(code)} onClick={(e) => e.stopPropagation()} onChange={() => onToggleSelect(code)} />
+                                            </TableCell>
                                             <TableCell sx={{ width: 52 }}>
                                                 <span style={{ display: "inline-block", minWidth: 20, textAlign: "center", borderRadius: 999, background: "#1E3A5F", color: "#fff", fontSize: "0.65rem", fontWeight: 700, padding: "0 5px" }}>{badge}</span>
                                             </TableCell>

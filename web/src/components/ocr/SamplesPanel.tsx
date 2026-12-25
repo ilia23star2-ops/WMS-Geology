@@ -15,7 +15,7 @@ import type { RangeEntry } from "./RangesTable";
 import RangesTable from "./RangesTable";
 import SampleInputBar from "./SampleInputBar";
 import { parseSampleInput } from "../../utils/parseSampleInput";
-import { expandRangeToSamples, type PreviewMark } from "../../utils/sampleRows";
+import { expandRangeToSamples, type BulkMark, type PreviewMark } from "../../utils/sampleRows";
 import AuditAlerts from "./AuditAlerts";
 
 export default function SamplesPanel({
@@ -52,6 +52,8 @@ export default function SamplesPanel({
     onRowClick,
     onEdit,
     onRemoveSeq,
+    onBulkStatus,
+    onBulkRemove,
     reasonsByRange,
     badgeByCode,
     hasSessionCell,
@@ -96,6 +98,8 @@ export default function SamplesPanel({
     onRowClick: (rangeId: string) => void;
     onEdit: (range: RangeEntry) => void;
     onRemoveSeq: (rangeId: string, seq: number) => void;
+    onBulkStatus: (codes: Set<string>, mark: BulkMark) => void;
+    onBulkRemove: (codes: Set<string>) => void;
     reasonsByRange: Map<string, string[]>;
     badgeByCode?: Map<string, number>;
     hasSessionCell: boolean;
@@ -108,6 +112,9 @@ export default function SamplesPanel({
     onMissingHighlight: (number: string) => void;
 }) {
     const [previewMarks, setPreviewMarks] = useState<Record<number, PreviewMark>>({});
+    const [selectedCodes, setSelectedCodes] = useState<Set<string>>(new Set());
+    const toggleSelect = (code: string) => setSelectedCodes((prev) => { const n = new Set(prev); if (n.has(code)) n.delete(code); else n.add(code); return n; });
+    const toggleAll = () => setSelectedCodes((prev) => { const vis = rangesByWell.flatMap(([, rs]) => rs.flatMap((r) => r.allSeqs.map((s) => `${r.prefix}${r.middle}${String(s).padStart(r.sequenceDigits, "0")}`))); const all = vis.length > 0 && vis.every((c) => prev.has(c)); return all ? new Set() : new Set(vis); });
     useEffect(() => { setPreviewMarks({}); }, [rangeInput]);
     const preview = useMemo(() => {
         const res = parseSampleInput(rangeInput, parseOptions);
@@ -160,6 +167,17 @@ export default function SamplesPanel({
                 </Box>
             )}
 
+            {selectedCodes.size > 0 && (
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
+                        <Typography variant="body2">Выбрано: {selectedCodes.size}</Typography>
+                        <Button size="small" color="error" onClick={() => { onBulkRemove(selectedCodes); setSelectedCodes(new Set()); }}>Удалить</Button>
+                        <Button size="small" color="success" onClick={() => { onBulkStatus(selectedCodes, "selected"); setSelectedCodes(new Set()); }}>Выбрана</Button>
+                        <Button size="small" color="error" variant="outlined" onClick={() => { onBulkStatus(selectedCodes, "missing"); setSelectedCodes(new Set()); }}>Отсутствует</Button>
+                        <Button size="small" onClick={() => { onBulkStatus(selectedCodes, "default"); setSelectedCodes(new Set()); }}>По умолчанию</Button>
+                        <Button size="small" onClick={() => setSelectedCodes(new Set())}>Снять</Button>
+                    </Box>
+            )}
+
             {rangesCount > 0 && (
                 <RangesTable
                     rangesByWell={rangesByWell}
@@ -179,6 +197,9 @@ export default function SamplesPanel({
                     onRemoveSeq={onRemoveSeq}
                     reasonsByRange={reasonsByRange}
                     badgeByCode={badgeByCode}
+                    selectedCodes={selectedCodes}
+                    onToggleSelect={toggleSelect}
+                    onToggleAll={toggleAll}
                     hasSessionCell={hasSessionCell}
                     maxHeight="calc(100vh - 430px)"
                 />
