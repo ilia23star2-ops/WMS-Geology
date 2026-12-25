@@ -1568,6 +1568,20 @@
 - **Где:** sampleRows.ts, sampleRowsStorage.ts, useOcrRanges.ts, RangesTable.tsx, SamplesPanel.tsx, OcrReviewPage.tsx.
 - **Тема:** `#ocr` `#web` · **Источник:** мерж d86b6fe
 
+
+<a id="p-preview-persist"></a>
+## ✅ 2026-12-24 — preview-persist: превью, куски диапазона и персист списка
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Web | 683 | +9 | tsc 7 (база) |
+| Backend | 1258 | 0 | прогон не повторялся (web-only, 1.158) |
+
+- **Что сделано:** превью под полем (коды + переключатели отсутствует/выбрана + итог), пометки в addFromInput; splitFreeRuns — добавление свободных кусков с уведомлением о пропусках; персист localStorage (loadStep/writeStep, hydrated-флаг), hadStored-gate префилла против затирания при F5.
+- **Честно:** дважды повторил SyntaxError в node-однострочнике (круглая скобка вместо квадратной) — второй раз признан по §16.4, репы вынесены в именованные константы; префилл затирал гидрированный список при F5 — исправлено gateом hadStored; покрытие hadStored — device-check (I/O), чистое ядро под тестами.
+- **Где:** sampleRows.ts, sampleRowsStorage.ts, useOcrRanges.ts, useSampleRowsPersist.ts, SamplesPanel.tsx, OcrReviewPage.tsx.
+- **Тема:** `#ocr` `#web` · **Источник:** мерж fbfd893
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
