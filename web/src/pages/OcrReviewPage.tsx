@@ -601,8 +601,9 @@ export default function OcrReviewPage() {
                         onEditWord={tokenEdits.commitEdit}
                         onBboxClick={handleBboxClick}
                         onSampleClick={focusSampleFromPhoto}
+                        onBackgroundClick={() => { clearSelection(); setActiveSample(null); setHighlightWord(null); sampleHints.clearFocus(); setActiveField(null); }}
                         selectedCodes={selectedCodes}
-                        onSampleCtrlClick={(link) => toggleSelect(link.number)}
+                        onSampleToggleSelect={(link) => toggleSelect(link.number)}
                         drawing={zoneDrawing}
                     />
                 </Box>
