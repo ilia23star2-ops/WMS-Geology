@@ -1652,6 +1652,20 @@
 - **Где:** photoZoom.ts, photoZoom.test.ts, ImageWithBboxes.tsx.
 - **Тема:** `#ocr` `#web` · **Источник:** мерж 86dc198
 
+
+<a id="p-status-edit"></a>
+## ✅ 2026-12-25 — status-edit: карточка пробы (номер + статус сразу в списке и на фото)
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Web | 700 | +4 | tsc 7 (база) |
+| Backend | 1258 | 0 | прогон не повторялся (web-only, 1.158) |
+
+- **Что сделано:** renameSampleSeq (перенос seq между диапазонами с пометками/override, гард коллизии по всем диапазонам с тем же префиксом) + 4 теста; setStatus/renameSample в useOcrRanges; RangeEditDialog в режиме карточки пробы (Номер по blur/Enter + комбобокс статуса, применения сразу, номер в боксе фото через commitEdit слова), режим редактора диапазона сохранён для FillContainerContent; карандаш строки передаёт seq.
+- **Честно:** не сверил второго потребителя окна перед сменой props (FillContainerContent) — TS2739, вылечил опциональными props и условной секцией; ложный guard импорта sampleStatusOf (имя уже встречалось в использовании) → ReferenceError в браузере; гард коллизии сначала смотрел только первый диапазон с префиксом — тест показал no-op-ожидание, починил по всем; поля диапазона скрыты в карточке по требованию владельца.
+- **Где:** sampleRows.ts, sampleRows.test.ts, useOcrRanges.ts, RangeEditDialog.tsx, RangesTable.tsx, SamplesPanel.tsx, OcrReviewPage.tsx.
+- **Тема:** `#ocr` `#web` · **Источник:** мерж a0a476a
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
