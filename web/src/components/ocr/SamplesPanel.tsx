@@ -5,7 +5,9 @@
  * к мини-зоне на фото и исправлением номера.
  */
 import { useEffect, useMemo, useState, type MutableRefObject } from "react";
-import { Box, Button, MenuItem, TextField, Typography } from "@mui/material";
+import { Box, Button, IconButton, MenuItem, TextField, Tooltip, Typography } from "@mui/material";
+import ClearIcon from "@mui/icons-material/Clear";
+import DeleteIcon from "@mui/icons-material/Delete";
 
 import type { SampleAudit, SampleWordLink } from "../../utils/ocrSampleAudit";
 import type { SampleHint } from "../../utils/ocrSampleHints";
@@ -173,16 +175,25 @@ export default function SamplesPanel({
             )}
 
             {selectedCodes.size > 0 && (
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
-                        <Typography variant="body2">Выбрано: {selectedCodes.size}</Typography>
-                        <TextField select size="small" label="Статус" value="" onChange={(e) => { const v = e.target.value as SampleStatus; if (v) onBulkStatus(selectedCodes, v); }} sx={{ minWidth: 200 }}>
-                            {(Object.keys(SAMPLE_STATUS_LABEL) as SampleStatus[]).map((s) => (
-                                <MenuItem key={s} value={s}>{SAMPLE_STATUS_LABEL[s]}</MenuItem>
-                            ))}
-                        </TextField>
-                        <Button size="small" color="error" onClick={() => { onBulkRemove(selectedCodes); onClearSelection(); }}>Удалить</Button>
-                        <Button size="small" onClick={onClearSelection}>Снять</Button>
-                    </Box>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, flexWrap: "nowrap" }}>
+                    <Typography variant="caption" sx={{ whiteSpace: "nowrap" }}>{selectedCodes.size} выбрано</Typography>
+                    <TextField select size="small" value="" slotProps={{ select: { displayEmpty: true } }} onChange={(e) => { const v = e.target.value as SampleStatus; if (v) onBulkStatus(selectedCodes, v); }} sx={{ minWidth: 150 }}>
+                        <MenuItem value="" disabled>Статус…</MenuItem>
+                        {(Object.keys(SAMPLE_STATUS_LABEL) as SampleStatus[]).map((s) => (
+                            <MenuItem key={s} value={s}>{SAMPLE_STATUS_LABEL[s]}</MenuItem>
+                        ))}
+                    </TextField>
+                    <Tooltip title="Удалить выбранные">
+                        <IconButton size="small" color="error" onClick={() => { onBulkRemove(selectedCodes); onClearSelection(); }}>
+                            <DeleteIcon fontSize="small" />
+                        </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Снять выбор">
+                        <IconButton size="small" onClick={onClearSelection}>
+                            <ClearIcon fontSize="small" />
+                        </IconButton>
+                    </Tooltip>
+                </Box>
             )}
 
             {rangesCount > 0 && (

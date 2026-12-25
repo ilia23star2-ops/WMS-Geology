@@ -128,7 +128,8 @@ export default function ImageWithBboxes({
     onBboxClick,
     onSampleClick,
     selectedCodes,
-    onSampleCtrlClick,
+    onSampleToggleSelect,
+    onBackgroundClick,
     sampleOrder,
     grades,
     errorReasons,
@@ -149,7 +150,8 @@ export default function ImageWithBboxes({
     onBboxClick: (type: string) => void;
     onSampleClick: (link: SampleWordLink) => void;
     selectedCodes?: Set<string>;
-    onSampleCtrlClick?: (link: SampleWordLink) => void;
+    onSampleToggleSelect?: (link: SampleWordLink) => void;
+    onBackgroundClick?: () => void;
     sampleOrder?: Map<number, number>;
     grades?: Map<number, "ok" | "attention" | "bad" | "fixed">;
     errorReasons?: Map<number, string[]>;
@@ -520,6 +522,11 @@ export default function ImageWithBboxes({
 
                 <Box
                     ref={viewportRef}
+                    onClick={(e) => {
+                        if (movedRef.current) return;
+                        const tag = (e.target as Element).tagName;
+                        if (tag === "IMG" || tag === "svg" || e.target === e.currentTarget) onBackgroundClick?.();
+                    }}
                     onMouseEnter={() => setHovered(true)}
                     onMouseLeave={() => setHovered(false)}
                     onPointerDown={onPointerDown}
@@ -661,8 +668,8 @@ export default function ImageWithBboxes({
                                                 style={{ pointerEvents: overlayEvents, cursor: overlayCursor }}
                                                 onClick={(e) => {
                                                     if (movedRef.current) return;
-                                                    if (link && e.ctrlKey && onSampleCtrlClick) {
-                                                        onSampleCtrlClick(link);
+                                                    if (link && e.ctrlKey && onSampleToggleSelect) {
+                                                        onSampleToggleSelect(link);
                                                         return;
                                                     }
                                                     if (link) onSampleClick(link);
@@ -849,7 +856,7 @@ export default function ImageWithBboxes({
                     Пробы: <b style={{ color: SAMPLE_COLOR_OK }}>зелёный</b> — ошибок нет ·{" "}
                     <b style={{ color: SAMPLE_COLOR_PROBLEM }}>красный</b> — ошибка: не разбирается / нет консенсуса / отклонение от группы / повреждение номера / нет в списке.
                     Выбранная — <b style={{ color: "#0097A7" }}>голубая рамка</b>.{" "}
-                    Выбор нескольких — <b style={{ color: "#0097A7" }}>голубая рамка</b> (Ctrl+клик).{" "}
+                    Выбор нескольких — <b style={{ color: "#0097A7" }}>голубая рамка</b> (Ctrl+клик по боксу).{" "}
                     <b style={{ color: EDIT_COLOR }}>Двойной клик по слову — правка</b> (✎).
                     Вид: колесо к курсору, при увеличении — тяни мышью или стрелки
                     (Shift — крупный шаг), клавиши <b>+ / − / 0</b>. Зоны: пунктир — нарисовано вручную.
