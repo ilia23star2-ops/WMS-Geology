@@ -53,7 +53,9 @@ import {
     actualScale,
     baseSize,
     clamp,
+    isRectVisible,
     panDeltaFor,
+    panToPhotoCenter,
     scalePercent,
     shouldZoomOnWheel,
 } from "../../utils/photoZoom";
@@ -253,6 +255,20 @@ export default function ImageWithBboxes({
         return () => window.removeEventListener("keydown", onKey);
     }, [hovered, editor, scale, zoomBy, reset, setPan]);
 
+    // scroll-to-sample: смена активной пробы из списка — панорама фото к боксу,
+    // если он вне экрана; видимый бокс не дёргаем (клик по фото не прыгает).
+    useEffect(() => {
+        if (!dims || base.w <= 0 || scale <= MIN_SCALE) return;
+        const idx = activeWordIndex ?? links.find((l) => l.number === activeSample)?.index ?? null;
+        if (idx == null) return;
+        const bbox = task.raw_ocr_data?.words[idx]?.bbox;
+        if (!bbox?.length) return;
+        const r = bboxToRect(bbox);
+        if (isRectVisible(base, pan, scale, dims, r)) return;
+        setPan(panToPhotoCenter(base, scale, dims, { x: r.x + r.w / 2, y: r.y + r.h / 2 }));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeWordIndex, activeSample]);
+
     function fieldForWord(text: string): string | null {
         const t = text.trim().toUpperCase();
         if (!t) return null;

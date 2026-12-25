@@ -119,3 +119,30 @@ export function panDeltaFor(key: string, step: number = KEY_PAN_STEP): Point {
 export function scalePercent(scale: number): number {
     return Math.round(clampScale(scale) * 100);
 }
+
+/** Панорама: центр bbox (в единицах фото) оказывается в центре вьюпорта. */
+export function panToPhotoCenter(base: Size, scale: number, dims: Size, center: Point): Point {
+    if (base.w <= 0 || base.h <= 0 || dims.w <= 0 || dims.h <= 0) return ORIGIN;
+    const k = base.w / dims.w;
+    const s = clampScale(scale);
+    return clampPan(
+        { x: base.w / 2 - center.x * k * s, y: base.h / 2 - center.y * k * s },
+        base,
+        s,
+    );
+}
+
+/** Бокс (в единицах фото) целиком виден во вьюпорте при текущем виде. */
+export function isRectVisible(
+    base: Size,
+    pan: Point,
+    scale: number,
+    dims: Size,
+    rect: { x: number; y: number; w: number; h: number },
+): boolean {
+    if (base.w <= 0 || base.h <= 0 || dims.w <= 0 || dims.h <= 0) return false;
+    const k = (base.w / dims.w) * clampScale(scale);
+    const x = rect.x * k + pan.x;
+    const y = rect.y * k + pan.y;
+    return x >= 0 && y >= 0 && x + rect.w * k <= base.w && y + rect.h * k <= base.h;
+}

@@ -9,7 +9,9 @@ import {
     clampPan,
     clampScale,
     fitZoom,
+    isRectVisible,
     panDeltaFor,
+    panToPhotoCenter,
     scalePercent,
     shouldZoomOnWheel,
     stepScale,
@@ -149,5 +151,20 @@ describe("серия зумов", () => {
         }
         expect(state.scale).toBe(MIN_SCALE);
         expect(state.pan).toEqual({ x: 0, y: 0 });
+    });
+});
+describe("scroll-to-sample: панорама к боксу", () => {
+    const DIMS = { w: 1600, h: 1200 };
+    it("panToPhotoCenter центрирует центр фото при зуме 2", () => {
+        expect(panToPhotoCenter(BASE, 2, DIMS, { x: 800, y: 600 })).toEqual({ x: -400, y: -300 });
+    });
+    it("panToPhotoCenter клампает у края фото", () => {
+        expect(panToPhotoCenter(BASE, 2, DIMS, { x: 0, y: 0 })).toEqual({ x: 0, y: 0 });
+    });
+    it("isRectVisible: бокс целиком в экране", () => {
+        expect(isRectVisible(BASE, { x: -400, y: -300 }, 2, DIMS, { x: 600, y: 400, w: 400, h: 400 })).toBe(true);
+    });
+    it("isRectVisible: бокс за краем экрана", () => {
+        expect(isRectVisible(BASE, { x: -400, y: -300 }, 2, DIMS, { x: 0, y: 0, w: 200, h: 200 })).toBe(false);
     });
 });
