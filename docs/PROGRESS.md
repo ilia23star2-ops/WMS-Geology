@@ -1582,6 +1582,20 @@
 - **Где:** sampleRows.ts, sampleRowsStorage.ts, useOcrRanges.ts, useSampleRowsPersist.ts, SamplesPanel.tsx, OcrReviewPage.tsx.
 - **Тема:** `#ocr` `#web` · **Источник:** мерж fbfd893
 
+
+<a id="p-manual-badge"></a>
+## ✅ 2026-12-24 — manual-badge: номера-продолжение для ручных проб
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Web | 686 | +3 | tsc 7 (база) |
+| Backend | 1258 | 0 | прогон не повторялся (web-only, 1.158) |
+
+- **Что сделано:** manualBadgeMap — продолжение после максимума фото-бейджей в порядке добавления диапазонов, стабильно при сортировках; таблица берёт ручной номер как fallback бейджа; панель и страница передают map inline в props.
+- **Честно:** guard вставки импорта сработал ложно (имя уже встречалось в props) — импорт не вставился, TS2304; тестовая фабрика row была скопирована из чужого тест-файла (ReferenceError) — заменена самодостаточной mk; обе ошибки признаны по §16.4 и исправлены внутри пачки.
+- **Где:** sampleRows.ts, sampleRows.test.ts, RangesTable.tsx, SamplesPanel.tsx, OcrReviewPage.tsx.
+- **Тема:** `#ocr` `#web` · **Источник:** мерж 63ab9fd
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
