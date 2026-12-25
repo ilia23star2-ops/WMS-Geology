@@ -1610,6 +1610,20 @@
 - **Где:** sampleRows.ts, sampleRows.test.ts, useOcrRanges.ts, RangesTable.tsx, SamplesPanel.tsx, OcrReviewPage.tsx.
 - **Тема:** `#ocr` `#web` · **Источник:** мерж 68a72b4
 
+
+<a id="p-photo-sync"></a>
+## ✅ 2026-12-24 — photo-sync: комбобокс статуса, общий выбор список↔фото, Ctrl+клик
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Web | 692 | +2 | tsc 7 (база) |
+| Backend | 1258 | 0 | прогон не повторялся (web-only, 1.158) |
+
+- **Что сделано:** BulkMark = SampleStatus, per-sample statusOverrides для placed/awaiting, sampleStatusOf переехал в чистый модуль (ре-экспорт из таблицы); комбобокс Select с 4 закреплёнными статусами вместо кнопок; выбор поднят на страницу (общий для списка и фото); Ctrl+клик по боксу фото toggle-ит выбор; рамка выбора = ACTIVE_SAMPLE_COLOR (по требованию владельца).
+- **Честно:** точный строковый якорь props дал MISS destr (хвостовые пробелы) — перешёл на построчные вставки по предикату; промежуточный tsc 8 из-за кнопки default до комбобокса; цвет рамки сначала жёлтый, заменён на цвет активного выделения по правке владельца.
+- **Где:** sampleRows.ts, sampleRows.test.ts, RangesTable.tsx, SamplesPanel.tsx, OcrReviewPage.tsx, ImageWithBboxes.tsx.
+- **Тема:** `#ocr` `#web` · **Источник:** мерж 422e996
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
