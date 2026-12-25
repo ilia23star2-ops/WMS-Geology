@@ -71,6 +71,7 @@ import { buildListPrefill } from "../utils/listPrefill";
 import { adaptAnalyzer, analyzeSamples } from "../utils/sampleAnalyzer";
 import { sortRangeGroups } from "../utils/rangeSort";
 import { useSampleRowsPersist } from "../hooks/useSampleRowsPersist";
+import { manualBadgeMap } from "../utils/sampleRows";
 
 const HEADER_KEYS = [
     "site",
@@ -678,6 +679,7 @@ export default function OcrReviewPage() {
                                 baseSampleOptions={baseSampleOptions}
                                 suggestionsLoading={suggestions.isFetching}
                                 hasSessionCell={hasSessionCell}
+                                badgeByCode={manualBadgeMap(ranges, orderByCode ?? new Map<string, number>())}
                                 parseOptions={{ laboratoryPrefixes, siteMatchPatterns, hasIncomingWorkOrder: workOrderIncoming.trim() !== "" }}
                                 onAddRange={handleAddRange}
                                 onRemoveSeq={removeSeq}

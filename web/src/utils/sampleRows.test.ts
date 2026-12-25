@@ -3,10 +3,12 @@ import {
     applyPreviewMarks,
     defaultSampleStatus,
     expandRangeToSamples,
+    manualBadgeMap,
     marksToSeqs,
     splitFreeRuns,
     SAMPLE_STATUS_LABEL,
 } from "./sampleRows";
+import type { RangeEntry } from "../components/ocr/RangesTable";
 
 const parsed = {
     prefix: "NV", middle: "150", sequenceFrom: 506, sequenceTo: 508, sequenceDigits: 3, wellName: "150",
@@ -55,6 +57,28 @@ describe("marksToSeqs", () => {
         const out = marksToSeqs({ 999: "missing" }, 506, 508);
         expect(out.skippedSeqs).toEqual([]);
         expect(out.selectedSeqs).toEqual([]);
+    });
+});
+
+describe("manualBadgeMap", () => {
+    const mk = (id: string, seq: number): RangeEntry => ({
+        id, rawInput: "NV150" + String(seq).padStart(3, "0"), prefix: "NV", middle: "150",
+        sequenceFrom: seq, sequenceTo: seq, sequenceDigits: 3, wellName: "150",
+        allSeqs: [seq], skippedSeqs: [], selectedSeqs: [],
+    });
+    it("продолжает после максимума фото-бейджей", () => {
+        const order = new Map([["P1", 1], ["P2", 2]]);
+        const m = manualBadgeMap([mk("a", 506), mk("b", 507)], order);
+        expect(m.get("NV150506")).toBe(3);
+        expect(m.get("NV150507")).toBe(4);
+    });
+    it("пустой порядок фото — нумерация с 1", () => {
+        const m = manualBadgeMap([mk("a", 506)], new Map());
+        expect(m.get("NV150506")).toBe(1);
+    });
+    it("фото-коды не получают ручных номеров", () => {
+        const m = manualBadgeMap([mk("a", 506)], new Map([["NV150506", 5]]));
+        expect(m.has("NV150506")).toBe(false);
     });
 });
 

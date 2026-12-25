@@ -69,6 +69,7 @@ export default function RangesTable({
     onEdit,
     onRemoveSeq,
     reasonsByRange,
+    badgeByCode,
     hasSessionCell,
     maxHeight,
 }: {
@@ -88,6 +89,7 @@ export default function RangesTable({
     onEdit: (range: RangeEntry) => void;
     onRemoveSeq: (rangeId: string, seq: number) => void;
     reasonsByRange?: Map<string, string[]>;
+    badgeByCode?: Map<string, number>;
     hasSessionCell: boolean;
     maxHeight?: number | string;
 }) {
@@ -138,7 +140,8 @@ export default function RangesTable({
                                     const code = `${r.prefix}${r.middle}${String(seq).padStart(r.sequenceDigits, "0")}`;
                                     const status = sampleStatusOf(r, seq, hasSessionCell);
                                     const order = orderByCode?.get(code);
-                                    const badge = rangeBadgeLabel(order != null ? [order] : []);
+                                    const manualBadge = badgeByCode?.get(code);
+                                    const badge = order != null ? rangeBadgeLabel([order]) : manualBadge != null ? String(manualBadge) : rangeBadgeLabel([]);
                                     const isActive = activeSample === code;
                                     const reasons = reasonsByRange?.get(r.id) ?? [];
                                     return (
