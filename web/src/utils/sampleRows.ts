@@ -4,6 +4,7 @@
  * выбрана». Чистая логика, без UI — покрывается тестами.
  */
 import type { ParsedSampleRange } from "./parseSampleInput";
+import type { RangeEntry } from "../components/ocr/RangesTable";
 
 export type SampleStatus = "placed" | "awaiting" | "selected" | "missing";
 
@@ -47,6 +48,26 @@ export function expandRangeToSamples(
 
 /** Пометки превью перед добавлением: отсутствует / выбрана / без пометки. */
 /** Пометки превью → пропуски/выбранные в границах диапазона. */
+/** Номера-продолжение для ручных проб: после максимума фото-бейджей,
+ *  в порядке добавления диапазонов; стабильны при сортировках. */
+export function manualBadgeMap(
+    ranges: RangeEntry[],
+    orderByCode: Map<string, number>,
+): Map<string, number> {
+    let next = 1;
+    for (const o of orderByCode.values()) if (o >= next) next = o + 1;
+    const out = new Map<string, number>();
+    for (const r of ranges) {
+        for (const seq of r.allSeqs) {
+            const code = `${r.prefix}${r.middle}${String(seq).padStart(r.sequenceDigits, "0")}`;
+            if (orderByCode.has(code) || out.has(code)) continue;
+            out.set(code, next);
+            next += 1;
+        }
+    }
+    return out;
+}
+
 export function marksToSeqs(
     marks: Record<number, PreviewMark>,
     sequenceFrom: number,

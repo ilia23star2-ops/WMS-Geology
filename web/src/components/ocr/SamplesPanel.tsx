@@ -53,6 +53,7 @@ export default function SamplesPanel({
     onEdit,
     onRemoveSeq,
     reasonsByRange,
+    badgeByCode,
     hasSessionCell,
     onAnomalyClick,
     onHintView,
@@ -96,6 +97,7 @@ export default function SamplesPanel({
     onEdit: (range: RangeEntry) => void;
     onRemoveSeq: (rangeId: string, seq: number) => void;
     reasonsByRange: Map<string, string[]>;
+    badgeByCode?: Map<string, number>;
     hasSessionCell: boolean;
     onAnomalyClick: (rangeId: string) => void;
     onHintView: (rangeId: string) => void;
@@ -176,6 +178,7 @@ export default function SamplesPanel({
                     onEdit={onEdit}
                     onRemoveSeq={onRemoveSeq}
                     reasonsByRange={reasonsByRange}
+                    badgeByCode={badgeByCode}
                     hasSessionCell={hasSessionCell}
                     maxHeight="calc(100vh - 430px)"
                 />
