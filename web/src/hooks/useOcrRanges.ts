@@ -8,7 +8,7 @@ import type { RangeEntry } from "../components/ocr/RangesTable";
 import { buildSampleNumbers, parseSampleInput } from "../utils/parseSampleInput";
 import { normalizeToken, rangeNumberSet } from "../utils/ocrSampleAudit";
 import { duplicateCodes } from "../utils/sampleAddDialog";
-import { marksToSeqs, splitFreeRuns, type PreviewMark } from "../utils/sampleRows";
+import { applyBulkStatus, marksToSeqs, removeSeqs, splitFreeRuns, type BulkMark, type PreviewMark } from "../utils/sampleRows";
 import { makeAllSeqs, newRangeId } from "../utils/ocrRangeHelpers";
 import { rangeOrderKey } from "../utils/wellOrder";
 import type { RangeSortKey, SortDir } from "../utils/rangeSort";
@@ -135,6 +135,14 @@ export function useOcrRanges({
         setEditingRange(null);
     };
 
+    const bulkStatus = (codes: Set<string>, mark: BulkMark) => {
+        setRanges((prev) => applyBulkStatus(prev, codes, mark));
+    };
+
+    const bulkRemove = (codes: Set<string>) => {
+        setRanges((prev) => removeSeqs(prev, codes));
+    };
+
     const removeSeq = (rangeId: string, seq: number) => {
         setRanges((prev) =>
             prev
@@ -176,5 +184,7 @@ export function useOcrRanges({
         handleRangeSave,
         removeRange,
         removeSeq,
+        bulkStatus,
+        bulkRemove,
     };
 }

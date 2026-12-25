@@ -151,6 +151,8 @@ export default function OcrReviewPage() {
         toggleSort,
         handleAddRange,
         removeSeq,
+        bulkStatus,
+        bulkRemove,
         handleRangeSave,
     } = useOcrRanges({
         laboratoryPrefixes,
@@ -683,6 +685,8 @@ export default function OcrReviewPage() {
                                 parseOptions={{ laboratoryPrefixes, siteMatchPatterns, hasIncomingWorkOrder: workOrderIncoming.trim() !== "" }}
                                 onAddRange={handleAddRange}
                                 onRemoveSeq={removeSeq}
+                                onBulkStatus={bulkStatus}
+                                onBulkRemove={bulkRemove}
                                 reasonsByRange={reasonsByRange}
                                 onFocusInput={() => focusField("sample")}
                                 onBlurInput={blurField}

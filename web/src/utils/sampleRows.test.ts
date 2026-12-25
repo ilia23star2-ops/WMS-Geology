@@ -3,12 +3,20 @@ import {
     applyPreviewMarks,
     defaultSampleStatus,
     expandRangeToSamples,
+    applyBulkStatus,
     manualBadgeMap,
     marksToSeqs,
+    removeSeqs,
     splitFreeRuns,
     SAMPLE_STATUS_LABEL,
 } from "./sampleRows";
 import type { RangeEntry } from "../components/ocr/RangesTable";
+
+const mk = (id: string, seq: number): RangeEntry => ({
+    id, rawInput: "NV150" + String(seq).padStart(3, "0"), prefix: "NV", middle: "150",
+    sequenceFrom: seq, sequenceTo: seq, sequenceDigits: 3, wellName: "150",
+    allSeqs: [seq], skippedSeqs: [], selectedSeqs: [],
+});
 
 const parsed = {
     prefix: "NV", middle: "150", sequenceFrom: 506, sequenceTo: 508, sequenceDigits: 3, wellName: "150",
@@ -60,12 +68,34 @@ describe("marksToSeqs", () => {
     });
 });
 
-describe("manualBadgeMap", () => {
-    const mk = (id: string, seq: number): RangeEntry => ({
-        id, rawInput: "NV150" + String(seq).padStart(3, "0"), prefix: "NV", middle: "150",
-        sequenceFrom: seq, sequenceTo: seq, sequenceDigits: 3, wellName: "150",
-        allSeqs: [seq], skippedSeqs: [], selectedSeqs: [],
+describe("bulk-операции", () => {
+    const multi = (): RangeEntry => ({ ...mk("r1", 506), sequenceTo: 508, allSeqs: [506, 507, 508] });
+    it("applyBulkStatus selected ставит выбранные и снимает отсутствие", () => {
+        const r = { ...multi(), skippedSeqs: [506] };
+        const out = applyBulkStatus([r], new Set(["NV150506", "NV150507"]), "selected");
+        expect(out[0].selectedSeqs).toEqual([506, 507]);
+        expect(out[0].skippedSeqs).toEqual([]);
     });
+    it("applyBulkStatus missing ставит отсутствие и снимает выбор", () => {
+        const r = { ...multi(), selectedSeqs: [507] };
+        const out = applyBulkStatus([r], new Set(["NV150507"]), "missing");
+        expect(out[0].skippedSeqs).toEqual([507]);
+        expect(out[0].selectedSeqs).toEqual([]);
+    });
+    it("applyBulkStatus default сбрасывает пометки", () => {
+        const r = { ...multi(), skippedSeqs: [506], selectedSeqs: [507] };
+        const out = applyBulkStatus([r], new Set(["NV150506", "NV150507"]), "default");
+        expect(out[0].skippedSeqs).toEqual([]);
+        expect(out[0].selectedSeqs).toEqual([]);
+    });
+    it("removeSeqs удаляет коды и пустые диапазоны", () => {
+        const out = removeSeqs([multi(), mk("r2", 900)], new Set(["NV150506", "NV150507", "NV150508"]));
+        expect(out).toHaveLength(1);
+        expect(out[0].id).toBe("r2");
+    });
+});
+
+describe("manualBadgeMap", () => {
     it("продолжает после максимума фото-бейджей", () => {
         const order = new Map([["P1", 1], ["P2", 2]]);
         const m = manualBadgeMap([mk("a", 506), mk("b", 507)], order);

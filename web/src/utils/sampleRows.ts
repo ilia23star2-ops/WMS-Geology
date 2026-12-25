@@ -48,6 +48,44 @@ export function expandRangeToSamples(
 
 /** Пометки превью перед добавлением: отсутствует / выбрана / без пометки. */
 /** Пометки превью → пропуски/выбранные в границах диапазона. */
+export type BulkMark = "selected" | "missing" | "default";
+
+const codeOf = (r: RangeEntry, seq: number): string =>
+    `${r.prefix}${r.middle}${String(seq).padStart(r.sequenceDigits, "0")}`;
+
+/** Массовая смена статуса выбранных проб (по кодам). */
+export function applyBulkStatus(
+    ranges: RangeEntry[],
+    codes: Set<string>,
+    mark: BulkMark,
+): RangeEntry[] {
+    return ranges.map((r) => {
+        const hit = r.allSeqs.filter((seq) => codes.has(codeOf(r, seq)));
+        if (hit.length === 0) return r;
+        const skipped = r.skippedSeqs.filter((s) => !hit.includes(s));
+        const selected = r.selectedSeqs.filter((s) => !hit.includes(s));
+        if (mark === "missing") return { ...r, skippedSeqs: [...skipped, ...hit], selectedSeqs: selected };
+        if (mark === "selected") return { ...r, skippedSeqs: skipped, selectedSeqs: [...selected, ...hit] };
+        return { ...r, skippedSeqs: skipped, selectedSeqs: selected };
+    });
+}
+
+/** Массовое удаление проб по кодам; пустые диапазоны убираются. */
+export function removeSeqs(ranges: RangeEntry[], codes: Set<string>): RangeEntry[] {
+    return ranges
+        .map((r) => {
+            const keep = r.allSeqs.filter((seq) => !codes.has(codeOf(r, seq)));
+            if (keep.length === r.allSeqs.length) return r;
+            return {
+                ...r,
+                allSeqs: keep,
+                skippedSeqs: r.skippedSeqs.filter((s) => keep.includes(s)),
+                selectedSeqs: r.selectedSeqs.filter((s) => keep.includes(s)),
+            };
+        })
+        .filter((r) => r.allSeqs.length > 0);
+}
+
 /** Номера-продолжение для ручных проб: после максимума фото-бейджей,
  *  в порядке добавления диапазонов; стабильны при сортировках. */
 export function manualBadgeMap(
