@@ -17,7 +17,7 @@
 <!-- b:tldr -->
 ## ⚡ Коротко
 
-- **Сейчас:** список проб развёрнут строками со статусами. Продуктовая очередь: sample-range-preview-persist → sample-multi-select → photo-sample-select → sample-status-edit → catalogs-crud → orgs-rework → research-types-rework → sites-rework → pallet-types → status-cascade → mobile-cell-manual → sample-mark-ocr → docs-debt.
+- **Сейчас:** превью и персист списка закрыты. Продуктовая очередь: manual-badge → sample-multi-select → photo-sample-select → sample-status-edit → catalogs-crud → orgs-rework → research-types-rework → sites-rework → pallet-types → status-cascade → mobile-cell-manual → sample-mark-ocr → docs-debt.
 - **Техдолг:** 42 открыт · 23 закрыт · 4 дубля (всего 70). Высокий: ТД-81 (web tsc MUI 9), ТД-79 (python_exe).
 - **Порог файлов:** OcrReviewPage 745, ImageWithBboxes 832 против 500 (ТД-93).
 - **Отложено:** LIMS, IGSN, 3D-двойник, AGV.
@@ -785,8 +785,9 @@ P2 — оставить на web: приёмка Excel, OCR-review, токены
 - [x] П2 fix/3.x-ocr-raw-dup-guard (влита 2026-12-24, мерж 638dd8a) — сырые дубли убраны структурно: канон-дедуп мержа, гард apply на справочники, узкий гард префилла.
 - [x] П3 fix/3.x-ocr-sample-add-dialog (влита 2026-12-24, мерж 1e57ec4) — добавление по эталону карточки тары + дубль-гард на входе; диалог отменён владельцем.
 - [x] П3 fix/3.x-ocr-sample-range-expand (влита 2026-12-24, мерж d86b6fe) — список строками проб, статусы по ячейке сессии, удаление по пробе; превью и персист вынесены в sample-range-preview-persist.
-- [ ] П3 fix/3.x-ocr-sample-range-preview-persist — превью под полем ввода с пометками «отсутствует/выбрана», передача пометок в addFromInput, персист списка в localStorage с hydrated-флагом (§17). Источник: владелец, 2026-12-24.
+- [x] П3 fix/3.x-ocr-sample-range-preview-persist (влита 2026-12-24, мерж fbfd893) — превью с пометками, свободные куски диапазона, персист списка с hadStored против затирания префиллом.
 - [ ] П3 fix/3.x-ocr-samples-server-persist — серверное поле draft у OCR-задачи (migration + api + backend-тесты): список и статусы переживают смену браузера/машины; заменяет localStorage-перист. Источник: владелец, 2026-12-24.
+- [ ] П3 fix/3.x-ocr-manual-badge — вручную добавленные пробы получают номера-продолжение после фото-бейджей (31, 32, … в порядке добавления), стабильные при сортировках. Источник: владелец, 2026-12-24.
 - [ ] П3 fix/3.x-ocr-sample-multi-select — мультивыбор в списке (значок-галочка как в предпросмотре), массовое удаление и смена статуса, персист статусов; дополняет sample-status-edit, не заменяет. Источник: владелец, 2026-12-24.
 - [ ] П3 fix/3.x-ocr-photo-sample-select — клик по боксу фото → «Выбрана»; мультивыбор боксов с подсветкой и компактной панелью действий (одна строка, не поверх фото). Источник: владелец, 2026-12-24.
 - [ ] П3 fix/3.x-ocr-sample-status-edit — массовая смена статуса + окно редактирования как в карточке тары. Источник: владелец, 2026-12-24.
