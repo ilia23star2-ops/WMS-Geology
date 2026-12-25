@@ -1666,6 +1666,20 @@
 - **Где:** sampleRows.ts, sampleRows.test.ts, useOcrRanges.ts, RangeEditDialog.tsx, RangesTable.tsx, SamplesPanel.tsx, OcrReviewPage.tsx.
 - **Тема:** `#ocr` `#web` · **Источник:** мерж a0a476a
 
+
+<a id="p-catalogs-crud-closed"></a>
+## ✅ 2026-12-25 — catalogs-crud: запись закрыта без кода (CRUD уже есть)
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Web | 700 | 0 | без изменений |
+| Backend | 1258 | 0 | без изменений |
+
+- **Что сделано:** сверка фактов (ModelViewSet ResearchType/Site/Laboratory с фильтром is_active, маршруты роутера, CatalogsPage с диалогами openCreate/openEdit и удалением под гардом can_delete) + решение владельца закрыть запись без кода (вариант А).
+- **Честно:** полнота полей диалогов (match_patterns участков, префиксы лабораторий) и тесты CRUD бэка не досняты — если всплывёт пробел, уходит в orgs/research-types/sites rework или новую запись PLAN.
+- **Где:** без изменений кода.
+- **Тема:** `#catalogs` `#docs` · **Источник:** решение владельца, 2026-12-25
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
