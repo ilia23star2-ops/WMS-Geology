@@ -7,6 +7,7 @@ import {
     manualBadgeMap,
     marksToSeqs,
     removeSeqs,
+    sampleStatusOf,
     splitFreeRuns,
     SAMPLE_STATUS_LABEL,
 } from "./sampleRows";
@@ -82,11 +83,22 @@ describe("bulk-операции", () => {
         expect(out[0].skippedSeqs).toEqual([507]);
         expect(out[0].selectedSeqs).toEqual([]);
     });
-    it("applyBulkStatus default сбрасывает пометки", () => {
+    it("applyBulkStatus placed пишет override и снимает пометки", () => {
         const r = { ...multi(), skippedSeqs: [506], selectedSeqs: [507] };
-        const out = applyBulkStatus([r], new Set(["NV150506", "NV150507"]), "default");
+        const out = applyBulkStatus([r], new Set(["NV150506", "NV150507"]), "placed");
         expect(out[0].skippedSeqs).toEqual([]);
         expect(out[0].selectedSeqs).toEqual([]);
+        expect(out[0].statusOverrides).toEqual({ 506: "placed", 507: "placed" });
+    });
+    it("applyBulkStatus awaiting пишет override", () => {
+        const out = applyBulkStatus([multi()], new Set(["NV150508"]), "awaiting");
+        expect(out[0].statusOverrides).toEqual({ 508: "awaiting" });
+    });
+    it("sampleStatusOf: override важнее пометок и сессии", () => {
+        const r = { ...multi(), skippedSeqs: [506], statusOverrides: { 506: "placed" as const } };
+        expect(sampleStatusOf(r, 506, false)).toBe("placed");
+        expect(sampleStatusOf(r, 507, true)).toBe("placed");
+        expect(sampleStatusOf(r, 508, false)).toBe("awaiting");
     });
     it("removeSeqs удаляет коды и пустые диапазоны", () => {
         const out = removeSeqs([multi(), mk("r2", 900)], new Set(["NV150506", "NV150507", "NV150508"]));

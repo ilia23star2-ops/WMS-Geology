@@ -28,6 +28,19 @@ export function defaultSampleStatus(hasSessionCell: boolean): SampleStatus {
     return hasSessionCell ? "placed" : "awaiting";
 }
 
+/** Статус пробы: override → пометки диапазона → размещение сессии. */
+export function sampleStatusOf(
+    range: RangeEntry,
+    seq: number,
+    hasSessionCell: boolean,
+): SampleStatus {
+    const override = range.statusOverrides?.[seq];
+    if (override) return override;
+    if (range.skippedSeqs.includes(seq)) return "missing";
+    if (range.selectedSeqs.includes(seq)) return "selected";
+    return hasSessionCell ? "placed" : "awaiting";
+}
+
 /** Диапазон → отдельные пробы (код + seq + статус по умолчанию). */
 export function expandRangeToSamples(
     parsed: ParsedSampleRange,
@@ -48,7 +61,7 @@ export function expandRangeToSamples(
 
 /** Пометки превью перед добавлением: отсутствует / выбрана / без пометки. */
 /** Пометки превью → пропуски/выбранные в границах диапазона. */
-export type BulkMark = "selected" | "missing" | "default";
+export type BulkMark = SampleStatus;
 
 const codeOf = (r: RangeEntry, seq: number): string =>
     `${r.prefix}${r.middle}${String(seq).padStart(r.sequenceDigits, "0")}`;
@@ -64,9 +77,12 @@ export function applyBulkStatus(
         if (hit.length === 0) return r;
         const skipped = r.skippedSeqs.filter((s) => !hit.includes(s));
         const selected = r.selectedSeqs.filter((s) => !hit.includes(s));
-        if (mark === "missing") return { ...r, skippedSeqs: [...skipped, ...hit], selectedSeqs: selected };
-        if (mark === "selected") return { ...r, skippedSeqs: skipped, selectedSeqs: [...selected, ...hit] };
-        return { ...r, skippedSeqs: skipped, selectedSeqs: selected };
+        const overrides = { ...(r.statusOverrides ?? {}) };
+        for (const seq of hit) delete overrides[seq];
+        if (mark === "missing") return { ...r, skippedSeqs: [...skipped, ...hit], selectedSeqs: selected, statusOverrides: overrides };
+        if (mark === "selected") return { ...r, skippedSeqs: skipped, selectedSeqs: [...selected, ...hit], statusOverrides: overrides };
+        for (const seq of hit) overrides[seq] = mark;
+        return { ...r, skippedSeqs: skipped, selectedSeqs: selected, statusOverrides: overrides };
     });
 }
 

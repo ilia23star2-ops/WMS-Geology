@@ -216,6 +216,10 @@ export default function OcrReviewPage() {
     });
 
     const [highlightWord, setHighlightWord] = useState<number | null>(null);
+    const [selectedCodes, setSelectedCodes] = useState<Set<string>>(new Set());
+    const toggleSelect = (code: string) => setSelectedCodes((prev) => { const n = new Set(prev); if (n.has(code)) n.delete(code); else n.add(code); return n; });
+    const toggleAllSamples = () => setSelectedCodes((prev) => { const vis = rangesByWell.flatMap(([, rs]) => rs.flatMap((r) => r.allSeqs.map((s) => `${r.prefix}${r.middle}${String(s).padStart(r.sequenceDigits, "0")}`))); const all = vis.length > 0 && vis.every((c) => prev.has(c)); return all ? new Set() : new Set(vis); });
+    const clearSelection = () => setSelectedCodes(new Set());
     const samplesPrefilled = useRef(false);
     useEffect(() => {
         if (hadStored) return;
@@ -597,6 +601,8 @@ export default function OcrReviewPage() {
                         onEditWord={tokenEdits.commitEdit}
                         onBboxClick={handleBboxClick}
                         onSampleClick={focusSampleFromPhoto}
+                        selectedCodes={selectedCodes}
+                        onSampleCtrlClick={(link) => toggleSelect(link.number)}
                         drawing={zoneDrawing}
                     />
                 </Box>
@@ -686,6 +692,10 @@ export default function OcrReviewPage() {
                                 onAddRange={handleAddRange}
                                 onRemoveSeq={removeSeq}
                                 onBulkStatus={bulkStatus}
+                                selectedCodes={selectedCodes}
+                                onToggleSelect={toggleSelect}
+                                onToggleAll={toggleAllSamples}
+                                onClearSelection={clearSelection}
                                 onBulkRemove={bulkRemove}
                                 reasonsByRange={reasonsByRange}
                                 onFocusInput={() => focusField("sample")}

@@ -99,6 +99,7 @@ export const STATUS_LABELS: Record<SampleWordStatus, string> = {
 };
 
 export const ACTIVE_SAMPLE_COLOR = "#00E5FF";
+const SELECTED_COLOR = ACTIVE_SAMPLE_COLOR;
 const EDIT_COLOR = "#00838F";
 const EDITOR_WIDTH = 220;
 
@@ -126,6 +127,8 @@ export default function ImageWithBboxes({
     onEditWord,
     onBboxClick,
     onSampleClick,
+    selectedCodes,
+    onSampleCtrlClick,
     sampleOrder,
     grades,
     errorReasons,
@@ -145,6 +148,8 @@ export default function ImageWithBboxes({
     onEditWord: (index: number, text: string) => void;
     onBboxClick: (type: string) => void;
     onSampleClick: (link: SampleWordLink) => void;
+    selectedCodes?: Set<string>;
+    onSampleCtrlClick?: (link: SampleWordLink) => void;
     sampleOrder?: Map<number, number>;
     grades?: Map<number, "ok" | "attention" | "bad" | "fixed">;
     errorReasons?: Map<number, string[]>;
@@ -619,6 +624,7 @@ export default function ImageWithBboxes({
                                         : sampleWordColor(status, text);
                                     const isActiveSample = isSampleWordActive(i, activeWordIndex, link?.number ?? null, activeSample);
                                     const isSelectedInList = link != null && activeSample === link.number;
+                                    const isInSelection = link != null && (selectedCodes?.has(link.number) ?? false);
                                     const targetField = link
                                         ? "sample"
                                         : fieldForWord(text) ?? zoneForWord(w.bbox);
@@ -630,11 +636,13 @@ export default function ImageWithBboxes({
                                         : isActive
                                             ? "rgba(255,152,0,0.28)"
                                             : "rgba(30,58,95,0.10)";
-                                    const stroke = isActiveSample
-                                        ? ACTIVE_SAMPLE_COLOR
-                                        : statusColor ??
-                                        (isActive ? "rgba(255,152,0,0.95)" : "rgba(30,58,95,0.45)");
-                                    const width = (isActiveSample ? 4 : isActive ? 3 : statusColor ? 2 : 1) / scale;
+                                    const stroke = isActiveSample
+                                        ? ACTIVE_SAMPLE_COLOR
+                                        : isInSelection
+                                            ? SELECTED_COLOR
+                                            : statusColor ??
+                                            (isActive ? "rgba(255,152,0,0.95)" : "rgba(30,58,95,0.45)");
+                                    const width = (isActiveSample ? 4 : isInSelection ? 3.5 : isActive ? 3 : statusColor ? 2 : 1) / scale;
                                     const dash = status === "missing" && !isActiveSample ? "6 3" : undefined;
                                     const xs = w.bbox.map((p) => p[0]);
                                     const ys = w.bbox.map((p) => p[1]);
@@ -651,11 +659,15 @@ export default function ImageWithBboxes({
                                                 strokeWidth={width}
                                                 strokeDasharray={dash}
                                                 style={{ pointerEvents: overlayEvents, cursor: overlayCursor }}
-                                                onClick={() => {
-                                                    if (movedRef.current) return;
-                                                    if (link) onSampleClick(link);
-                                                    else if (targetField) onBboxClick(targetField);
-                                                }}
+                                                onClick={(e) => {
+                                                    if (movedRef.current) return;
+                                                    if (link && e.ctrlKey && onSampleCtrlClick) {
+                                                        onSampleCtrlClick(link);
+                                                        return;
+                                                    }
+                                                    if (link) onSampleClick(link);
+                                                    else if (targetField) onBboxClick(targetField);
+                                                }}
                                                 onDoubleClick={() => {
                                                     if (drawMode) return;
                                                     openEditor(i, text, w.bbox);
@@ -664,7 +676,7 @@ export default function ImageWithBboxes({
                                                 <title>
                                                     {link ? `${text} — ${STATUS_LABELS[link.status]}` : text}
                                                     {isEdited ? " (исправлено)" : ""}
-                                                    {isSelectedInList ? " · выбрано в списке" : ""}{" · двойной клик — правка"}
+                                                    {isSelectedInList ? " · выбрано в списке" : ""}{isInSelection ? " · в выборе" : ""}{" · двойной клик — правка"}
                                                     {reasonsSuffix(errorReasons?.get(i))}
                                                 </title>
                                             </polygon>
@@ -681,6 +693,19 @@ export default function ImageWithBboxes({
                                                     style={{ pointerEvents: "none" }}
                                                 />
                                             )}
+                                            {isInSelection && !isActiveSample && (
+                                                <rect
+                                                    x={Math.min(...xs) - 6 / scale}
+                                                    y={Math.min(...ys) - 6 / scale}
+                                                    width={Math.max(...xs) - Math.min(...xs) + 12 / scale}
+                                                    height={Math.max(...ys) - Math.min(...ys) + 12 / scale}
+                                                    fill="none"
+                                                    stroke={SELECTED_COLOR}
+                                                    strokeWidth={3 / scale}
+                                                    strokeDasharray={(10 / scale) + " " + (6 / scale)}
+                                                    style={{ pointerEvents: "none" }}
+                                                />
+                                            )}
                                             {editor && editor.index === i && (
                                                 <rect
                                                     x={Math.min(...xs) - dims.h / 300 / scale}
@@ -824,6 +849,7 @@ export default function ImageWithBboxes({
                     Пробы: <b style={{ color: SAMPLE_COLOR_OK }}>зелёный</b> — ошибок нет ·{" "}
                     <b style={{ color: SAMPLE_COLOR_PROBLEM }}>красный</b> — ошибка: не разбирается / нет консенсуса / отклонение от группы / повреждение номера / нет в списке.
                     Выбранная — <b style={{ color: "#0097A7" }}>голубая рамка</b>.{" "}
+                    Выбор нескольких — <b style={{ color: "#0097A7" }}>голубая рамка</b> (Ctrl+клик).{" "}
                     <b style={{ color: EDIT_COLOR }}>Двойной клик по слову — правка</b> (✎).
                     Вид: колесо к курсору, при увеличении — тяни мышью или стрелки
                     (Shift — крупный шаг), клавиши <b>+ / − / 0</b>. Зоны: пунктир — нарисовано вручную.
