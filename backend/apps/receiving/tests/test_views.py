@@ -19,7 +19,7 @@ from openpyxl import Workbook
 from rest_framework.test import APIClient
 
 from apps.receiving.models import ImportSession, Receipt, ReceiptItem
-from apps.samples.catalogs import Laboratory, ResearchType, Site
+from apps.samples.catalogs import Organization, ResearchType, Site
 from apps.storage.models import Container, ContainerType
 from apps.work_orders.models import WorkOrder
 
@@ -44,7 +44,7 @@ def anon_client():
 
 @pytest.fixture
 def laboratory(db):
-    return Laboratory.objects.create(code="ЛАБ-1", name="Лаборатория 1")
+    return Organization.objects.create(code="ЛАБ-1", name="Лаборатория 1")
 
 
 @pytest.fixture
@@ -175,7 +175,7 @@ def test_receipt_list_filter_by_status(auth_client, receipt):
 def test_receipt_list_filter_by_laboratory(
     auth_client, receipt, laboratory,
 ):
-    other_lab = Laboratory.objects.create(code="ЛАБ-2", name="Лаборатория 2")
+    other_lab = Organization.objects.create(code="ЛАБ-2", name="Лаборатория 2")
     Receipt.objects.create(receipt_number="ПР-300", laboratory=other_lab)
     response = auth_client.get(
         f"/api/v1/receipts/?laboratory_id={laboratory.pk}"

@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from rest_framework.test import APIClient
 
 from apps.picking.models import PickList, PickListItem, Shipment, ShipmentItem
-from apps.samples.catalogs import Laboratory, ResearchType, Site
+from apps.samples.catalogs import Organization, ResearchType, Site
 from apps.samples.models import Sample
 from apps.storage.models import Container, ContainerType
 
@@ -65,7 +65,7 @@ def pick_list(db):
 
 @pytest.fixture
 def laboratory(db):
-    return Laboratory.objects.create(code="ЛАБ-1", name="Лаборатория 1")
+    return Organization.objects.create(code="ЛАБ-1", name="Лаборатория 1")
 
 
 @pytest.fixture
@@ -255,7 +255,7 @@ def test_shipment_list_filter_by_status(auth_client):
 
 
 def test_shipment_list_filter_by_laboratory(auth_client, laboratory):
-    other = Laboratory.objects.create(code="ЛАБ-2", name="Лаборатория 2")
+    other = Organization.objects.create(code="ЛАБ-2", name="Лаборатория 2")
     Shipment.objects.create(
         shipment_number="ОТ-103", laboratory=laboratory,
     )

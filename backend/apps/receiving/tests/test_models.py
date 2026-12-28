@@ -2,7 +2,7 @@
 Тесты моделей приложения receiving.
 
 Покрывают:
-- Receipt: уникальность номера, статусы, FK на Laboratory/Site/Shipment,
+- Receipt: уникальность номера, статусы, FK на Organization/Site/Shipment,
   updated_at (3.x-offline-sync-b-1d).
 - ReceiptItem: FK на Receipt (CASCADE), FK на Container (SET_NULL),
   JSONB scanned_barcodes, статусы, updated_at.
@@ -15,7 +15,7 @@ import pytest
 from django.contrib.auth.models import User
 
 from apps.receiving.models import ImportSession, Receipt, ReceiptItem
-from apps.samples.catalogs import Laboratory, ResearchType, Site
+from apps.samples.catalogs import Organization, ResearchType, Site
 from apps.storage.models import Container, ContainerType
 from apps.work_orders.models import WorkOrder
 
@@ -30,7 +30,7 @@ def user(db):
 
 @pytest.fixture
 def laboratory(db):
-    return Laboratory.objects.create(code="ЛАБ-1", name="Лаборатория 1")
+    return Organization.objects.create(code="ЛАБ-1", name="Лаборатория 1")
 
 
 @pytest.fixture
