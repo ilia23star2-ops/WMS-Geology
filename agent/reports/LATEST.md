@@ -1,12 +1,12 @@
 # Отчёт CI
 
-- run: 52259510678
-- ветка: feature/3.x-migration
+- run: 52261024830
+- ветка: fix/3.x-ocr-orgs-rework-p2c
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Docs lint | success | — |
+| Mobile (Flutter) | success | — |
 | Backend (Django) | success | — |
 | Web (React) | success | — |
-| Mobile (Flutter) | success | — |
+| Docs lint | success | — |
 | Report (agent) | in_progress | — |
