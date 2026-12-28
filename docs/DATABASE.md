@@ -115,11 +115,13 @@
 | `id` | SERIAL PK | |
 | `code` | VARCHAR(20) UNIQUE | `ШЛ`, `ХА`, `ИЗ` |
 | `name` | VARCHAR(100) | «Шлифы», «Хим. анализ» |
+| `match_patterns` | JSONB DEFAULT '[]' | Слова поиска для распознавания типа исследования |
 | `description` | TEXT | |
-| `sort_order` | INT DEFAULT 100 | |
 | `is_active` | BOOLEAN DEFAULT TRUE | |
 
 **Уникальность:** `code`.
+**Ordering:** `code` (1.155 — `sort_order` удалён).
+**Миграция:** samples 0015 (AddField match_patterns, RemoveField sort_order, AlterModelOptions).
 
 #### `Sites`
 

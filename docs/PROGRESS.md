@@ -1866,6 +1866,21 @@
 - **Где:** mobile/lib/models/catalog.dart, mobile/lib/utils/sample_range_parser.dart.
 - **Тема:** `#mobile` `#rename` `#lessons` · **Источник:** мерж a5efaab
 
+
+<a id="p-rt-backend"></a>
+## ✅ 2026-12-28 — research-types-rework backend: слова поиска + без sort_order
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Backend | 1259 | +1 | чисто |
+| Web | 700 | 0 | tsc 7 (база, не трогался) |
+| Mobile | 603 | 0 | analyze 0 |
+
+- **Что сделано:** ResearchType + match_patterns (JSONB default [], слова поиска), − sort_order, Meta.ordering ["code"]; сериализатор/admin/seed обновлены; миграция samples 0015 применена; тест ordering переписан на code + тест match_patterns default; pytest 1259 passed; makemigrations --check No changes; мерж 2fbdf58.
+- **Честно:** резолвер НЕ потребляет match_patterns RT пока (интеграция — отдельное решение); web-колонка sort_order у RT временно пустая до web-пачки; DATABASE/API обновлены этим хвостом.
+- **Где:** backend/apps/samples/catalogs.py, serializers.py, admin.py, management/commands/seed_catalogs.py, tests/test_catalogs.py, migrations/0015.
+- **Тема:** `#backend` `#rename` `#schema` · **Источник:** мерж 2fbdf58
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
