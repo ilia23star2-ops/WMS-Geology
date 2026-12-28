@@ -323,7 +323,7 @@ class ContainerType(models.Model):
 
     name = models.CharField(max_length=100)
     laboratory = models.ForeignKey(
-        "samples.Laboratory",
+        "samples.Organization",
         on_delete=models.CASCADE,
         null=True,
         blank=True,

@@ -31,7 +31,7 @@ class UserProfile(models.Model):
     # c-2.x-lab-portal-1: привязка сотрудника к лаборатории.
     # NULL — не сотрудник лаборатории (обычный пользователь/админ).
     laboratory = models.ForeignKey(
-        "samples.Laboratory",
+        "samples.Organization",
         on_delete=models.SET_NULL,
         null=True,
         blank=True,

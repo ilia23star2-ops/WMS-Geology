@@ -171,7 +171,7 @@ class Shipment(models.Model):
     )
     destination = models.CharField(max_length=200, blank=True, default="")
     laboratory = models.ForeignKey(
-        "samples.Laboratory",
+        "samples.Organization",
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
@@ -180,7 +180,7 @@ class Shipment(models.Model):
     # c-2.x-shipments-2-fix: откуда едет (для OUTBOUND). Для INBOUND
     # чаще всего null (у лаборатории свой склад, но может быть указан).
     origin_laboratory = models.ForeignKey(
-        "samples.Laboratory",
+        "samples.Organization",
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
