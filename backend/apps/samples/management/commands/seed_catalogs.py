@@ -17,9 +17,9 @@ from django.core.management.base import BaseCommand
 from apps.samples.catalogs import Organization, ResearchType, Site
 
 RESEARCH_TYPES = [
-    {"code": "ШЛ", "name": "Шлифы", "sort_order": 10},
-    {"code": "ХА", "name": "Химический анализ", "sort_order": 20},
-    {"code": "ИЗ", "name": "Изотопный анализ", "sort_order": 30},
+    {"code": "ШЛ", "name": "Шлифы", "match_patterns": ["шлиф", "шлифы"]},
+    {"code": "ХА", "name": "Химический анализ", "match_patterns": ["хим", "химический"]},
+    {"code": "ИЗ", "name": "Изотопный анализ", "match_patterns": ["изотоп", "изотопный"]},
 ]
 
 SITES = [
@@ -59,7 +59,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options) -> None:
         rt_created, rt_updated = self._seed(
             ResearchType, RESEARCH_TYPES,
-            fields=["name", "sort_order"],
+            fields=["name", "match_patterns"],
         )
         site_created, site_updated = self._seed(
             Site, SITES,
