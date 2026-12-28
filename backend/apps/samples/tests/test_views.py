@@ -1,7 +1,7 @@
 """
 Тесты API приложения samples.
 
-Справочники: ResearchType, Site, Laboratory — CRUD, фильтры.
+Справочники: ResearchType, Site, Organization — CRUD, фильтры.
 Модели: Well, Sample, SampleWorkOrder — CRUD, фильтры.
 """
 
@@ -9,7 +9,7 @@ import pytest
 from django.contrib.auth.models import User
 from rest_framework.test import APIClient
 
-from apps.samples.catalogs import Laboratory, ResearchType, Site
+from apps.samples.catalogs import Organization, ResearchType, Site
 from apps.samples.models import Sample, SampleWorkOrder, Well
 from apps.storage.models import Container, ContainerType
 from apps.work_orders.models import WorkOrder
@@ -169,7 +169,7 @@ def test_site_filter_is_active(auth_client, db):
 
 
 # ============================================================
-# Laboratory API
+# Organization API
 # ============================================================
 def test_laboratory_create_with_prefixes(auth_client, db):
     response = auth_client.post(
@@ -181,8 +181,8 @@ def test_laboratory_create_with_prefixes(auth_client, db):
 
 
 def test_laboratory_filter_is_active(auth_client, db):
-    Laboratory.objects.create(code="ЛАБ-1", name="Лаб 1")
-    Laboratory.objects.create(code="ЛАБ-2", name="Лаб 2", is_active=False)
+    Organization.objects.create(code="ЛАБ-1", name="Лаб 1")
+    Organization.objects.create(code="ЛАБ-2", name="Лаб 2", is_active=False)
 
     response = auth_client.get("/api/v1/laboratories/?is_active=true")
     assert response.status_code == 200

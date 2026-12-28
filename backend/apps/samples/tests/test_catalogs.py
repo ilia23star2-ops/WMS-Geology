@@ -4,13 +4,13 @@
 Покрывают:
 - ResearchType: код уникален, ordering, __str__, is_active.
 - Site: код уникален, match_patterns (JSONB), ordering.
-- Laboratory: код уникален, prefixes (JSONB), ordering.
+- Organization: код уникален, prefixes (JSONB), ordering.
 """
 
 import pytest
 from django.db import IntegrityError
 
-from apps.samples.catalogs import Laboratory, ResearchType, Site
+from apps.samples.catalogs import Organization, ResearchType, Site
 
 
 # ============================================================
@@ -86,10 +86,10 @@ def test_site_ordering(db):
 
 
 # ============================================================
-# Laboratory
+# Organization
 # ============================================================
 def test_laboratory_create_with_prefixes(db):
-    lab = Laboratory.objects.create(
+    lab = Organization.objects.create(
         code="ЛАБ-1",
         name="Лаборатория 1",
         prefixes=["TAA-A", "TAA-B"],
@@ -100,18 +100,18 @@ def test_laboratory_create_with_prefixes(db):
 
 
 def test_laboratory_code_unique(db):
-    Laboratory.objects.create(code="ЛАБ-1", name="Лаб 1")
+    Organization.objects.create(code="ЛАБ-1", name="Лаб 1")
     with pytest.raises(IntegrityError):
-        Laboratory.objects.create(code="ЛАБ-1", name="Другая")
+        Organization.objects.create(code="ЛАБ-1", name="Другая")
 
 
 def test_laboratory_empty_prefixes_allowed(db):
-    lab = Laboratory.objects.create(code="ЛАБ-2", name="Лаб 2")
+    lab = Organization.objects.create(code="ЛАБ-2", name="Лаб 2")
     assert lab.prefixes == []
 
 
 def test_laboratory_str_contains_code_and_name(db):
-    lab = Laboratory.objects.create(code="ЛАБ-1", name="Лаборатория 1")
+    lab = Organization.objects.create(code="ЛАБ-1", name="Лаборатория 1")
     text = str(lab)
     assert "ЛАБ-1" in text
     assert "Лаборатория 1" in text

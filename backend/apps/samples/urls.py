@@ -3,7 +3,7 @@
 from rest_framework.routers import DefaultRouter
 
 from .views import (
-    LaboratoryViewSet,
+    OrganizationViewSet,
     ResearchTypeViewSet,
     SampleViewSet,
     SampleWorkOrderViewSet,
@@ -16,8 +16,8 @@ router = DefaultRouter()
 # Справочники
 router.register("research-types", ResearchTypeViewSet, basename="research-type")
 router.register("sites", SiteViewSet, basename="site")
-router.register("organizations", LaboratoryViewSet, basename="organization")
-router.register("laboratories", LaboratoryViewSet, basename="laboratory")  # deprecated-alias: снять в П4 (orgs-rework)
+router.register("organizations", OrganizationViewSet, basename="organization")
+router.register("laboratories", OrganizationViewSet, basename="laboratory")  # deprecated-alias: снять в П4 (orgs-rework)
 
 # Модели
 router.register("wells", WellViewSet, basename="well")

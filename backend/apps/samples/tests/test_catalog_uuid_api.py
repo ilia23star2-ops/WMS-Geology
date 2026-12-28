@@ -4,9 +4,9 @@ import uuid as uuid_lib
 
 import pytest
 
-from apps.samples.catalogs import Laboratory, ResearchType, Site
+from apps.samples.catalogs import Organization, ResearchType, Site
 from apps.samples.serializers import (
-    LaboratorySerializer,
+    OrganizationSerializer,
     ResearchTypeSerializer,
     SiteSerializer,
 )
@@ -39,8 +39,8 @@ def test_site_repeat_uuid_idempotent():
 
 def test_laboratory_repeat_uuid_idempotent():
     u = str(uuid_lib.uuid4())
-    a = _save(LaboratorySerializer, {"code": "LAB1", "name": "Лаб 1", "uuid": u})
-    b = _save(LaboratorySerializer, {"code": "LAB2", "name": "Лаб 2", "uuid": u})
+    a = _save(OrganizationSerializer, {"code": "LAB1", "name": "Лаб 1", "uuid": u})
+    b = _save(OrganizationSerializer, {"code": "LAB2", "name": "Лаб 2", "uuid": u})
     assert a.pk == b.pk
 
 
