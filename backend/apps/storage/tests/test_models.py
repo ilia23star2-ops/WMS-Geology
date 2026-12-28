@@ -22,7 +22,7 @@ import pytest
 from django.db import IntegrityError
 from django.db.models import ProtectedError
 
-from apps.samples.catalogs import Laboratory
+from apps.samples.catalogs import Organization
 from apps.storage.catalogs import ContainerComment
 from apps.storage.models import (
     Cell,
@@ -54,7 +54,7 @@ def full_topology(db, room):
 
 @pytest.fixture
 def laboratory(db):
-    return Laboratory.objects.create(code="ЛАБ-1", name="Лаборатория 1")
+    return Organization.objects.create(code="ЛАБ-1", name="Лаборатория 1")
 
 
 @pytest.fixture
@@ -198,7 +198,7 @@ def test_container_type_str_with_lab(db, laboratory):
 def test_container_type_unique_name_per_lab(db, laboratory):
     """Один и тот же name у разных лабораторий — допустимо."""
     ContainerType.objects.create(name="Коробка", laboratory=laboratory)
-    other_lab = Laboratory.objects.create(code="ЛАБ-2", name="Лаборатория 2")
+    other_lab = Organization.objects.create(code="ЛАБ-2", name="Лаборатория 2")
     ct2 = ContainerType.objects.create(name="Коробка", laboratory=other_lab)
     assert ct2.pk is not None
 
