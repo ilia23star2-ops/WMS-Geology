@@ -123,7 +123,7 @@ export default function ReceivingPage() {
             },
             {
                 field: "laboratory_name",
-                headerName: "Лаборатория",
+                headerName: "Организация",
                 flex: 1,
                 minWidth: 160,
                 valueGetter: (value) => value ?? "—",

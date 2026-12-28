@@ -36,7 +36,7 @@ import {
 
 import {
     SHIPMENT_STATUS_LABELS,
-    useLaboratories,
+    useOrganizations,
     useMarkReceived,
     useShipments,
     type Shipment,
@@ -94,7 +94,7 @@ export default function ShipmentsPage() {
             my_lab: onlyMyLab,
         },
     });
-    const laboratories = useLaboratories();
+    const organizations = useOrganizations();
     const markReceivedMutation = useMarkReceived();
 
     const handleMarkReceived = async (id: number) => {
@@ -275,11 +275,11 @@ export default function ShipmentsPage() {
                         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                             <FormControl fullWidth size="small">
                                 <InputLabel id="lab-label">
-                                    Лаборатория
+                                    Организация
                                 </InputLabel>
                                 <Select
                                     labelId="lab-label"
-                                    label="Лаборатория"
+                                    label="Организация"
                                     value={
                                         filters.laboratory_id !== undefined
                                             ? String(filters.laboratory_id)
@@ -301,7 +301,7 @@ export default function ShipmentsPage() {
                                     }}
                                 >
                                     <MenuItem value="">Все</MenuItem>
-                                    {(laboratories.data ?? []).map((l) => (
+                                    {(organizations.data ?? []).map((l) => (
                                         <MenuItem
                                             key={l.id}
                                             value={String(l.id)}

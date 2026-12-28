@@ -16,8 +16,8 @@ import type { PaginatedResponse } from "./types";
 export type ShipmentDirection = "INBOUND" | "OUTBOUND";
 
 export const SHIPMENT_DIRECTION_LABELS: Record<ShipmentDirection, string> = {
-    INBOUND: "Входящий (лаборатория → мы)",
-    OUTBOUND: "Исходящий (мы → лаборатория)",
+    INBOUND: "Входящий (организация → мы)",
+    OUTBOUND: "Исходящий (мы → организация)",
 };
 
 export type ShipmentStatus =
