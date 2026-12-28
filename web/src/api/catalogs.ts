@@ -48,9 +48,6 @@ export interface Organization {
     can_delete: boolean;
 }
 
-/** @deprecated алиас до П2d (orgs-rework). */
-export type Laboratory = Organization;
-
 /** Универсальная форма payload для трёх справочников. */
 export interface CatalogPayload {
     code: string;
@@ -64,7 +61,7 @@ export interface CatalogPayload {
     prefixes?: string[];
 }
 
-export type CatalogKind = "research-types" | "sites" | "organizations" | "laboratories";
+export type CatalogKind = "research-types" | "sites" | "organizations";
 
 /** Соответствие `kind` → URL и query-key. */
 export const CATALOG_META: Record<
@@ -80,11 +77,6 @@ export const CATALOG_META: Record<
         queryKey: "sites",
     },
     organizations: {
-        url: "/organizations/",
-        queryKey: "organizations",
-    },
-    /** @deprecated алиас до П2d: те же url/queryKey. */
-    laboratories: {
         url: "/organizations/",
         queryKey: "organizations",
     },
@@ -121,11 +113,6 @@ export function useOrganizations() {
         queryFn: () => fetchList<Organization>("/organizations/"),
         staleTime: 5 * 60_000,
     });
-}
-
-/** @deprecated алиас до П2d (orgs-rework). */
-export function useLaboratories() {
-    return useOrganizations();
 }
 
 // ============================================================

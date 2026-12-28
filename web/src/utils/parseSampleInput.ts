@@ -11,7 +11,7 @@
  *   TAA-A34076001    → prefix=TAA-A, middle=34076, seq 001,    digits=3
  *
  * `<prefix>` ищется в двух справочниках:
- *   1) `Laboratory.prefixes` (приоритет)
+ *   1) `Organization.prefixes` (приоритет)
  *   2) `Site.match_patterns`
  * Побеждает самый длинный совпадающий префикс (регистронезависимо).
  *
@@ -84,7 +84,7 @@ export function parseSampleInput(
         return {
             ok: false,
             error:
-                "Префикс не найден в справочниках лабораторий и участков.",
+                "Префикс не найден в справочниках организаций и участков.",
         };
     }
 
