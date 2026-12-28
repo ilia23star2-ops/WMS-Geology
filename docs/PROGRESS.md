@@ -1708,6 +1708,20 @@
 - **Где:** serializers.py, views.py, admin.py (samples).
 - **Тема:** `#samples` `#rename` · **Источник:** мерж 1b28093
 
+
+<a id="p-orgs-p1b2"></a>
+## ✅ 2026-12-28 — orgs-rework П1b2: urls/seed/тесты на Organization
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Backend | 1258 | 0 | чисто |
+| Web | 700 | 0 | tsc 7 (база, не трогался) |
+
+- **Что сделано:** urls регистрирует organizations через OrganizationViewSet (алиас маршрута laboratories жив до П4); seed_catalogs и пять тест-файлов на Organization/OrganizationSerializer/OrganizationViewSet; seed идемпотентен (два прогона, дублей нет); pytest 1258 passed, check 0 issues, makemigrations --check чисто; device-check пройден («норм»).
+- **Честно:** «норм» пришёл до вывода гейта — закрытие сделано условным блоком (коммит только при 1258 passed + No changes detected), условие выполнено в том же блоке; правка была применена ранее (ALREADY по всем семи файлам).
+- **Где:** urls.py, seed_catalogs.py, test_catalogs.py, test_catalog_uuid.py, test_catalog_uuid_api.py, test_seed_catalogs.py, test_views.py.
+- **Тема:** `#samples` `#rename` · **Источник:** мерж 40b6708
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
