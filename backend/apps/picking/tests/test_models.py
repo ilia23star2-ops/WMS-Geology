@@ -10,7 +10,7 @@ from django.db import IntegrityError
 from django.db.models import ProtectedError
 
 from apps.picking.models import PickList, PickListItem, Shipment, ShipmentItem
-from apps.samples.catalogs import Laboratory, ResearchType, Site
+from apps.samples.catalogs import Organization, ResearchType, Site
 from apps.samples.models import Sample
 from apps.storage.models import Container, ContainerType
 
@@ -63,7 +63,7 @@ def pick_list(db, user):
 
 @pytest.fixture
 def laboratory(db):
-    return Laboratory.objects.create(code="ЛАБ-1", name="Лаборатория 1")
+    return Organization.objects.create(code="ЛАБ-1", name="Лаборатория 1")
 
 
 @pytest.fixture

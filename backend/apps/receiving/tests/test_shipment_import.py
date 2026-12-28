@@ -27,7 +27,7 @@ from apps.receiving.parsers.types import (
     ParsedWorkbook,
 )
 from apps.receiving.services import apply_shipment_import
-from apps.samples.catalogs import Laboratory, ResearchType, Site
+from apps.samples.catalogs import Organization, ResearchType, Site
 from apps.storage.models import Container, ContainerType
 
 
@@ -54,7 +54,7 @@ def research_types(db):
 
 @pytest.fixture
 def laboratory(db):
-    return Laboratory.objects.create(code="ЛАБ-1", name="Лаборатория 1")
+    return Organization.objects.create(code="ЛАБ-1", name="Лаборатория 1")
 
 
 TARGET = date(2026, 10, 14)

@@ -27,7 +27,7 @@ from apps.receiving.parsers.types import (
     ParsedWorkbook,
 )
 from apps.receiving.services import apply_import, build_receipt_from_parsed
-from apps.samples.catalogs import Laboratory, ResearchType, Site
+from apps.samples.catalogs import Organization, ResearchType, Site
 
 
 @pytest.fixture
@@ -53,7 +53,7 @@ def research_types(db):
 
 @pytest.fixture
 def laboratory(db):
-    return Laboratory.objects.create(code="ЛАБ-1", name="Лаборатория 1")
+    return Organization.objects.create(code="ЛАБ-1", name="Лаборатория 1")
 
 
 def _make_parsed(

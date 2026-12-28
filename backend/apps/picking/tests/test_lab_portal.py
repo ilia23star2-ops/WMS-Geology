@@ -6,7 +6,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.picking.models import Shipment, ShipmentContainerItem
-from apps.samples.catalogs import Laboratory, ResearchType
+from apps.samples.catalogs import Organization, ResearchType
 from apps.samples.models import Sample
 from apps.storage.models import Container, ContainerType
 from apps.users.models import Role, UserProfile
@@ -19,12 +19,12 @@ User = get_user_model()
 # ============================================================
 @pytest.fixture
 def lab_a(db):
-    return Laboratory.objects.create(code="Л-А", name="Лаб А")
+    return Organization.objects.create(code="Л-А", name="Лаб А")
 
 
 @pytest.fixture
 def lab_b(db):
-    return Laboratory.objects.create(code="Л-Б", name="Лаб Б")
+    return Organization.objects.create(code="Л-Б", name="Лаб Б")
 
 
 @pytest.fixture
