@@ -1764,6 +1764,20 @@
 - **Где:** storage/tests/test_models.py, storage/tests/test_views.py, users/tests/test_models.py, samples/catalogs.py.
 - **Тема:** `#samples` `#rename` · **Источник:** мерж 1142619
 
+
+<a id="p-orgs-p2a"></a>
+## ✅ 2026-12-28 — orgs-rework П2a: веб-API и каталожный UI на organizations
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Backend | 1258 | 0 | чисто |
+| Web | 700 | 0 | tsc 7 (база, не трогался) |
+
+- **Что сделано:** api/catalogs.ts — интерфейс Organization + deprecated-алиас Laboratory, useOrganizations + обёртка useLaboratories, CatalogKind +organizations, обе записи CATALOG_META на url/queryKey organizations (единый query-key); api/index.ts — экспорты новых имён; CatalogEntityDialog — dual-kind переходно; CatalogsPage — ORG_TAB/термины «Организации»/колонки; поле payload laboratory_name не тронуто; npm test 700 passed (102 файла), tsc 7 база; мерж a08856d.
+- **Честно:** счётчик тестовых файлов веба = 102 (прежние «101» в прозе были неточны); диалоги отгрузок/приёмки/тары переходно пишут «Лаборатория» до П2b; алиасы хука/типа/kind живут до П2d.
+- **Где:** web/src/api/catalogs.ts, web/src/api/index.ts, web/src/components/CatalogEntityDialog.tsx, web/src/pages/CatalogsPage.tsx.
+- **Тема:** `#web` `#rename` · **Источник:** мерж a08856d
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
