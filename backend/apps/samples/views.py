@@ -20,10 +20,10 @@ from apps.storage.filters import apply_updated_since
 from apps.users.permissions import IsManagerOrAdmin, IsWorkerOrHigher, IsWorkerOrLabWorkerOrHigher
 from apps.work_orders.models import WorkOrder
 
-from .catalogs import Laboratory, ResearchType, Site
+from .catalogs import Organization, ResearchType, Site
 from .models import Sample, SampleWorkOrder, Well
 from .serializers import (
-    LaboratorySerializer,
+    OrganizationSerializer,
     ResearchTypeSerializer,
     SampleGroupSerializer,
     SampleSerializer,
@@ -65,14 +65,14 @@ class SiteViewSet(viewsets.ModelViewSet):
         return qs
 
 
-class LaboratoryViewSet(viewsets.ModelViewSet):
+class OrganizationViewSet(viewsets.ModelViewSet):
     """CRUD для лабораторий. Фильтр: ?is_active="""
 
-    serializer_class = LaboratorySerializer
+    serializer_class = OrganizationSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        qs = Laboratory.objects.all()
+        qs = Organization.objects.all()
         is_active = self.request.query_params.get("is_active")
         if is_active is not None:
             qs = qs.filter(is_active=is_active.lower() in ("1", "true", "yes"))
@@ -507,3 +507,6 @@ class SampleWorkOrderViewSet(viewsets.ModelViewSet):
         if work_order_id:
             qs = qs.filter(work_order_id=work_order_id)
         return qs
+
+# deprecated-alias: снять в П1b3 (orgs-rework), когда urls перейдёт на OrganizationViewSet.
+LaboratoryViewSet = OrganizationViewSet
