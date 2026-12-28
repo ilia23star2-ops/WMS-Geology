@@ -8,10 +8,10 @@ from .models import Sample, SampleWorkOrder, Well
 
 @admin.register(ResearchType)
 class ResearchTypeAdmin(admin.ModelAdmin):
-    list_display = ("code", "name", "sort_order", "is_active")
+    list_display = ("code", "name", "is_active")
     list_filter = ("is_active",)
     search_fields = ("code", "name")
-    ordering = ("sort_order", "code")
+    ordering = ("code",)
 
 
 @admin.register(Site)

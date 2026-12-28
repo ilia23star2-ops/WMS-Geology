@@ -39,8 +39,8 @@ class ResearchTypeSerializer(UuidIdempotentCreateMixin, serializers.ModelSeriali
     class Meta:
         model = ResearchType
         fields = [
-            "id", "uuid", "code", "name", "description", 
-            "sort_order", "is_active", "can_delete"
+            "id", "uuid", "code", "name", "match_patterns",
+            "description", "is_active", "can_delete"
         ]
 
     def get_can_delete(self, obj) -> bool:

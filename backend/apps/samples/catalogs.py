@@ -33,11 +33,15 @@ class ResearchType(models.Model):
         max_length=100,
         help_text="Полное название: «Шлифы», «Хим. анализ».",
     )
-    description = models.TextField(blank=True, default="")
-    sort_order = models.IntegerField(
-        default=100,
-        help_text="Порядок в списках (меньше — выше).",
+    match_patterns = models.JSONField(
+        default=list,
+        blank=True,
+        help_text=(
+            'Слова поиска для распознавания типа исследования. '
+            'Пример: ["шлиф", "шлифы"].'
+        ),
     )
+    description = models.TextField(blank=True, default="")
     is_active = models.BooleanField(
         default=True,
         help_text="Устаревшие скрываются из выпадающих списков.",
@@ -46,7 +50,7 @@ class ResearchType(models.Model):
     class Meta:
         verbose_name = "Тип исследования"
         verbose_name_plural = "Типы исследования"
-        ordering = ["sort_order", "code"]
+        ordering = ["code"]
 
     def __str__(self) -> str:
         return f"{self.code} — {self.name}"

@@ -32,17 +32,21 @@ def test_research_type_code_unique(db):
         ResearchType.objects.create(code="ШЛ", name="Другое")
 
 
-def test_research_type_ordering_by_sort_order_then_code(db):
-    """Сортировка: sort_order, потом code (по правилам локали БД)."""
-    ResearchType.objects.create(code="ХА", name="Хим", sort_order=50)
-    ResearchType.objects.create(code="ШЛ", name="Шлифы", sort_order=10)
-    ResearchType.objects.create(code="ИЗ", name="Изотопы", sort_order=50)
+def test_research_type_ordering_by_code(db):
+    """Сортировка: code (1.155 — sort_order убран, fallback по code)."""
+    ResearchType.objects.create(code="ХА", name="Хим")
+    ResearchType.objects.create(code="ШЛ", name="Шлифы")
+    ResearchType.objects.create(code="ИЗ", name="Изотопы")
 
-    # sort_order: ШЛ=10, ХА=50, ИЗ=50.
-    # При равном sort_order сортировка по code. В кириллице
-    # «И» < «Х», поэтому ИЗ идёт перед ХА.
+    # Кириллица по правилам локали БД: «И» < «Х» < «Ш».
     codes = list(ResearchType.objects.values_list("code", flat=True))
-    assert codes == ["ШЛ", "ИЗ", "ХА"]
+    assert codes == ["ИЗ", "ХА", "ШЛ"]
+
+
+def test_research_type_match_patterns_default_empty(db):
+    """Слова поиска по умолчанию пустой список (research-types-rework)."""
+    rt = ResearchType.objects.create(code="ШЛ", name="Шлифы")
+    assert rt.match_patterns == []
 
 
 def test_research_type_is_active_default(db):
