@@ -1750,6 +1750,20 @@
 - **Где:** 7 тест-файлов picking/receiving.
 - **Тема:** `#samples` `#rename` `#testing` · **Источник:** мерж 3ceef6f
 
+
+<a id="p-orgs-p1b5"></a>
+## ✅ 2026-12-28 — orgs-rework П1b5: rename бэкенда завершён, алиас модели снят
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Backend | 1258 | 0 | чисто |
+| Web | 700 | 0 | tsc 7 (база, не трогался) |
+
+- **Что сделано:** тесты storage (test_models, test_views) и users (test_models) переехали на Organization; снят deprecated-алиас модели Laboratory = Organization в catalogs.py; глобальная сверка: идентификатор Laboratory вне исторических миграций не встречается; точечный гейт storage+users+samples 448 passed, полный на закрытии 1258 passed; check 0 issues, makemigrations --check чисто; мерж 1142619.
+- **Честно:** device-check («все норм») получен до вывода полного гейта — закрытие условным блоком (коммит только при 1258 passed + No changes detected), условие выполнено; маршрут-алиас laboratories жив до П4 (веб/мобилка ходят в него).
+- **Где:** storage/tests/test_models.py, storage/tests/test_views.py, users/tests/test_models.py, samples/catalogs.py.
+- **Тема:** `#samples` `#rename` · **Источник:** мерж 1142619
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
