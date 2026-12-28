@@ -288,7 +288,3 @@ class EncryptSampleSerializer(serializers.Serializer):
     new_sample_number = serializers.CharField(max_length=100)
     new_work_order_coded = serializers.CharField(max_length=100)
     new_work_order_incoming = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
-
-
-# deprecated-alias: снять в П1b3 (orgs-rework), когда тесты перейдут на OrganizationSerializer.
-LaboratorySerializer = OrganizationSerializer

@@ -488,8 +488,8 @@ class ImportSessionViewSet(viewsets.ModelViewSet):
         laboratory = None
         laboratory_id = request.data.get("laboratory_id")
         if laboratory_id:
-            from apps.samples.catalogs import Laboratory
-            laboratory = Laboratory.objects.filter(
+            from apps.samples.catalogs import Organization
+            laboratory = Organization.objects.filter(
                 pk=laboratory_id,
             ).first()
 
