@@ -131,6 +131,3 @@ class Organization(models.Model):
 
     def __str__(self) -> str:
         return f"{self.code} — {self.name}"
-
-# deprecated-alias: снять в П1b1 (orgs-rework), когда serializers/views/admin перейдут на Organization.
-Laboratory = Organization

@@ -15,7 +15,7 @@ import pytest
 from django.contrib.auth.models import User
 from django.db import IntegrityError
 
-from apps.samples.catalogs import Laboratory
+from apps.samples.catalogs import Organization
 from apps.users.models import AuditLog, Role, UserProfile
 
 
@@ -37,7 +37,7 @@ def user(db):
 @pytest.fixture
 def laboratory(db):
     """Лаборатория для привязки профиля."""
-    return Laboratory.objects.create(code="ЛАБ-1", name="Лаборатория 1")
+    return Organization.objects.create(code="ЛАБ-1", name="Лаборатория 1")
 
 
 # ============================================================
@@ -132,7 +132,7 @@ def test_user_profile_laboratory_set(db, user, laboratory):
 
 
 def test_laboratory_delete_sets_null_on_profile(db, user, laboratory):
-    """Удаление Laboratory обнуляет UserProfile.laboratory (SET_NULL)."""
+    """Удаление Organization обнуляет UserProfile.laboratory (SET_NULL)."""
     profile = UserProfile.objects.create(user=user, laboratory=laboratory)
     profile_pk = profile.pk
     laboratory.delete()

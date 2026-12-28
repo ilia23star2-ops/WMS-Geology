@@ -361,8 +361,8 @@ def test_container_type_create(auth_client, db):
 # ContainerType — лаборатория (bundle-8b)
 # ============================================================
 def test_container_type_create_with_laboratory(auth_client, db):
-    from apps.samples.catalogs import Laboratory
-    lab = Laboratory.objects.create(code="ЛАБ-1", name="Лаборатория 1")
+    from apps.samples.catalogs import Organization
+    lab = Organization.objects.create(code="ЛАБ-1", name="Лаборатория 1")
     response = auth_client.post(
         "/api/v1/storage/container-types/",
         {
@@ -389,9 +389,9 @@ def test_container_type_create_common(auth_client, db):
 
 
 def test_container_type_filter_by_laboratory_id(auth_client, db):
-    from apps.samples.catalogs import Laboratory
-    lab = Laboratory.objects.create(code="ЛАБ-1", name="Лаборатория 1")
-    other_lab = Laboratory.objects.create(code="ЛАБ-2", name="Лаборатория 2")
+    from apps.samples.catalogs import Organization
+    lab = Organization.objects.create(code="ЛАБ-1", name="Лаборатория 1")
+    other_lab = Organization.objects.create(code="ЛАБ-2", name="Лаборатория 2")
 
     ContainerType.objects.create(name="Общая")  # NULL
     ContainerType.objects.create(name="Лаба 1", laboratory=lab)
@@ -406,8 +406,8 @@ def test_container_type_filter_by_laboratory_id(auth_client, db):
 
 
 def test_container_type_filter_laboratory_isnull_true(auth_client, db):
-    from apps.samples.catalogs import Laboratory
-    lab = Laboratory.objects.create(code="ЛАБ-1", name="Лаборатория 1")
+    from apps.samples.catalogs import Organization
+    lab = Organization.objects.create(code="ЛАБ-1", name="Лаборатория 1")
     ContainerType.objects.create(name="Общая")
     ContainerType.objects.create(name="Лаба 1", laboratory=lab)
 
