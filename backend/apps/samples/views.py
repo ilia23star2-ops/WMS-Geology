@@ -507,6 +507,3 @@ class SampleWorkOrderViewSet(viewsets.ModelViewSet):
         if work_order_id:
             qs = qs.filter(work_order_id=work_order_id)
         return qs
-
-# deprecated-alias: снять в П1b3 (orgs-rework), когда urls перейдёт на OrganizationViewSet.
-LaboratoryViewSet = OrganizationViewSet
