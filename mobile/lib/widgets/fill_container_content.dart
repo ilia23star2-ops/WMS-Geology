@@ -153,11 +153,11 @@ class _FillContainerContentState extends State<FillContainerContent> {
     try {
       final catalog = context.read<CatalogService>();
       final results = await Future.wait<dynamic>([
-        catalog.fetchLaboratories(),
+        catalog.fetchOrganizations(),
         catalog.fetchSites(),
       ]);
       if (!mounted) return;
-      final labs = results[0] as List<Laboratory>;
+      final labs = results[0] as List<Organization>;
       final sites = results[1] as List<Site>;
       setState(() {
         _labPrefixes = labs.expand((l) => l.prefixes).toList(growable: false);

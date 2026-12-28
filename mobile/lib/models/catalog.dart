@@ -4,7 +4,7 @@
 ///   диапазонов.
 /// - `ResearchType` — типы исследования (`GET /research-types/`).
 /// - `ContainerType` — типы тары (`GET /storage/container-types/`).
-/// - `Laboratory` — лаборатории (`GET /laboratories/`). Поле `prefixes` —
+/// - `Organization` — организации (`GET /organizations/`). Поле `prefixes` —
 ///   для парсера диапазонов.
 /// - `NamedCatalog` — универсальный `{id, label}` для каскада размещения
 ///   тары (`c-7c`): Room / Rack / Section / Tier / Cell.
@@ -83,8 +83,10 @@ class ContainerType {
   }
 }
 
-class Laboratory {
-  const Laboratory({
+typedef Laboratory = Organization;
+
+class Organization {
+  const Organization({
     required this.id,
     required this.code,
     required this.name,
@@ -98,8 +100,8 @@ class Laboratory {
 
   String get label => code.isEmpty ? name : '$code — $name';
 
-  factory Laboratory.fromJson(Map<String, dynamic> json) {
-    return Laboratory(
+  factory Organization.fromJson(Map<String, dynamic> json) {
+    return Organization(
       id: json['id'] as int,
       code: json['code'] as String? ?? '',
       name: json['name'] as String? ?? '',

@@ -152,11 +152,11 @@ class CatalogService {
     );
   }
 
-  Future<List<Laboratory>> fetchLaboratories() {
+  Future<List<Organization>> fetchOrganizations() {
     return _fetchTypedWithCache(
       '/organizations/',
       'laboratory',
-      Laboratory.fromJson,
+      Organization.fromJson,
     );
   }
 

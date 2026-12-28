@@ -91,7 +91,7 @@ void main() {
   });
 
   group('ContainerType.fromJson', () {
-    test('с лабораторией', () {
+    test('с организацией', () {
       final c = ContainerType.fromJson({
         'id': 1,
         'name': 'Коробка',
@@ -100,7 +100,7 @@ void main() {
       expect(c.label, 'Коробка (ЛАБ-1)');
     });
 
-    test('без лаборатории (общий)', () {
+    test('без организации (общий)', () {
       final c = ContainerType.fromJson({'id': 2, 'name': 'Ящик'});
       expect(c.label, 'Ящик');
     });

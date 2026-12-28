@@ -76,11 +76,11 @@ class _SampleEditDialogState extends State<SampleEditDialog> {
       final results = await Future.wait<dynamic>([
         catalog.fetchResearchTypes(),
         catalog.fetchSites(),
-        catalog.fetchLaboratories(),
+        catalog.fetchOrganizations(),
       ]);
       if (!mounted) return;
       final sites = results[1] as List<Site>;
-      final labs = results[2] as List<Laboratory>;
+      final labs = results[2] as List<Organization>;
       setState(() {
         _researchTypes = results[0] as List<ResearchType>;
         _sites = sites;

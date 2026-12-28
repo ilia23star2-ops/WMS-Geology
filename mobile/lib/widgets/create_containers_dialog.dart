@@ -100,19 +100,19 @@ class _CreateContainersDialogState extends State<CreateContainersDialog> {
   /// и выбрать созданный элемент в dropdown.
   Future<void> _onCreateCatalog(String kind) async {
     final catalog = context.read<CatalogService>();
-    List<Laboratory> laboratories = const [];
+    List<Organization> organizations = const [];
     if (kind == 'container_type') {
       try {
-        laboratories = await catalog.fetchLaboratories();
+        organizations = await catalog.fetchOrganizations();
       } catch (_) {
-        laboratories = const [];
+        organizations = const [];
       }
     }
     if (!mounted) return;
     final created = await showDialog<CreatedCatalogItem>(
       context: context,
       builder: (_) =>
-          CatalogCreateDialog(kind: kind, laboratories: laboratories),
+          CatalogCreateDialog(kind: kind, organizations: organizations),
     );
     if (created == null || !mounted) return;
     await _loadLookups();

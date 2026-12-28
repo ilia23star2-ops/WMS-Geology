@@ -31,7 +31,7 @@ class CatalogCreateDialog extends StatefulWidget {
   const CatalogCreateDialog({
     super.key,
     required this.kind,
-    this.laboratories = const [],
+    this.organizations = const [],
     this.parents = const [],
   });
 
@@ -39,8 +39,8 @@ class CatalogCreateDialog extends StatefulWidget {
   /// `room` / `rack` / `section` / `tier` / `cell`.
   final String kind;
 
-  /// Для `container_type` — список лабораторий (дропдаун `laboratory`).
-  final List<Laboratory> laboratories;
+  /// Для `container_type` — список организаций (дропдаун `laboratory`).
+  final List<Organization> organizations;
 
   /// Для топологии (кроме `room`) — варианты родителя
   /// (комнаты для стеллажа, стеллажи для секции и т.д.).
@@ -122,7 +122,7 @@ class _CatalogCreateDialogState extends State<CatalogCreateDialog> {
       case 'research_type':
         return 'Новый тип исследования';
       case 'laboratory':
-        return 'Новая лаборатория';
+        return 'Новая организация';
       case 'container_type':
         return 'Новый тип тары';
       case 'room':
@@ -375,7 +375,7 @@ class _CatalogCreateDialogState extends State<CatalogCreateDialog> {
                 initialValue: _laboratoryId,
                 isExpanded: true,
                 decoration: const InputDecoration(
-                  labelText: 'Лаборатория',
+                  labelText: 'Организация',
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -387,7 +387,7 @@ class _CatalogCreateDialogState extends State<CatalogCreateDialog> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  ...widget.laboratories.map(
+                  ...widget.organizations.map(
                     (l) => DropdownMenuItem<int?>(
                       value: l.id,
                       child: Text(
