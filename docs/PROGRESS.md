@@ -1722,6 +1722,20 @@
 - **Где:** urls.py, seed_catalogs.py, test_catalogs.py, test_catalog_uuid.py, test_catalog_uuid_api.py, test_seed_catalogs.py, test_views.py.
 - **Тема:** `#samples` `#rename` · **Источник:** мерж 40b6708
 
+
+<a id="p-orgs-p1b3"></a>
+## ✅ 2026-12-28 — orgs-rework П1b3: алиасы классов сняты, приёмка на Organization
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Backend | 1258 | 0 | чисто |
+| Web | 700 | 0 | tsc 7 (база, не трогался) |
+
+- **Что сделано:** сняты мёртвые алиасы LaboratorySerializer/LaboratoryViewSet; живой код receiving/views (локальный импорт + objects.filter) переехал на Organization; pytest 1258 passed, check 0 issues, makemigrations --check чисто; мерж 8abb7cb.
+- **Честно (урок CRLF):** два пустых закрытия подряд — многострочные якоря проверялись через raw.includes без нормализации CRLF → ложный ALREADY, правка не применялась; исправлено нормализацией до проверки якоря, правка применена только в v2. Алиас модели Laboratory=Organization жив до П1b5 (10 тест-файлов соседей).
+- **Где:** serializers.py, views.py (samples), receiving/views.py.
+- **Тема:** `#samples` `#rename` `#lessons` · **Источник:** мерж 8abb7cb
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
