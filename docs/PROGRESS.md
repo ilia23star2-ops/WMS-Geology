@@ -1736,6 +1736,20 @@
 - **Где:** serializers.py, views.py (samples), receiving/views.py.
 - **Тема:** `#samples` `#rename` `#lessons` · **Источник:** мерж 8abb7cb
 
+
+<a id="p-orgs-p1b4"></a>
+## ✅ 2026-12-28 — orgs-rework П1b4: тесты picking/receiving на Organization
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Backend | 1258 | 0 | чисто |
+| Web | 700 | 0 | tsc 7 (база, не трогался) |
+
+- **Что сделано:** 7 тест-файлов picking (test_lab_portal, test_models, test_views) и receiving (test_import_service, test_models, test_shipment_import, test_views) переехали на Organization; точечный гейт picking+receiving 304 passed (83 с), полный на закрытии 1258 passed; check 0 issues, makemigrations --check чисто; мерж 3ceef6f.
+- **Честно:** «норм» пришёл до вывода полного гейта — закрытие условным блоком (коммит только при 1258 passed + No changes detected), условие выполнено; алиас модели Laboratory=Organization жив до П1b5 (storage/users).
+- **Где:** 7 тест-файлов picking/receiving.
+- **Тема:** `#samples` `#rename` `#testing` · **Источник:** мерж 3ceef6f
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
