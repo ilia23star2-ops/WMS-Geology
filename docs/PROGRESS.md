@@ -1806,6 +1806,20 @@
 - **Где:** web/src/pages/ShipmentsPage.tsx, web/src/pages/ReceivingPage.tsx, web/src/api/shipments.ts, web/src/pages/OcrReviewPage.tsx.
 - **Тема:** `#web` `#rename` · **Источник:** мерж 6482e8c
 
+
+<a id="p-orgs-p2d"></a>
+## ✅ 2026-12-28 — orgs-rework П2d: rename веба завершён, алиасы сняты
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Backend | 1258 | 0 | чисто |
+| Web | 700 | 0 | tsc 7 (база, не трогался) |
+
+- **Что сделано:** сняты type-алиас Laboratory, обёртка useLaboratories, kind laboratories в CatalogKind/CATALOG_META и dual-kind CatalogEntityDialog; CatalogKind/META = 3 записи; parseSampleInput — docstring Organization.prefixes и текст ошибки «…справочниках организаций и участков»; npm test 700 passed (102 файла), tsc 7 база; мерж aa8e56d.
+- **Честно:** параметр laboratoryPrefixes оставлен как внутреннее имя (решение А, techdebt в PLAN), П2e не понадобился; закрывающий блок прогнан повторно идемпотентно (nothing to commit / Everything up-to-date), удаление remote-ветки выполнено в повторе.
+- **Где:** web/src/api/catalogs.ts, web/src/api/index.ts, web/src/components/CatalogEntityDialog.tsx, web/src/utils/parseSampleInput.ts.
+- **Тема:** `#web` `#rename` · **Источник:** мерж aa8e56d
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
