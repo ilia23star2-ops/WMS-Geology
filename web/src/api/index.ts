@@ -97,7 +97,6 @@ export {
     CATALOG_META,
     useCreateCatalog,
     useDeleteCatalog,
-    useLaboratories,
     useOrganizations,
     useResearchTypes,
     useSites,
@@ -106,7 +105,6 @@ export {
 export type {
     CatalogKind,
     CatalogPayload,
-    Laboratory,
     Organization,
     ResearchType,
     Site,
