@@ -98,6 +98,7 @@ export {
     useCreateCatalog,
     useDeleteCatalog,
     useLaboratories,
+    useOrganizations,
     useResearchTypes,
     useSites,
     useUpdateCatalog,
@@ -106,6 +107,7 @@ export type {
     CatalogKind,
     CatalogPayload,
     Laboratory,
+    Organization,
     ResearchType,
     Site,
 } from "./catalogs";

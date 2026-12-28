@@ -1,5 +1,5 @@
 /**
- * Справочники: типы исследования, участки, лаборатории, типы тары.
+ * Справочники: типы исследования, участки, организации, типы тары.
  *
  * c-2.x-lifecycle-1-ui: добавлена 4-я вкладка «Типы тары» (CRUD + is_disposable).
  * ТД-38: защита от удаления (disabled кнопки, если can_delete === false).
@@ -30,13 +30,13 @@ import {
     useContainerTypes,
     useDeleteCatalog,
     useDeleteContainerType,
-    useLaboratories,
+    useOrganizations,
     useResearchTypes,
     useSites,
     useUpdateCatalog,
     type CatalogKind,
     type ContainerType,
-    type Laboratory,
+    type Organization,
     type ResearchType,
     type Site,
 } from "../api";
@@ -93,10 +93,10 @@ const SITE_TAB: CatalogTabConfig = {
     singular: "участок",
 };
 
-const LAB_TAB: CatalogTabConfig = {
-    kind: "laboratories",
-    title: "Лаборатории",
-    singular: "лаборатория",
+const ORG_TAB: CatalogTabConfig = {
+    kind: "organizations",
+    title: "Организации",
+    singular: "организация",
 };
 
 export default function CatalogsPage() {
@@ -104,7 +104,7 @@ export default function CatalogsPage() {
 
     const researchTypes = useResearchTypes();
     const sites = useSites();
-    const laboratories = useLaboratories();
+    const organizations = useOrganizations();
     const containerTypes = useContainerTypes();
 
     const [dialogOpen, setDialogOpen] = useState(false);
@@ -127,7 +127,7 @@ export default function CatalogsPage() {
 
     function openEdit(
         config: CatalogTabConfig,
-        row: ResearchType | Site | Laboratory,
+        row: ResearchType | Site | Organization,
     ) {
         setDialogConfig(config);
         setEditing({
@@ -156,7 +156,7 @@ export default function CatalogsPage() {
 
     function renderActions(
         config: CatalogTabConfig,
-        row: ResearchType | Site | Laboratory,
+        row: ResearchType | Site | Organization,
     ) {
         return (
             <CatalogRowActions
@@ -239,7 +239,7 @@ export default function CatalogsPage() {
         },
     ];
 
-    const laboratoryColumns: GridColDef<Laboratory>[] = [
+    const organizationColumns: GridColDef<Organization>[] = [
         { field: "id", headerName: "ID", width: 70 },
         { field: "code", headerName: "Код", width: 100 },
         { field: "name", headerName: "Название", flex: 1, minWidth: 180 },
@@ -271,7 +271,7 @@ export default function CatalogsPage() {
             filterable: false,
             disableColumnMenu: true,
             renderCell: (params) =>
-                renderActions(LAB_TAB, params.row),
+                renderActions(ORG_TAB, params.row),
         },
     ];
 
@@ -280,7 +280,7 @@ export default function CatalogsPage() {
         { field: "name", headerName: "Название", flex: 1, minWidth: 160 },
         {
             field: "laboratory_name",
-            headerName: "Лаборатория",
+            headerName: "Организация",
             flex: 1,
             minWidth: 160,
             valueGetter: (value) => value ?? "— общая —",
@@ -373,7 +373,7 @@ export default function CatalogsPage() {
             >
                 <Tab label="Типы исследования" />
                 <Tab label="Участки" />
-                <Tab label="Лаборатории" />
+                <Tab label="Организации" />
                 <Tab label="Типы тары" />
             </Tabs>
 
@@ -443,17 +443,17 @@ export default function CatalogsPage() {
                     <Button
                         variant="contained"
                         startIcon={<AddIcon />}
-                        onClick={() => openCreate(LAB_TAB)}
+                        onClick={() => openCreate(ORG_TAB)}
                     >
-                        Добавить лабораторию
+                        Добавить организацию
                     </Button>
                 </Stack>
                 <Card>
                     <Box sx={{ height: 500, width: "100%" }}>
                         <DataGrid
-                            rows={laboratories.data ?? []}
-                            columns={laboratoryColumns}
-                            loading={laboratories.isLoading}
+                            rows={organizations.data ?? []}
+                            columns={organizationColumns}
+                            loading={organizations.isLoading}
                             disableRowSelectionOnClick
                             disableColumnFilter
                             disableColumnSelector
@@ -591,7 +591,7 @@ function ContainerTypeRowActions({
 // ============================================================
 interface CatalogRowActionsProps {
     config: CatalogTabConfig;
-    row: ResearchType | Site | Laboratory;
+    row: ResearchType | Site | Organization;
     onEdit: () => void;
     onMessage: (msg: string) => void;
     onError: (msg: string) => void;
