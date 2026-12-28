@@ -1835,6 +1835,21 @@
 - **Где:** mobile/lib/services/catalog_service.dart, sync_service.dart, sync_pusher.dart, mobile/lib/screens/sync_problems_card.dart + 3 теста.
 - **Тема:** `#mobile` `#rename` `#lessons` · **Источник:** мерж 8b1dc76
 
+
+<a id="p-orgs-p3b"></a>
+## ✅ 2026-12-28 — orgs-rework П3b: модель/виджеты мобилки на Organization (device-check отложен)
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Backend | 1258 | 0 | чисто |
+| Web | 700 | 0 | tsc 7 (база, не трогался) |
+| Mobile | 603 | 0 | analyze 0 |
+
+- **Что сделано:** models/catalog.dart — класс Organization + typedef Laboratory = Organization переходно; catalog_service — fetchOrganizations; catalog_create_dialog — параметр organizations + термины «Новая организация»/«Организация»; create_containers_dialog/fill_container_content/sample_edit_dialog на fetchOrganizations/List<Organization>; catalog_test — термины; kind-строки laboratory, локальная таблица sqflite, _laboratoryId/_isLaboratory, laboratoryPrefixes и payload laboratory_name не тронуты; flutter analyze No issues, flutter test 603 passed; мерж 97a2b40.
+- **Честно:** device-check планшета ОТЛОЖЕН (нет устройства); мерж по прямому «мержи сразу» владельца (исключение §8); отложенная проверка записана в PLAN techdebt; П4 держится до неё (в очереди могут жить операции со старым путём /laboratories/).
+- **Где:** mobile/lib/models/catalog.dart, services/catalog_service.dart, widgets/catalog_create_dialog.dart, create_containers_dialog.dart, fill_container_content.dart, sample_edit_dialog.dart, test/catalog_test.dart.
+- **Тема:** `#mobile` `#rename` · **Источник:** мерж 97a2b40
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
