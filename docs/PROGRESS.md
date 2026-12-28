@@ -1792,6 +1792,20 @@
 - **Где:** 5 компонентов web/src/components.
 - **Тема:** `#web` `#rename` `#lessons` · **Источник:** мерж 4706ce7
 
+
+<a id="p-orgs-p2c"></a>
+## ✅ 2026-12-28 — orgs-rework П2c: комбобоксы и направления веб на Организация
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Backend | 1258 | 0 | чисто |
+| Web | 700 | 0 | tsc 7 (база, не трогался) |
+
+- **Что сделано:** ShipmentsPage — фильтр-комбобокс «Организация» + хук useOrganizations; ReceivingPage — колонка «Организация»; api/shipments.ts — SHIPMENT_DIRECTION_LABELS «Входящий (организация → мы)»/«Исходящий (мы → организация)»; OcrReviewPage — хук useOrganizations; поля payload (laboratory_name, origin_laboratory_name, laboratory_id, laboratory, origin_laboratory) и laboratoryPrefixes (контракт utils) не тронуты; npm test 700 passed (102 файла), tsc 7 база; мерж 6482e8c.
+- **Честно:** verbose-имена направлений бэкенда («лаборатория») остаются до отдельной пачки (techdebt в PLAN); тексты направлений мобилки — П3; laboratoryPrefixes переедет в П2d/П2e вместе с utils и тестами.
+- **Где:** web/src/pages/ShipmentsPage.tsx, web/src/pages/ReceivingPage.tsx, web/src/api/shipments.ts, web/src/pages/OcrReviewPage.tsx.
+- **Тема:** `#web` `#rename` · **Источник:** мерж 6482e8c
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
