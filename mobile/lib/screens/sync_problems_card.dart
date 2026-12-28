@@ -22,8 +22,9 @@ String describeSyncOperation(String endpoint) {
       return 'Создание участка';
     case '/research-types/':
       return 'Создание типа исследования';
+    case '/organizations/':
     case '/laboratories/':
-      return 'Создание лаборатории';
+      return 'Создание организации';
     case '/storage/container-types/':
       return 'Создание типа тары';
   }

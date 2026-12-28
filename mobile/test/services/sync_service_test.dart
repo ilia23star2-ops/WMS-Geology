@@ -11,7 +11,7 @@ import 'package:wms_geology_mobile/services/sync_service.dart';
 const _catalogEndpoints = <String, String>{
   '/sites/': 'site',
   '/research-types/': 'research_type',
-  '/laboratories/': 'laboratory',
+  '/organizations/': 'laboratory',
   '/storage/container-types/': 'container_type',
   '/storage/rooms/': 'room',
   '/storage/racks/': 'rack',

@@ -79,7 +79,7 @@ class SyncService {
     final samples = await _pullSamples(updatedSince: isoSince);
     await _pullCatalog('/sites/', 'site');
     await _pullCatalog('/research-types/', 'research_type');
-    await _pullCatalog('/laboratories/', 'laboratory');
+    await _pullCatalog('/organizations/', 'laboratory');
     await _pullCatalog('/storage/container-types/', 'container_type');
     await _pullCatalog('/storage/rooms/', 'room');
     await _pullCatalog('/storage/racks/', 'rack');

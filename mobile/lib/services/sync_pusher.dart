@@ -78,6 +78,7 @@ class SyncPusher {
   static int _endpointPriority(String endpoint) {
     if (endpoint == '/sites/' ||
         endpoint == '/research-types/' ||
+        endpoint == '/organizations/' ||
         endpoint == '/laboratories/' ||
         endpoint == '/storage/container-types/') {
       return 0;
@@ -213,6 +214,7 @@ class SyncPusher {
         return 'site';
       case '/research-types/':
         return 'research_type';
+      case '/organizations/':
       case '/laboratories/':
         return 'laboratory';
       case '/storage/container-types/':
