@@ -692,6 +692,10 @@ PDF «Акт приёмки». Только `Receipt.status=CONFIRMED`.
 - `uuid` присутствует в ответе и в `ContainerSerializer` (read-only).
 
 
+### research-types-rework (2026-12-28)
+- `ResearchType`: + `match_patterns` (JSONB, слова поиска), − `sort_order`; ordering `code`; миграция samples 0015 (решение 1.155).
+- `GET/POST/PATCH /api/v1/samples/research-types/`: `match_patterns` в ответах и телах; `sort_order` больше не принимается и не отдаётся.
+
 ### offline-uuid-4: UUID справочников
 - `POST /research-types/`, `POST /sites/`, `POST /laboratories/`, `POST /storage/container-types/` принимают необязательное поле `uuid` (UUID клиента).
 - Повтор запроса с тем же `uuid` **не создаёт дубль** — возвращается существующая запись (идемпотентность через UuidIdempotentCreateMixin).
