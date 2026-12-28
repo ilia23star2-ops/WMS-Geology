@@ -1694,6 +1694,20 @@
 - **Где:** catalogs.py, models.py, urls.py (samples); models.py picking/receiving/storage/users; миграции samples 0013 + AlterField samples/users.
 - **Тема:** `#samples` `#migrations` · **Источник:** мерж 351a78e
 
+
+<a id="p-orgs-p1b1"></a>
+## ✅ 2026-12-28 — orgs-rework П1b1: serializers/views/admin на Organization
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Backend | 1258 | 0 | чисто |
+| Web | 700 | 0 | tsc 7 (база, не трогался) |
+
+- **Что сделано:** OrganizationSerializer/OrganizationViewSet/OrganizationAdmin; deprecated-алиасы LaboratorySerializer/LaboratoryViewSet (urls и test_catalog_uuid_api живут через них); LaboratoryAdmin без алиаса (внешних потребителей нет); check 0 issues, makemigrations --check чисто, pytest 1258 passed; device-check: админ «Организации», API organizations/laboratories, веб-вкладка и CRUD, мобилка-синк.
+- **Честно:** алиасы классов добавлены осознанно по карте внешних потребителей (urls.py, test_catalog_uuid_api.py) — снятие в П1b3 после переезда urls/seed/тестов в П1b2; программа уточнена: П1b2 = urls+seed+5 тест-файлов (7 файлов, порог соблюдён), П1b3 = снятие алиасов класса/модели (4 кода, два захода).
+- **Где:** serializers.py, views.py, admin.py (samples).
+- **Тема:** `#samples` `#rename` · **Источник:** мерж 1b28093
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
