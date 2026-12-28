@@ -1820,6 +1820,21 @@
 - **Где:** web/src/api/catalogs.ts, web/src/api/index.ts, web/src/components/CatalogEntityDialog.tsx, web/src/utils/parseSampleInput.ts.
 - **Тема:** `#web` `#rename` · **Источник:** мерж aa8e56d
 
+
+<a id="p-orgs-p3a"></a>
+## ✅ 2026-12-28 — orgs-rework П3a: мобилка endpoint organizations + двойной приём очереди
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Backend | 1258 | 0 | чисто |
+| Web | 700 | 0 | tsc 7 (база, не трогался) |
+| Mobile | 603 | 0 | analyze 0 |
+
+- **Что сделано:** catalog_service (fetchLaboratories + маппинг kind→endpoint) и sync_service (_pullCatalog) на /organizations/; sync_pusher (_endpointPriority, _catalogKindForEndpoint) и sync_problems_card принимают ОБА пути (/organizations/ новый + /laboratories/ для старой очереди); подпись проблемы «Создание организации»; 3 теста обновлены в той же пачке (ассерт пути, карта pull, подпись + legacy-ассерт); локальная таблица laboratory, метод fetchLaboratories и тип Laboratory не тронуты до П3b; flutter analyze No issues, flutter test 603 passed; мерж 8b1dc76.
+- **Честно (урок кавычек):** первый прогон node-скрипта умер на парсинге — bash-одинарная обёртка не терпит одинарных кавычек Dart внутри якорей; фикс — кодирование \x27 внутри JS-строк; зелёный analyze/test того прогона не являлся доказательством правки (дерево было непатчено).
+- **Где:** mobile/lib/services/catalog_service.dart, sync_service.dart, sync_pusher.dart, mobile/lib/screens/sync_problems_card.dart + 3 теста.
+- **Тема:** `#mobile` `#rename` `#lessons` · **Источник:** мерж 8b1dc76
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
