@@ -1778,6 +1778,20 @@
 - **Где:** web/src/api/catalogs.ts, web/src/api/index.ts, web/src/components/CatalogEntityDialog.tsx, web/src/pages/CatalogsPage.tsx.
 - **Тема:** `#web` `#rename` · **Источник:** мерж a08856d
 
+
+<a id="p-orgs-p2b"></a>
+## ✅ 2026-12-28 — orgs-rework П2b: диалоги веб на Organization
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Backend | 1258 | 0 | чисто |
+| Web | 700 | 0 | tsc 7 (база, не трогался) |
+
+- **Что сделано:** 5 диалогов (ContainerTypeDialog, CreateShipmentDialog, FillContainerContent, ImportShipmentDialog, ShipmentEditDialog) на useOrganizations/Organization/kind organizations + термины «Организация»; поля payload (laboratory, laboratoryId, origin_laboratory, laboratory_id) и сеттеры setLaboratoryId не тронуты; npm test 700 passed (102 файла), tsc 7 база; мерж 4706ce7.
+- **Честно (урок guard):** первый прогон дал FORB по ImportShipmentDialog — запрещённый substring «Laboratory» ловил капитал внутри setLaboratoryId (сеттер зеркалит поле payload); guard сужен до типовых употреблений (« Laboratory», «<Laboratory», «type Laboratory») + useLaboratories/laboratories/русские термины; откат по fail() сработал штатно (3 файла восстановлены), зелёный тестов того прогона не являлся доказательством правки.
+- **Где:** 5 компонентов web/src/components.
+- **Тема:** `#web` `#rename` `#lessons` · **Источник:** мерж 4706ce7
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
