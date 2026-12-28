@@ -29,7 +29,7 @@ import {
 
 import { useContainerTypes } from "../api/containerTypes";
 import {
-    useLaboratories,
+    useOrganizations,
     useResearchTypes,
     useSites,
 } from "../api/catalogs";
@@ -96,7 +96,7 @@ export default function OcrReviewPage() {
     const containerTypes = useContainerTypes();
     const researchTypes = useResearchTypes();
     const sites = useSites();
-    const labs = useLaboratories();
+    const labs = useOrganizations();
 
     const laboratoryPrefixes = useMemo(
         () => (labs.data ?? []).flatMap((l) => l.prefixes ?? []),
