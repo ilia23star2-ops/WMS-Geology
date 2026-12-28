@@ -3,7 +3,7 @@
 
 - ResearchType — тип исследования (ШЛ, ХА, ИЗ).
 - Site — участок (с паттернами распознавания).
-- Laboratory — лаборатория (с префиксами проб).
+- Organization — организация-отправитель проб (префиксы проб).
 
 Импортируются в models.py для регистрации Django.
 """
@@ -93,8 +93,8 @@ class Site(models.Model):
         return f"{self.code} — {self.name}"
 
 
-class Laboratory(models.Model):
-    """Лаборатория-отправитель проб."""
+class Organization(models.Model):
+    """Организация-отправитель проб."""
 
     # offline-uuid-4: клиентский UUID для офлайн-создания без remap.
     uuid = models.UUIDField(
@@ -107,11 +107,11 @@ class Laboratory(models.Model):
     code = models.CharField(
         max_length=50,
         unique=True,
-        help_text="Код лаборатории: ЛАБ-1.",
+        help_text="Код организации: ЛАБ-1.",
     )
     name = models.CharField(
         max_length=200,
-        help_text="Полное название: «Лаборатория 1».",
+        help_text="Полное название: «Организация 1».",
     )
     prefixes = models.JSONField(
         default=list,
@@ -125,9 +125,12 @@ class Laboratory(models.Model):
     is_active = models.BooleanField(default=True)
 
     class Meta:
-        verbose_name = "Лаборатория"
-        verbose_name_plural = "Лаборатории"
+        verbose_name = "Организация"
+        verbose_name_plural = "Организации"
         ordering = ["sort_order", "code"]
 
     def __str__(self) -> str:
         return f"{self.code} — {self.name}"
+
+# deprecated-alias: снять в П1b1 (orgs-rework), когда serializers/views/admin перейдут на Organization.
+Laboratory = Organization

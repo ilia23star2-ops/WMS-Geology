@@ -38,7 +38,7 @@ class Receipt(models.Model):
 
     receipt_number = models.CharField(max_length=100, unique=True)
     laboratory = models.ForeignKey(
-        "samples.Laboratory",
+        "samples.Organization",
         on_delete=models.SET_NULL,
         null=True,
         blank=True,

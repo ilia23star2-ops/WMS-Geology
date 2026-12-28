@@ -16,7 +16,8 @@ router = DefaultRouter()
 # Справочники
 router.register("research-types", ResearchTypeViewSet, basename="research-type")
 router.register("sites", SiteViewSet, basename="site")
-router.register("laboratories", LaboratoryViewSet, basename="laboratory")
+router.register("organizations", LaboratoryViewSet, basename="organization")
+router.register("laboratories", LaboratoryViewSet, basename="laboratory")  # deprecated-alias: снять в П4 (orgs-rework)
 
 # Модели
 router.register("wells", WellViewSet, basename="well")

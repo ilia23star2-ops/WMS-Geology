@@ -8,7 +8,7 @@ from django.db import models
 from apps.storage.models import Container
 from apps.work_orders.models import WorkOrder
 
-from .catalogs import Laboratory, ResearchType, Site  # noqa: F401
+from .catalogs import Organization, ResearchType, Site  # noqa: F401
 
 
 class Well(models.Model):
