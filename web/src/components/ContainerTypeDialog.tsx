@@ -25,7 +25,7 @@ import {
 
 import {
     useCreateContainerType,
-    useLaboratories,
+    useOrganizations,
     useUpdateContainerType,
     type ContainerType,
 } from "../api";
@@ -74,7 +74,7 @@ export default function ContainerTypeDialog({
     onClose,
     onSuccess,
 }: ContainerTypeDialogProps) {
-    const laboratories = useLaboratories();
+    const organizations = useOrganizations();
     const createMutation = useCreateContainerType();
     const updateMutation = useUpdateContainerType();
 
@@ -171,11 +171,11 @@ export default function ContainerTypeDialog({
                     <Grid size={{ xs: 12, sm: 6 }}>
                         <FormControl fullWidth size="small">
                             <InputLabel id="ct-lab-label">
-                                Лаборатория
+                                Организация
                             </InputLabel>
                             <Select
                                 labelId="ct-lab-label"
-                                label="Лаборатория"
+                                label="Организация"
                                 value={form.laboratoryId}
                                 onChange={(e) =>
                                     setForm((p) => ({
@@ -185,7 +185,7 @@ export default function ContainerTypeDialog({
                                 }
                             >
                                 <MenuItem value="">— общая —</MenuItem>
-                                {(laboratories.data ?? []).map((l) => (
+                                {(organizations.data ?? []).map((l) => (
                                     <MenuItem key={l.id} value={String(l.id)}>
                                         {l.name}
                                     </MenuItem>

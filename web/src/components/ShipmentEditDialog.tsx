@@ -9,7 +9,7 @@
  * - `status` — через `POST /shipments/{id}/cancel/`;
  * - `sent_by`, `sent_at`, `cancelled_*` — аудит.
  *
- * Селекты лабораторий/участков тянутся из справочников. Показываем
+ * Селекты организаций/участков тянутся из справочников. Показываем
  * только активные записи + текущее значение, даже если оно
  * деактивировано (иначе не увидим, что было выбрано).
  */
@@ -31,7 +31,7 @@ import {
 
 import {
     SHIPMENT_DIRECTION_LABELS,
-    useLaboratories,
+    useOrganizations,
     useSites,
     useUpdateShipment,
     type Shipment,
@@ -108,7 +108,7 @@ export default function ShipmentEditDialog({
 }: ShipmentEditDialogProps) {
     const updateMutation = useUpdateShipment();
 
-    const laboratories = useLaboratories();
+    const organizations = useOrganizations();
     const sites = useSites();
 
     const [form, setForm] = useState<FormState>(EMPTY_FORM);
@@ -127,12 +127,12 @@ export default function ShipmentEditDialog({
      * Активные записи + текущая выбранная (даже если деактивирована).
      */
     const laboratoryOptions = useMemo(() => {
-        const list = laboratories.data ?? [];
+        const list = organizations.data ?? [];
         const currentId = shipment?.laboratory ?? null;
         return list.filter(
             (l) => l.is_active || l.id === currentId,
         );
-    }, [laboratories.data, shipment?.laboratory]);
+    }, [organizations.data, shipment?.laboratory]);
 
     const siteOptions = useMemo(() => {
         const list = sites.data ?? [];
@@ -238,11 +238,11 @@ export default function ShipmentEditDialog({
 
                     <FormControl fullWidth size="small">
                         <InputLabel id="sh-lab-label">
-                            Лаборатория
+                            Организация
                         </InputLabel>
                         <Select
                             labelId="sh-lab-label"
-                            label="Лаборатория"
+                            label="Организация"
                             value={form.laboratoryId}
                             onChange={(e) =>
                                 setForm((prev) => ({
@@ -340,7 +340,7 @@ export default function ShipmentEditDialog({
                                 destination: e.target.value,
                             }))
                         }
-                        helperText="Свободный текст. Например: «Склад лаборатории, г. Томск»."
+                        helperText="Свободный текст. Например: «Склад организации, г. Томск»."
                     />
 
                     <TextField

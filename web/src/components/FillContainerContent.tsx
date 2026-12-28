@@ -30,7 +30,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import {
     useFillSamples,
-    useLaboratories,
+    useOrganizations,
     useSamples,
     useSites,
     deleteSample,
@@ -159,7 +159,7 @@ export default function FillContainerContent({
     const [editingRange, setEditingRange] = useState<AddedRange | null>(null);
     const [editingSampleId, setEditingSampleId] = useState<number | null>(null);
 
-    const laboratories = useLaboratories();
+    const organizations = useOrganizations();
     const sites = useSites();
     const fillMutation = useFillSamples(container.id);
 
@@ -192,7 +192,7 @@ export default function FillContainerContent({
         return set;
     }, [ranges, samplesQuery.data, deletedIds]);
 
-    const labPrefixes = useMemo(() => (laboratories.data ?? []).flatMap((l) => l.prefixes ?? []), [laboratories.data]);
+    const labPrefixes = useMemo(() => (organizations.data ?? []).flatMap((l) => l.prefixes ?? []), [organizations.data]);
     const sitePatterns = useMemo(() => (sites.data ?? []).flatMap((s) => s.match_patterns ?? []), [sites.data]);
 
     const hasIncoming = Boolean(container.draft_work_order_incoming);

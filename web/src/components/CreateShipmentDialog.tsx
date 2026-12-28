@@ -2,7 +2,7 @@
  * Диалог создания рейса (OUTBOUND).
  *
  * «Откуда» / «Куда» — Autocomplete (freeSolo). Если ввести несуществующее
- * имя, оно создаётся в справочнике «Лаборатории» при нажатии «Создать».
+ * имя, оно создаётся в справочнике «Организации» при нажатии «Создать».
  *
  * c-2.x-shipments-1b, c-2.x-shipments-2-fix, c-2.x-shipments-2-fix-2,
  * c-2.x-shipments-2-fix-2b (inputValue вместо value — freeSolo работает).
@@ -23,8 +23,8 @@ import {
 import {
     useCreateCatalog,
     useCreateShipment,
-    useLaboratories,
-    type Laboratory,
+    useOrganizations,
+    type Organization,
     type Shipment,
 } from "../api";
 
@@ -53,9 +53,9 @@ export default function CreateShipmentDialog({
     const [note, setNote] = useState("");
     const [error, setError] = useState<string | null>(null);
 
-    const laboratories = useLaboratories();
+    const organizations = useOrganizations();
     const createMutation = useCreateShipment();
-    const createLabMutation = useCreateCatalog("laboratories");
+    const createLabMutation = useCreateCatalog("organizations");
 
     function reset() {
         setName("");
@@ -74,7 +74,7 @@ export default function CreateShipmentDialog({
     }
 
     /**
-     * Строка → ID лаборатории.
+     * Строка → ID организации.
      * Если в справочнике есть (по имени) — берём её id.
      * Если нет — создаём новую.
      */
@@ -82,7 +82,7 @@ export default function CreateShipmentDialog({
         const trimmed = value.trim();
         if (!trimmed) return null;
 
-        const existing = (laboratories.data ?? []).find(
+        const existing = (organizations.data ?? []).find(
             (l) => l.name.trim().toLowerCase() === trimmed.toLowerCase(),
         );
         if (existing) return existing.id;
@@ -94,7 +94,7 @@ export default function CreateShipmentDialog({
             sort_order: 100,
             is_active: true,
             prefixes: [],
-        })) as Laboratory;
+        })) as Organization;
         return created.id;
     }
 
@@ -173,10 +173,10 @@ export default function CreateShipmentDialog({
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }} />
                     <Grid size={{ xs: 12, sm: 6 }}>
-                        <Autocomplete<Laboratory, false, false, true>
+                        <Autocomplete<Organization, false, false, true>
                             freeSolo
-                            options={laboratories.data ?? []}
-                            loading={laboratories.isLoading}
+                            options={organizations.data ?? []}
+                            loading={organizations.isLoading}
                             inputValue={originInput}
                             onInputChange={(_, v) => setOriginInput(v)}
                             getOptionLabel={(opt) =>
@@ -194,10 +194,10 @@ export default function CreateShipmentDialog({
                         />
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>
-                        <Autocomplete<Laboratory, false, false, true>
+                        <Autocomplete<Organization, false, false, true>
                             freeSolo
-                            options={laboratories.data ?? []}
-                            loading={laboratories.isLoading}
+                            options={organizations.data ?? []}
+                            loading={organizations.isLoading}
                             inputValue={destInput}
                             onInputChange={(_, v) => setDestInput(v)}
                             getOptionLabel={(opt) =>

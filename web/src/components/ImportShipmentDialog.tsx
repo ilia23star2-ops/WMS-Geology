@@ -30,7 +30,7 @@ import { AxiosError } from "axios";
 
 import {
     useImportShipment,
-    useLaboratories,
+    useOrganizations,
     type ImportError,
     type ImportShipmentResponse,
 } from "../api";
@@ -230,7 +230,7 @@ export default function ImportShipmentDialog({
         ImportShipmentResponse["parse_errors"] | null
     >(null);
 
-    const laboratories = useLaboratories();
+    const organizations = useOrganizations();
     const importMutation = useImportShipment();
 
     function reset() {
@@ -373,18 +373,18 @@ export default function ImportShipmentDialog({
                         disabled={importMutation.isPending}
                     >
                         <InputLabel id="import-lab-label">
-                            Лаборатория (опционально)
+                            Организация (опционально)
                         </InputLabel>
                         <Select
                             labelId="import-lab-label"
-                            label="Лаборатория (опционально)"
+                            label="Организация (опционально)"
                             value={laboratoryId}
                             onChange={(e) =>
                                 setLaboratoryId(String(e.target.value))
                             }
                         >
                             <MenuItem value="">— не указана —</MenuItem>
-                            {(laboratories.data ?? []).map((lab) => (
+                            {(organizations.data ?? []).map((lab) => (
                                 <MenuItem key={lab.id} value={String(lab.id)}>
                                     {lab.name} ({lab.code})
                                 </MenuItem>
