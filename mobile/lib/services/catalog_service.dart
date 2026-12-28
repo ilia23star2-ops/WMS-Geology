@@ -154,7 +154,7 @@ class CatalogService {
 
   Future<List<Laboratory>> fetchLaboratories() {
     return _fetchTypedWithCache(
-      '/laboratories/',
+      '/organizations/',
       'laboratory',
       Laboratory.fromJson,
     );
@@ -313,7 +313,7 @@ class CatalogService {
       case 'research_type':
         return ('/research-types/', 'research_type');
       case 'laboratory':
-        return ('/laboratories/', 'laboratory');
+        return ('/organizations/', 'laboratory');
       case 'container_type':
         return ('/storage/container-types/', 'container_type');
       case 'room':

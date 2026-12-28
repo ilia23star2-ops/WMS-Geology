@@ -118,7 +118,7 @@ void main() {
       expect(enqueued.first.endpoint, '/research-types/');
     });
 
-    test('офлайн laboratory: endpoint /laboratories/', () async {
+    test('офлайн laboratory: endpoint /organizations/', () async {
       client.throwOnPost = ApiException(
         message: 'нет сети',
         isNetworkError: true,
@@ -127,7 +127,7 @@ void main() {
         'code': 'ЛАБ-1',
         'name': 'Лаборатория 1',
       });
-      expect(enqueued.first.endpoint, '/laboratories/');
+      expect(enqueued.first.endpoint, '/organizations/');
     });
 
     test('офлайн container_type: endpoint /storage/container-types/', () async {

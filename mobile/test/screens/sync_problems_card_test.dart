@@ -23,7 +23,8 @@ void main() {
         describeSyncOperation('/research-types/'),
         'Создание типа исследования',
       );
-      expect(describeSyncOperation('/laboratories/'), 'Создание лаборатории');
+      expect(describeSyncOperation('/organizations/'), 'Создание организации');
+      expect(describeSyncOperation('/laboratories/'), 'Создание организации');
       expect(
         describeSyncOperation('/storage/container-types/'),
         'Создание типа тары',
