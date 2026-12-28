@@ -6,7 +6,7 @@ from io import StringIO
 
 from django.core.management import call_command
 
-from apps.samples.catalogs import Laboratory, ResearchType, Site
+from apps.samples.catalogs import Organization, ResearchType, Site
 
 
 def test_seed_creates_research_types(db):
@@ -26,7 +26,7 @@ def test_seed_creates_sites(db):
 
 def test_seed_creates_laboratories(db):
     call_command("seed_catalogs", stdout=StringIO())
-    assert Laboratory.objects.count() == 2
+    assert Organization.objects.count() == 2
 
 
 def test_seed_is_idempotent(db):
@@ -35,7 +35,7 @@ def test_seed_is_idempotent(db):
     call_command("seed_catalogs", stdout=StringIO())
     assert ResearchType.objects.count() == 3
     assert Site.objects.count() == 2
-    assert Laboratory.objects.count() == 2
+    assert Organization.objects.count() == 2
 
 
 def test_seed_updates_description(db):
@@ -52,4 +52,4 @@ def test_seed_output_mentions_created(db):
     text = out.getvalue()
     assert "ResearchType" in text
     assert "Site" in text
-    assert "Laboratory" in text
+    assert "Organization" in text

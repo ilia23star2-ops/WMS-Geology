@@ -2,7 +2,7 @@
 
 import pytest
 
-from apps.samples.catalogs import Laboratory, ResearchType, Site
+from apps.samples.catalogs import Organization, ResearchType, Site
 from apps.storage.models import ContainerType
 
 pytestmark = pytest.mark.django_db
@@ -21,8 +21,8 @@ def test_site_uuid_distinct():
 
 
 def test_laboratory_uuid_distinct():
-    a = Laboratory.objects.create(code="LAB1", name="Лаб 1")
-    b = Laboratory.objects.create(code="LAB2", name="Лаб 2")
+    a = Organization.objects.create(code="LAB1", name="Лаб 1")
+    b = Organization.objects.create(code="LAB2", name="Лаб 2")
     assert a.uuid and b.uuid and a.uuid != b.uuid
 
 

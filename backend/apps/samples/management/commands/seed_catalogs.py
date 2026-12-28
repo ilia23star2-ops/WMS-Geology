@@ -4,7 +4,7 @@ Management-команда: заполнение справочников samples
 Создаёт placeholder-значения для:
 - ResearchType (ШЛ, ХА, ИЗ).
 - Site (Тестовый, Северный).
-- Laboratory (ЛАБ-1, ЛАБ-2).
+- Organization (ЛАБ-1, ЛАБ-2).
 
 Идемпотентна: повторный запуск обновляет описания, не создаёт дубликаты.
 
@@ -14,7 +14,7 @@ Management-команда: заполнение справочников samples
 
 from django.core.management.base import BaseCommand
 
-from apps.samples.catalogs import Laboratory, ResearchType, Site
+from apps.samples.catalogs import Organization, ResearchType, Site
 
 RESEARCH_TYPES = [
     {"code": "ШЛ", "name": "Шлифы", "sort_order": 10},
@@ -54,7 +54,7 @@ LABORATORIES = [
 
 
 class Command(BaseCommand):
-    help = "Создаёт placeholder-справочники: ResearchType, Site, Laboratory."
+    help = "Создаёт placeholder-справочники: ResearchType, Site, Organization."
 
     def handle(self, *args, **options) -> None:
         rt_created, rt_updated = self._seed(
@@ -66,7 +66,7 @@ class Command(BaseCommand):
             fields=["name", "match_patterns", "sort_order"],
         )
         lab_created, lab_updated = self._seed(
-            Laboratory, LABORATORIES,
+            Organization, LABORATORIES,
             fields=["name", "prefixes", "sort_order"],
         )
 
@@ -83,7 +83,7 @@ class Command(BaseCommand):
         )
         self.stdout.write(
             self.style.SUCCESS(
-                f"Laboratory: создано {lab_created}, "
+                f"Organization: создано {lab_created}, "
                 f"обновлено {lab_updated}."
             )
         )
