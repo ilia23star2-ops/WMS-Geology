@@ -2,9 +2,9 @@
  * Диалог создания / редактирования записи справочника (пачка 2f-3a).
  *
  * Один компонент на три справочника: `research-types`, `sites`,
- * `laboratories`. Различия в спец. полях:
+ * `organizations` (алиас `laboratories` до П2d). Различия в спец. полях:
  * - `Site` — `match_patterns: string[]`;
- * - `Laboratory` — `prefixes: string[]`.
+ * - `Organization` — `prefixes: string[]`.
  *
  * Массивы строк редактируются через `TextField` с запятыми.
  */
@@ -58,7 +58,7 @@ interface FormState {
     isActive: boolean;
     /** Только для `Site`. */
     matchPatternsText: string;
-    /** Только для `Laboratory`. */
+    /** Только для `Organization`. */
     prefixesText: string;
 }
 
@@ -145,7 +145,7 @@ export default function CatalogEntityDialog({
         if (kind === "sites") {
             payload.match_patterns = parseList(form.matchPatternsText);
         }
-        if (kind === "laboratories") {
+        if (kind === "organizations" || kind === "laboratories") {
             payload.prefixes = parseList(form.prefixesText);
         }
 
@@ -245,7 +245,7 @@ export default function CatalogEntityDialog({
                         />
                     )}
 
-                    {kind === "laboratories" && (
+                    {(kind === "organizations" || kind === "laboratories") && (
                         <TextField
                             label="Префиксы"
                             size="small"

@@ -1,5 +1,5 @@
 /**
- * Хуки справочников: типы исследования, участки, лаборатории.
+ * Хуки справочников: типы исследования, участки, организации.
  * 
  * ТД-38: добавлено поле can_delete.
  */
@@ -37,7 +37,7 @@ export interface Site {
     can_delete: boolean;
 }
 
-export interface Laboratory {
+export interface Organization {
     id: number;
     code: string;
     name: string;
@@ -48,6 +48,9 @@ export interface Laboratory {
     can_delete: boolean;
 }
 
+/** @deprecated алиас до П2d (orgs-rework). */
+export type Laboratory = Organization;
+
 /** Универсальная форма payload для трёх справочников. */
 export interface CatalogPayload {
     code: string;
@@ -57,11 +60,11 @@ export interface CatalogPayload {
     is_active: boolean;
     /** Только для `Site`. */
     match_patterns?: string[];
-    /** Только для `Laboratory`. */
+    /** Только для `Organization`. */
     prefixes?: string[];
 }
 
-export type CatalogKind = "research-types" | "sites" | "laboratories";
+export type CatalogKind = "research-types" | "sites" | "organizations" | "laboratories";
 
 /** Соответствие `kind` → URL и query-key. */
 export const CATALOG_META: Record<
@@ -76,9 +79,14 @@ export const CATALOG_META: Record<
         url: "/sites/",
         queryKey: "sites",
     },
+    organizations: {
+        url: "/organizations/",
+        queryKey: "organizations",
+    },
+    /** @deprecated алиас до П2d: те же url/queryKey. */
     laboratories: {
-        url: "/laboratories/",
-        queryKey: "laboratories",
+        url: "/organizations/",
+        queryKey: "organizations",
     },
 };
 
@@ -107,12 +115,17 @@ export function useSites() {
     });
 }
 
-export function useLaboratories() {
+export function useOrganizations() {
     return useQuery({
-        queryKey: ["laboratories"],
-        queryFn: () => fetchList<Laboratory>("/laboratories/"),
+        queryKey: ["organizations"],
+        queryFn: () => fetchList<Organization>("/organizations/"),
         staleTime: 5 * 60_000,
     });
+}
+
+/** @deprecated алиас до П2d (orgs-rework). */
+export function useLaboratories() {
+    return useOrganizations();
 }
 
 // ============================================================
