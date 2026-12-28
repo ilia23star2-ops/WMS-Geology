@@ -135,7 +135,7 @@ export default function CatalogsPage() {
             code: row.code,
             name: row.name,
             description: row.description ?? "",
-            sort_order: row.sort_order ?? 100,
+            sort_order: "sort_order" in row ? row.sort_order ?? 100 : undefined,
             is_active: row.is_active,
             match_patterns:
                 "match_patterns" in row ? row.match_patterns : undefined,
@@ -180,9 +180,11 @@ export default function CatalogsPage() {
             minWidth: 180,
         },
         {
-            field: "sort_order",
-            headerName: "Сорт.",
-            width: 80,
+            field: "match_patterns",
+            headerName: "Слова поиска",
+            flex: 1,
+            minWidth: 200,
+            renderCell: (params) => ((params.value as string[]) ?? []).join(", "),
         },
         {
             field: "is_active",

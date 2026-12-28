@@ -34,7 +34,7 @@ export interface CatalogEntityInitial {
     code: string;
     name: string;
     description: string;
-    sort_order: number;
+    sort_order?: number;
     is_active: boolean;
     match_patterns?: string[];
     prefixes?: string[];
@@ -139,10 +139,12 @@ export default function CatalogEntityDialog({
             code: form.code.trim(),
             name: form.name.trim(),
             description: form.description,
-            sort_order: Number(form.sortOrder) || 0,
             is_active: form.isActive,
         };
-        if (kind === "sites") {
+        if (kind !== "research-types") {
+            payload.sort_order = Number(form.sortOrder) || 0;
+        }
+        if (kind === "sites" || kind === "research-types") {
             payload.match_patterns = parseList(form.matchPatternsText);
         }
         if (kind === "organizations") {
@@ -229,9 +231,9 @@ export default function CatalogEntityDialog({
                         }
                     />
 
-                    {kind === "sites" && (
+                    {(kind === "sites" || kind === "research-types") && (
                         <TextField
-                            label="Паттерны распознавания"
+                            label={kind === "sites" ? "Паттерны распознавания" : "Слова поиска"}
                             size="small"
                             fullWidth
                             value={form.matchPatternsText}
@@ -241,7 +243,7 @@ export default function CatalogEntityDialog({
                                     matchPatternsText: e.target.value,
                                 }))
                             }
-                            helperText="Через запятую. Например: TST, Тест."
+                            helperText={kind === "sites" ? "Через запятую. Например: TST, Тест." : "Через запятую. Например: шлиф, шлифы."}
                         />
                     )}
 
@@ -261,20 +263,22 @@ export default function CatalogEntityDialog({
                         />
                     )}
 
-                    <TextField
-                        label="Порядок сортировки"
-                        size="small"
-                        type="number"
-                        fullWidth
-                        value={form.sortOrder}
-                        onChange={(e) =>
-                            setForm((prev) => ({
-                                ...prev,
-                                sortOrder: e.target.value,
-                            }))
-                        }
-                        helperText="Меньше — выше в списке."
-                    />
+                    {kind !== "research-types" && (
+                        <TextField
+                            label="Порядок сортировки"
+                            size="small"
+                            type="number"
+                            fullWidth
+                            value={form.sortOrder}
+                            onChange={(e) =>
+                                setForm((prev) => ({
+                                    ...prev,
+                                    sortOrder: e.target.value,
+                                }))
+                            }
+                            helperText="Меньше — выше в списке."
+                        />
+                    )}
 
                     <FormControlLabel
                         control={
