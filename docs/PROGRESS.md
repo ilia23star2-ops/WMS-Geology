@@ -1850,6 +1850,22 @@
 - **Где:** mobile/lib/models/catalog.dart, services/catalog_service.dart, widgets/catalog_create_dialog.dart, create_containers_dialog.dart, fill_container_content.dart, sample_edit_dialog.dart, test/catalog_test.dart.
 - **Тема:** `#mobile` `#rename` · **Источник:** мерж 97a2b40
 
+
+<a id="p-orgs-p3c"></a>
+## ✅ 2026-12-28 — orgs-rework П3c: typedef снят, rename мобилки завершён (device-check отложен)
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Backend | 1258 | 0 | чисто |
+| Web | 700 | 0 | tsc 7 (база, не трогался) |
+| Mobile | 603 | 0 | analyze 0 |
+
+- **Что сделано:** снят typedef Laboratory = Organization в models/catalog.dart; docstring-ссылка sample_range_parser.dart обновлена на Organization.prefixes; остаточные Laboratory по границе слова в mobile/lib+test — пусто; flutter analyze No issues, flutter test 603 passed; мерж a5efaab.
+- **Честно:** device-check планшета ОТЛОЖЕН (нет устройства), мерж по прямому «мержи сразу» (исключение §8); отложенная проверка в PLAN покрывает П3a–П3c; П4 держится до неё. Первый прогон П3c остановился guardом на docstring-ссылке (не живой потребитель) — ссылка обновлена в той же пачке.
+- **Урок:** docs-ветку создавать через git checkout -B (идемпотентно сбрасывает/создаёт от текущего HEAD): checkout -b падает на остатке локальной ветки, и правки хвоста П3b легли напрямую на feature.
+- **Где:** mobile/lib/models/catalog.dart, mobile/lib/utils/sample_range_parser.dart.
+- **Тема:** `#mobile` `#rename` `#lessons` · **Источник:** мерж a5efaab
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
