@@ -1881,6 +1881,21 @@
 - **Где:** backend/apps/samples/catalogs.py, serializers.py, admin.py, management/commands/seed_catalogs.py, tests/test_catalogs.py, migrations/0015.
 - **Тема:** `#backend` `#rename` `#schema` · **Источник:** мерж 2fbdf58
 
+
+<a id="p-rt-web"></a>
+## ✅ 2026-12-28 — research-types-rework web: RT без sort_order, слова поиска
+
+| Слой | Тесты | Δ | Линт |
+|---|---|---|---|
+| Backend | 1259 | 0 | чисто |
+| Web | 700 | 0 | tsc 7 (база) |
+| Mobile | 603 | 0 | analyze 0 |
+
+- **Что сделано:** api/catalogs.ts — ResearchType +match_patterns/−sort_order, CatalogPayload.sort_order опционален; CatalogEntityDialog — payload RT без sort_order, гейт «Слова поиска» на research-types (label/helper свои), «Порядок сортировки» скрыт для RT; CatalogsPage — openEdit guard sort_order in row, RT-колонка «Слова поиска» (renderCell join); npm test 700 passed (102 файла), tsc 7 база; device-check пройден; мерж 8988836.
+- **Честно:** payload-логика диалога — UI, unit-тестами не покрыта (§12.3 исключение), покрытие device-check; Site/Organization сохраняют sort_order до своих rework; резолвер match_patterns RT пока не потребляет.
+- **Где:** web/src/api/catalogs.ts, web/src/components/CatalogEntityDialog.tsx, web/src/pages/CatalogsPage.tsx.
+- **Тема:** `#web` `#rename` · **Источник:** мерж 8988836
+
 <!-- toc:auto -->
 
 - [⚡ Коротко](#коротко)
