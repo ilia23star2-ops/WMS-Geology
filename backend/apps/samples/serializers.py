@@ -4,7 +4,7 @@
 
 from rest_framework import serializers
 
-from .catalogs import Laboratory, ResearchType, Site
+from .catalogs import Organization, ResearchType, Site
 from .models import Sample, SampleWorkOrder, Well
 from .uuid_create import UuidIdempotentCreateMixin
 
@@ -82,14 +82,14 @@ class SiteSerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
         return True
 
 
-class LaboratorySerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
+class OrganizationSerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
     # offline-uuid-4: клиентский UUID (идемпотентное создание).
     uuid = serializers.UUIDField(required=False, allow_null=True, default=None)
 
     can_delete = serializers.SerializerMethodField()
 
     class Meta:
-        model = Laboratory
+        model = Organization
         fields = [
             "id", "uuid", "code", "name", "prefixes",
             "description", "sort_order", "is_active", "can_delete"
@@ -288,3 +288,7 @@ class EncryptSampleSerializer(serializers.Serializer):
     new_sample_number = serializers.CharField(max_length=100)
     new_work_order_coded = serializers.CharField(max_length=100)
     new_work_order_incoming = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
+
+
+# deprecated-alias: снять в П1b3 (orgs-rework), когда тесты перейдут на OrganizationSerializer.
+LaboratorySerializer = OrganizationSerializer

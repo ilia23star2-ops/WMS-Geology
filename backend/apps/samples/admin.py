@@ -2,7 +2,7 @@
 
 from django.contrib import admin
 
-from .catalogs import Laboratory, ResearchType, Site
+from .catalogs import Organization, ResearchType, Site
 from .models import Sample, SampleWorkOrder, Well
 
 
@@ -22,8 +22,8 @@ class SiteAdmin(admin.ModelAdmin):
     ordering = ("sort_order", "code")
 
 
-@admin.register(Laboratory)
-class LaboratoryAdmin(admin.ModelAdmin):
+@admin.register(Organization)
+class OrganizationAdmin(admin.ModelAdmin):
     list_display = ("code", "name", "sort_order", "is_active")
     list_filter = ("is_active",)
     search_fields = ("code", "name")
