@@ -13,7 +13,7 @@
 ///
 /// Префикс ищется в двух справочниках (приоритет — самый длинный
 /// совпадающий, регистронезависимо):
-///   1) `Laboratory.prefixes`
+///   1) `Organization.prefixes`
 ///   2) `Site.match_patterns`
 ///
 /// `wellName`:

@@ -83,8 +83,6 @@ class ContainerType {
   }
 }
 
-typedef Laboratory = Organization;
-
 class Organization {
   const Organization({
     required this.id,
