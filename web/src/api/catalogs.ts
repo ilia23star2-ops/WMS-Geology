@@ -20,8 +20,8 @@ export interface ResearchType {
     id: number;
     code: string;
     name: string;
+    match_patterns: string[];
     description: string;
-    sort_order: number;
     is_active: boolean;
     can_delete: boolean;
 }
@@ -53,9 +53,9 @@ export interface CatalogPayload {
     code: string;
     name: string;
     description: string;
-    sort_order: number;
+    sort_order?: number;
     is_active: boolean;
-    /** Только для `Site`. */
+    /** Для `Site` и `ResearchType`. */
     match_patterns?: string[];
     /** Только для `Organization`. */
     prefixes?: string[];
