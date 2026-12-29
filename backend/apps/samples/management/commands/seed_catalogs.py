@@ -27,13 +27,11 @@ SITES = [
         "code": "TST",
         "name": "Тестовый участок",
         "match_patterns": ["TST", "Тест"],
-        "sort_order": 10,
     },
     {
         "code": "СЕВ",
         "name": "Северный участок",
         "match_patterns": ["СЕВ", "Север"],
-        "sort_order": 20,
     },
 ]
 
@@ -63,7 +61,7 @@ class Command(BaseCommand):
         )
         site_created, site_updated = self._seed(
             Site, SITES,
-            fields=["name", "match_patterns", "sort_order"],
+            fields=["name", "match_patterns"],
         )
         lab_created, lab_updated = self._seed(
             Organization, LABORATORIES,

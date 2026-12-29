@@ -8,6 +8,7 @@
 """
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 
 from apps.samples.catalogs import Organization, ResearchType, Site
@@ -83,10 +84,29 @@ def test_site_empty_patterns_allowed(db):
 
 
 def test_site_ordering(db):
-    Site.objects.create(code="СЕВ", name="Северный", sort_order=20)
-    Site.objects.create(code="TST", name="Тестовый", sort_order=10)
+    """Сортировка: code (1.155 — sort_order убран)."""
+    Site.objects.create(code="СЕВ", name="Северный")
+    Site.objects.create(code="TST", name="Тестовый")
     codes = list(Site.objects.values_list("code", flat=True))
     assert codes == ["TST", "СЕВ"]
+
+
+def test_site_common_lists_m2m(db):
+    """Общие списки участка: организации и типы исследования (sites-rework)."""
+    org = Organization.objects.create(code="ЛАБ-1", name="Лаборатория 1")
+    rt = ResearchType.objects.create(code="ШЛ", name="Шлифы")
+    site = Site.objects.create(code="12-Тест", name="Участок 12-Тест")
+    site.organizations.add(org)
+    site.research_types.add(rt)
+    assert list(site.organizations.values_list("code", flat=True)) == ["ЛАБ-1"]
+    assert list(site.research_types.values_list("code", flat=True)) == ["ШЛ"]
+
+
+def test_site_code_validator_rejects_spaces(db):
+    """Код участка: пробелы/спецсимволы недопустимы (буквы/цифры/дефис)."""
+    site = Site(code="12 Тест!", name="Плохой код")
+    with pytest.raises(ValidationError):
+        site.full_clean()
 
 
 # ============================================================
