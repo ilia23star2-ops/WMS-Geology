@@ -4,7 +4,14 @@
 
 from rest_framework import serializers
 
-from .catalogs import Organization, ResearchType, Site
+from .catalogs import (
+    Organization,
+    ResearchType,
+    Site,
+    SitePreparation,
+    SitePreparationEdge,
+    SitePreparationStep,
+)
 from .models import Sample, SampleWorkOrder, Well
 from .uuid_create import UuidIdempotentCreateMixin
 
@@ -289,3 +296,151 @@ class EncryptSampleSerializer(serializers.Serializer):
     new_sample_number = serializers.CharField(max_length=100)
     new_work_order_coded = serializers.CharField(max_length=100)
     new_work_order_incoming = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
+
+
+# ============================================================
+# Виды подготовки (sites-rework П2, решение 1.161)
+# ============================================================
+class SitePreparationStepSerializer(serializers.ModelSerializer):
+    """Узел графа: тип исследования (в payload — код)."""
+
+    research_type = serializers.SlugRelatedField(
+        slug_field="code",
+        queryset=ResearchType.objects.all(),
+    )
+
+    class Meta:
+        model = SitePreparationStep
+        fields = ["id", "research_type"]
+
+
+class SitePreparationEdgeSerializer(serializers.Serializer):
+    """Ребро графа: пара кодов типов исследования."""
+
+    from_research_type = serializers.SlugRelatedField(
+        slug_field="code",
+        queryset=ResearchType.objects.all(),
+    )
+    to_research_type = serializers.SlugRelatedField(
+        slug_field="code",
+        queryset=ResearchType.objects.all(),
+    )
+
+    def to_representation(self, instance):
+        """Чтение: коды ТИ из from_step/to_step."""
+        return {
+            "from_research_type": instance.from_step.research_type.code,
+            "to_research_type": instance.to_step.research_type.code,
+        }
+
+
+class SitePreparationSerializer(serializers.ModelSerializer):
+    """Вид подготовки: пара (участок, организация) + граф шагов/рёбер.
+
+    Граф при записи передаётся целиком (полное замещение).
+    PATCH без полей steps/edges граф не трогает.
+    """
+
+    steps = SitePreparationStepSerializer(many=True, required=False)
+    edges = SitePreparationEdgeSerializer(many=True, required=False)
+
+    class Meta:
+        model = SitePreparation
+        fields = ["id", "site", "organization", "code", "steps", "edges"]
+
+    def validate(self, attrs):
+        site = attrs.get("site") or (
+            self.instance.site if self.instance else None
+        )
+        organization = attrs.get("organization") or (
+            self.instance.organization if self.instance else None
+        )
+        if site is not None and organization is not None:
+            if not site.organizations.filter(pk=organization.pk).exists():
+                raise serializers.ValidationError(
+                    {"organization": "Организация не входит в общий список участка."}
+                )
+        steps_data = attrs.get("steps")
+        edges_data = attrs.get("edges")
+        if steps_data is None and edges_data is None:
+            return attrs
+        steps_data = steps_data or []
+        edges_data = edges_data or []
+        step_types = [s["research_type"] for s in steps_data]
+        if site is not None:
+            for rt in step_types:
+                if not site.research_types.filter(pk=rt.pk).exists():
+                    raise serializers.ValidationError(
+                        {"steps": f"Тип {rt.code} не входит в общий список участка."}
+                    )
+        codes = {rt.code for rt in step_types}
+        for edge in edges_data:
+            frm = edge["from_research_type"].code
+            dst = edge["to_research_type"].code
+            if frm not in codes:
+                raise serializers.ValidationError(
+                    {"edges": f"Ребро из {frm}: нет такого шага."}
+                )
+            if dst not in codes:
+                raise serializers.ValidationError(
+                    {"edges": f"Ребро в {dst}: нет такого шага."}
+                )
+        adjacency = {}
+        for edge in edges_data:
+            adjacency.setdefault(edge["from_research_type"].code, []).append(
+                edge["to_research_type"].code
+            )
+        color = {}
+
+        def visit(node):
+            color[node] = 1
+            for nxt in adjacency.get(node, []):
+                if color.get(nxt) == 1:
+                    raise serializers.ValidationError(
+                        {"edges": f"Цикл в графе подготовки: узел {nxt}."}
+                    )
+                if color.get(nxt) is None:
+                    visit(nxt)
+            color[node] = 2
+
+        for node in list(adjacency.keys()):
+            if color.get(node) is None:
+                visit(node)
+        return attrs
+
+    def create(self, validated_data):
+        steps_data = validated_data.pop("steps", [])
+        edges_data = validated_data.pop("edges", [])
+        preparation = SitePreparation.objects.create(**validated_data)
+        self._write_graph(preparation, steps_data, edges_data)
+        return preparation
+
+    def update(self, instance, validated_data):
+        steps_data = validated_data.pop("steps", None)
+        edges_data = validated_data.pop("edges", None)
+        for field, value in validated_data.items():
+            setattr(instance, field, value)
+        instance.save()
+        if steps_data is not None or edges_data is not None:
+            self._write_graph(instance, steps_data or [], edges_data or [])
+        return instance
+
+    @staticmethod
+    def _write_graph(preparation, steps_data, edges_data):
+        preparation.steps.exclude(
+            research_type__in=[s["research_type"] for s in steps_data]
+        ).delete()
+        step_by_code = {}
+        for step_data in steps_data:
+            step, _ = SitePreparationStep.objects.get_or_create(
+                preparation=preparation,
+                research_type=step_data["research_type"],
+            )
+            step_by_code[step.research_type.code] = step
+        preparation.edges.all().delete()
+        for edge_data in edges_data:
+            SitePreparationEdge.objects.create(
+                preparation=preparation,
+                from_step=step_by_code[edge_data["from_research_type"].code],
+                to_step=step_by_code[edge_data["to_research_type"].code],
+            )

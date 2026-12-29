@@ -20,7 +20,7 @@ from apps.storage.filters import apply_updated_since
 from apps.users.permissions import IsManagerOrAdmin, IsWorkerOrHigher, IsWorkerOrLabWorkerOrHigher
 from apps.work_orders.models import WorkOrder
 
-from .catalogs import Organization, ResearchType, Site
+from .catalogs import Organization, ResearchType, Site, SitePreparation
 from .models import Sample, SampleWorkOrder, Well
 from .serializers import (
     OrganizationSerializer,
@@ -28,6 +28,7 @@ from .serializers import (
     SampleGroupSerializer,
     SampleSerializer,
     SampleWorkOrderSerializer,
+    SitePreparationSerializer,
     SiteSerializer,
     WellSerializer,
     compute_sample_location,
@@ -76,6 +77,27 @@ class OrganizationViewSet(viewsets.ModelViewSet):
         is_active = self.request.query_params.get("is_active")
         if is_active is not None:
             qs = qs.filter(is_active=is_active.lower() in ("1", "true", "yes"))
+        return qs
+
+
+class SitePreparationViewSet(viewsets.ModelViewSet):
+    """CRUD видов подготовки. Фильтры: ?site=<id>, ?organization=<id>."""
+
+    serializer_class = SitePreparationSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        qs = SitePreparation.objects.select_related(
+            "site", "organization"
+        ).prefetch_related(
+            "steps__research_type", "edges__from_step", "edges__to_step"
+        )
+        site = self.request.query_params.get("site")
+        if site:
+            qs = qs.filter(site_id=site)
+        organization = self.request.query_params.get("organization")
+        if organization:
+            qs = qs.filter(organization_id=organization)
         return qs
 
 

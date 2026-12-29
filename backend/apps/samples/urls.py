@@ -7,6 +7,7 @@ from .views import (
     ResearchTypeViewSet,
     SampleViewSet,
     SampleWorkOrderViewSet,
+    SitePreparationViewSet,
     SiteViewSet,
     WellViewSet,
 )
@@ -17,6 +18,11 @@ router = DefaultRouter()
 router.register("research-types", ResearchTypeViewSet, basename="research-type")
 router.register("sites", SiteViewSet, basename="site")
 router.register("organizations", OrganizationViewSet, basename="organization")
+router.register(
+    "site-preparations",
+    SitePreparationViewSet,
+    basename="site-preparation",
+)
 router.register("laboratories", OrganizationViewSet, basename="laboratory")  # deprecated-alias: снять в П4 (orgs-rework)
 
 # Модели
