@@ -32,7 +32,8 @@ export interface Site {
     name: string;
     match_patterns: string[];
     description: string;
-    sort_order: number;
+    organizations: number[];
+    research_types: number[];
     is_active: boolean;
     can_delete: boolean;
 }
@@ -59,6 +60,10 @@ export interface CatalogPayload {
     match_patterns?: string[];
     /** Только для `Organization`. */
     prefixes?: string[];
+    /** Только для `Site`. */
+    organizations?: number[];
+    /** Только для `Site`. */
+    research_types?: number[];
 }
 
 export type CatalogKind = "research-types" | "sites" | "organizations";
