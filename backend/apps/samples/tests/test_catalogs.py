@@ -11,7 +11,14 @@ import pytest
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 
-from apps.samples.catalogs import Organization, ResearchType, Site
+from apps.samples.catalogs import (
+    Organization,
+    ResearchType,
+    Site,
+    SitePreparation,
+    SitePreparationEdge,
+    SitePreparationStep,
+)
 
 
 # ============================================================
@@ -139,3 +146,49 @@ def test_laboratory_str_contains_code_and_name(db):
     text = str(lab)
     assert "ЛАБ-1" in text
     assert "Лаборатория 1" in text
+
+
+# ============================================================
+# SitePreparation / Step / Edge (sites-rework П2)
+# ============================================================
+def test_site_preparation_create(db):
+    """Пара (участок, организация) создаётся, str содержит коды и код-префикс."""
+    site = Site.objects.create(code="12-Тест", name="Участок")
+    org = Organization.objects.create(code="ЛАБ-1", name="Лаборатория")
+    prep = SitePreparation.objects.create(site=site, organization=org, code="12-Тест0001")
+    prep.refresh_from_db()
+    assert prep.pk is not None
+    text = str(prep)
+    assert "12-Тест" in text and "ЛАБ-1" in text
+
+
+def test_site_preparation_code_optional(db):
+    """Код пары необязателен (дизайн sites-rework)."""
+    site = Site.objects.create(code="12-Тест", name="Участок")
+    org = Organization.objects.create(code="ЛАБ-1", name="Лаборатория")
+    prep = SitePreparation.objects.create(site=site, organization=org)
+    assert prep.code == ""
+
+
+def test_site_preparation_step_unique_per_preparation(db):
+    """Один тип исследования — один шаг в пределах пары (unique_together)."""
+    site = Site.objects.create(code="12-Тест", name="Участок")
+    org = Organization.objects.create(code="ЛАБ-1", name="Лаборатория")
+    rt = ResearchType.objects.create(code="ШЛ", name="Шлифы")
+    prep = SitePreparation.objects.create(site=site, organization=org)
+    SitePreparationStep.objects.create(preparation=prep, research_type=rt)
+    with pytest.raises(IntegrityError):
+        SitePreparationStep.objects.create(preparation=prep, research_type=rt)
+
+
+def test_site_preparation_edge_graph(db):
+    """Граф: ребро между шагами создаётся, str показывает переход."""
+    site = Site.objects.create(code="12-Тест", name="Участок")
+    org = Organization.objects.create(code="ЛАБ-1", name="Лаборатория")
+    rt_a = ResearchType.objects.create(code="ГД", name="Гранулометрия")
+    rt_b = ResearchType.objects.create(code="АД", name="Аналитика давления")
+    prep = SitePreparation.objects.create(site=site, organization=org)
+    step_a = SitePreparationStep.objects.create(preparation=prep, research_type=rt_a)
+    step_b = SitePreparationStep.objects.create(preparation=prep, research_type=rt_b)
+    edge = SitePreparationEdge.objects.create(preparation=prep, from_step=step_a, to_step=step_b)
+    assert str(edge) == "ГД -> АД"

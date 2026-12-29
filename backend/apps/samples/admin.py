@@ -2,7 +2,14 @@
 
 from django.contrib import admin
 
-from .catalogs import Organization, ResearchType, Site
+from .catalogs import (
+    Organization,
+    ResearchType,
+    Site,
+    SitePreparation,
+    SitePreparationEdge,
+    SitePreparationStep,
+)
 from .models import Sample, SampleWorkOrder, Well
 
 
@@ -21,6 +28,24 @@ class SiteAdmin(admin.ModelAdmin):
     search_fields = ("code", "name")
     filter_horizontal = ("organizations", "research_types")
     ordering = ("code",)
+
+
+class SitePreparationStepInline(admin.TabularInline):
+    model = SitePreparationStep
+    extra = 1
+
+
+class SitePreparationEdgeInline(admin.TabularInline):
+    model = SitePreparationEdge
+    extra = 1
+
+
+@admin.register(SitePreparation)
+class SitePreparationAdmin(admin.ModelAdmin):
+    list_display = ("site", "organization", "code")
+    list_filter = ("site", "organization")
+    search_fields = ("site__code", "organization__code", "code")
+    inlines = [SitePreparationStepInline, SitePreparationEdgeInline]
 
 
 @admin.register(Organization)
