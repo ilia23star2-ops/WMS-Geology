@@ -63,7 +63,8 @@ class SiteSerializer(UuidIdempotentCreateMixin, serializers.ModelSerializer):
         model = Site
         fields = [
             "id", "uuid", "code", "name", "match_patterns",
-            "description", "sort_order", "is_active", "can_delete"
+            "description", "organizations", "research_types",
+            "is_active", "can_delete"
         ]
 
     def get_can_delete(self, obj) -> bool:

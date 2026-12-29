@@ -10,6 +10,7 @@
 
 import uuid
 
+from django.core.validators import RegexValidator
 from django.db import models
 
 
@@ -70,7 +71,13 @@ class Site(models.Model):
     code = models.CharField(
         max_length=50,
         unique=True,
-        help_text="Код участка: TST, СЕВ.",
+        validators=[
+            RegexValidator(
+                r"^[A-Za-zА-Яа-яЁё0-9-]+\Z",
+                "Код участка: только буквы, цифры и дефис (например 12-Тест).",
+            )
+        ],
+        help_text="Код участка: 12-Тест — префикс перед номером Н/З.",
     )
     name = models.CharField(
         max_length=200,
@@ -85,13 +92,24 @@ class Site(models.Model):
         ),
     )
     description = models.TextField(blank=True, default="")
-    sort_order = models.IntegerField(default=100)
     is_active = models.BooleanField(default=True)
+    organizations = models.ManyToManyField(
+        "Organization",
+        blank=True,
+        related_name="sites",
+        help_text="Организации, работающие на участке (общий список).",
+    )
+    research_types = models.ManyToManyField(
+        "ResearchType",
+        blank=True,
+        related_name="sites",
+        help_text="Типы исследования, вероятные для участка (общий список).",
+    )
 
     class Meta:
         verbose_name = "Участок"
         verbose_name_plural = "Участки"
-        ordering = ["sort_order", "code"]
+        ordering = ["code"]
 
     def __str__(self) -> str:
         return f"{self.code} — {self.name}"

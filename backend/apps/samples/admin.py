@@ -16,10 +16,11 @@ class ResearchTypeAdmin(admin.ModelAdmin):
 
 @admin.register(Site)
 class SiteAdmin(admin.ModelAdmin):
-    list_display = ("code", "name", "sort_order", "is_active")
+    list_display = ("code", "name", "is_active")
     list_filter = ("is_active",)
     search_fields = ("code", "name")
-    ordering = ("sort_order", "code")
+    filter_horizontal = ("organizations", "research_types")
+    ordering = ("code",)
 
 
 @admin.register(Organization)
