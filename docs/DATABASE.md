@@ -590,3 +590,10 @@ RETURNED / CANCELLED / LOST`.
 - `OcrTask.floor_place` — FK на `storage.FloorPlace`, `on_delete=SET_NULL`, null/blank. Задача оцифровки может ссылаться на напольную стопку вместо ячейки.
 - Взаимоисключение cell / floor_place — на уровне API recognize (400 при обоих); constraint в модели не добавлен, legacy-строки без места допустимы.
 - Таблицы OCR отдельными таблицами в доке не описаны — хвост документарного долга (docs-debt).
+
+## Партии печати: цели топологии (print-batch-topology, 2026-12-30)
+
+**Миграция `labels/0003_printbatchitem_cell_printbatchitem_section_and_more`**:
+- `PrintBatchItem.container` — nullable (PROTECT сохранён); новые FK `cell` / `section` / `zone` / `zone_row` (PROTECT, null/blank).
+- CheckConstraint `print_batch_item_exactly_one_target`: ровно одна из пяти ссылок не NULL.
+- UniqueConstraint на каждую пару (batch, цель): container / cell / section / zone / zone_row.

@@ -4,17 +4,17 @@
 
 from rest_framework import serializers
 
-from apps.storage.models import Container
+from apps.storage.models import Cell, Container, Rack, Section, Zone, ZoneRow
 
 from .models import PrintBatch, PrintBatchItem
 
 
 class PrintBatchItemSerializer(serializers.ModelSerializer):
-    """Элемент партии печати. Тара read-only по номеру."""
+    """Элемент партии печати. Цель read-only: тара или топология."""
 
-    container_number = serializers.CharField(
-        source="container.container_number", read_only=True,
-    )
+    container_number = serializers.SerializerMethodField()
+    target_type = serializers.CharField(read_only=True)
+    target_label = serializers.CharField(read_only=True)
 
     class Meta:
         model = PrintBatchItem
@@ -22,10 +22,20 @@ class PrintBatchItemSerializer(serializers.ModelSerializer):
             "id",
             "container",
             "container_number",
+            "cell",
+            "section",
+            "zone",
+            "zone_row",
+            "target_type",
+            "target_label",
             "position",
             "created_at",
         ]
         read_only_fields = ["created_at"]
+
+    def get_container_number(self, obj):
+        # print-batch-topology: у целей топологии container = NULL.
+        return obj.container.container_number if obj.container_id else None
 
 
 class PrintBatchSerializer(serializers.ModelSerializer):
@@ -108,3 +118,97 @@ class AddContainersSerializer(serializers.Serializer):
                 f"Тары не найдены: {missing}."
             )
         return value
+
+
+class AddTargetsSerializer(serializers.Serializer):
+    """
+    Входной сериализатор для action `add-targets` (print-batch-topology).
+
+    Цели топологии: стеллажи раскрываются в активные ячейки,
+    списки дедуплицируются. Повторы с уже добавленными в партию
+    пропускаются на уровне view (идемпотентное добавление).
+    """
+
+    rack_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1),
+        required=False, default=list,
+        help_text="Стеллажи: раскрываются во все активные ячейки.",
+    )
+    cell_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1),
+        required=False, default=list,
+        help_text="Ячейки (QR).",
+    )
+    section_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1),
+        required=False, default=list,
+        help_text="Секции (QR).",
+    )
+    zone_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1),
+        required=False, default=list,
+        help_text="Зоны напольного хранения (QR).",
+    )
+    zone_row_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1),
+        required=False, default=list,
+        help_text="Ряды зон (QR).",
+    )
+
+    def validate(self, data):
+        lists = {
+            key: list(dict.fromkeys(data.get(key) or []))
+            for key in (
+                "rack_ids", "cell_ids", "section_ids",
+                "zone_ids", "zone_row_ids",
+            )
+        }
+        if not any(lists.values()):
+            raise serializers.ValidationError(
+                "Укажите хотя бы один список: rack_ids, cell_ids, "
+                "section_ids, zone_ids, zone_row_ids."
+            )
+
+        checks = (
+            ("rack_ids", Rack, "Стеллажи"),
+            ("cell_ids", Cell, "Ячейки"),
+            ("section_ids", Section, "Секции"),
+            ("zone_ids", Zone, "Зоны"),
+            ("zone_row_ids", ZoneRow, "Ряды"),
+        )
+        for key, model, label in checks:
+            ids = lists[key]
+            if not ids:
+                continue
+            existing = set(
+                model.objects.filter(pk__in=ids).values_list("id", flat=True)
+            )
+            missing = sorted(set(ids) - existing)
+            if missing:
+                raise serializers.ValidationError(
+                    f"{label} не найдены: {missing}."
+                )
+
+        # Раскрытие стеллажей: активные ячейки, порядок по адресу.
+        rack_cells = []
+        if lists["rack_ids"]:
+            rack_cells = list(
+                Cell.objects
+                .filter(
+                    tier__section__rack_id__in=lists["rack_ids"],
+                    is_active=True,
+                )
+                .order_by("full_address")
+                .values_list("id", flat=True)
+            )
+        merged = list(dict.fromkeys(rack_cells + lists["cell_ids"]))
+        if (
+            lists["rack_ids"] and not merged
+            and not (lists["section_ids"] or lists["zone_ids"]
+                     or lists["zone_row_ids"])
+        ):
+            raise serializers.ValidationError(
+                "В выбранных стеллажах нет активных ячеек."
+            )
+        lists["cell_ids"] = merged
+        return lists

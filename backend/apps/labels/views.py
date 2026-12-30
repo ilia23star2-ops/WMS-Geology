@@ -23,9 +23,11 @@ from .services.label_service import (
     render_batch_qr_pdf,
 )
 from .services.print_batch_service import generate_batch_number
+from .services.batch_pdf import render_mixed_qr_pdf
+from .views_targets import PrintBatchTargetsMixin
 
 
-class PrintBatchViewSet(viewsets.ModelViewSet):
+class PrintBatchViewSet(PrintBatchTargetsMixin, viewsets.ModelViewSet):
     """
     CRUD для партий печати (корзины этикеток).
     """
@@ -229,6 +231,12 @@ class PrintBatchViewSet(viewsets.ModelViewSet):
         """
         batch = self.get_object()
 
+        if (batch.print_type == PrintBatch.PRINT_TYPE_LABELS
+                and batch.items.filter(container__isnull=True).exists()):
+            return Response(
+                {"error": "Топология печатается только в типе «Только QR». Смените print_type или уберите цели топологии."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         if batch.status == PrintBatch.STATUS_CANCELLED:
             return Response(
                 {"error": "Нельзя скачать PDF отменённой партии."},
@@ -284,6 +292,12 @@ class PrintBatchViewSet(viewsets.ModelViewSet):
         """
         batch = self.get_object()
 
+        if (batch.print_type == PrintBatch.PRINT_TYPE_LABELS
+                and batch.items.filter(container__isnull=True).exists()):
+            return Response(
+                {"error": "Топология печатается только в типе «Только QR». Смените print_type или уберите цели топологии."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         if batch.status != PrintBatch.STATUS_READY:
             return Response(
                 {"error": "Пометить напечатанной можно только READY."},
@@ -336,7 +350,10 @@ class PrintBatchViewSet(viewsets.ModelViewSet):
     def _render_pdf(batch: PrintBatch):
         """Рендерит PDF партии по `print_type`."""
         if batch.print_type == PrintBatch.PRINT_TYPE_QR_ONLY:
-            buf = render_batch_qr_pdf(batch)
+            if batch.items.filter(container__isnull=True).exists():
+                buf = render_mixed_qr_pdf(batch)
+            else:
+                buf = render_batch_qr_pdf(batch)
         else:
             buf = render_batch_labels_pdf(batch)
         pages = count_pdf_pages(buf.getvalue())

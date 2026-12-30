@@ -12,6 +12,9 @@ PDF-рендер QR-кодов для объектов топологии (Secti
 
 Шрифт — `DejaVuSans.ttf` (тот же, что в этикетках).
 QR-картинка — `qr_service.generate_qr_png`.
+
+print-batch-topology: `draw_topology_qr_pages` рисует в переданный
+FPDF — для смешанных партий печати (тара + топология в одном PDF).
 """
 
 from io import BytesIO
@@ -86,27 +89,19 @@ def _draw_item(
     )
 
 
-def render_topology_qr_pdf(
-    items: list[dict],
-) -> BytesIO:
+def draw_topology_qr_pages(pdf: FPDF, items: list[dict]) -> None:
     """
-    Рендерит PDF с QR-кодами объектов топологии.
+    Рисует страницы QR-сетки топологии в переданный FPDF.
 
-    :param items: список словарей
-        `{"type": "SECTION" | "CELL", "id": <int>, "address": <str>}`.
-        Для `CELL` адрес — обычно `full_address`; для `SECTION` —
-        собранный из комнаты/стеллажа/секции.
-    :returns: `BytesIO` с PDF (указатель в начале).
+    print-batch-topology: для смешанных партий (сначала страницы тар,
+    затем эти страницы). Шрифт регистрируется, если ещё не добавлен.
+    Пустой список — ничего не рисует.
     """
-    _check_font()
-
-    pdf = FPDF(orientation="P", unit="mm", format=(A4_W_MM, A4_H_MM))
-    pdf.set_auto_page_break(auto=False)
-    pdf.add_font("main", "", str(FONT_PATH))
-
     if not items:
-        pdf.add_page()
-        return BytesIO(bytes(pdf.output()))
+        return
+    _check_font()
+    if "main" not in pdf.fonts:
+        pdf.add_font("main", "", str(FONT_PATH))
 
     for page_start in range(0, len(items), PER_PAGE):
         page_items = items[page_start:page_start + PER_PAGE]
@@ -121,4 +116,29 @@ def render_topology_qr_pdf(
             payload = make_payload(item["type"], item["id"])
             _draw_item(pdf, x, y, payload, item.get("address", ""))
 
+
+def render_topology_qr_pdf(
+    items: list[dict],
+) -> BytesIO:
+    """
+    Рендерит PDF с QR-кодами объектов топологии.
+
+    :param items: список словарей
+        `{"type": "SECTION" | "CELL" | "ZONE" | "ZONE_ROW", "id": <int>,
+        "address": <str>}`.
+        Для `CELL` адрес — обычно `full_address`; для `SECTION` —
+        собранный из комнаты/стеллажа/секции.
+    :returns: `BytesIO` с PDF (указатель в начале).
+    """
+    _check_font()
+
+    pdf = FPDF(orientation="P", unit="mm", format=(A4_W_MM, A4_H_MM))
+    pdf.set_auto_page_break(auto=False)
+    pdf.add_font("main", "", str(FONT_PATH))
+
+    if not items:
+        pdf.add_page()
+        return BytesIO(bytes(pdf.output()))
+
+    draw_topology_qr_pages(pdf, items)
     return BytesIO(bytes(pdf.output()))

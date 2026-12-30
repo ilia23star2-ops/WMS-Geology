@@ -810,3 +810,13 @@ RBAC: IsAuthenticated на всех трёх. Мобилка endpoint не ис�
 - Размещение в стопку: уровень = max(floor_level)+1, floor_room из стопки, статус ACTIVE, аудит PLACE; в аудите approve + placed_to_floor_place_id.
 - Ответ задачи: новые поля `floor_place` (int|null) и `floor_place_address` (str|null).
 - Мобилка: пикер «Стеллаж / Напольное» (Зона → Ряд → Стопка из scheme зоны); удаление записи из сессии с подтверждением.
+
+## Партии печати: цели топологии (print-batch-topology, 2026-12-30)
+
+- `POST /api/v1/labels/print-batches/{id}/add-targets/` — только DRAFT. Тело: `rack_ids` / `cell_ids` / `section_ids` / `zone_ids` / `zone_row_ids` (хотя бы один непустой список).
+- `rack_ids` раскрывается сервером во все активные ячейки стеллажа (порядок по full_address); списки дедуплицируются.
+- Идемпотентно: уже добавленные цели пропускаются; ответ = партия + `added` / `skipped`.
+- `POST /api/v1/labels/print-batches/{id}/remove-target/` — тело `{item_id}`; только DRAFT; 404 если элемента нет в партии; 400 без item_id.
+- Элемент партии: `container` теперь nullable; новые поля `cell` / `section` / `zone` / `zone_row`, `target_type` (CONTAINER/CELL/SECTION/ZONE/ZONE_ROW), `target_label` (адрес/номер); `container_number` = null у целей топологии.
+- PDF: `QR_ONLY` со смешанными целями — страницы QR тар, затем страницы топологии (сетка 2×3, QR 65 мм + адрес). `LABELS` с целями топологии → 400 «Только QR» (pdf и mark-printed).
+- 400: пустые списки, несуществующие id, не-DRAFT; в стеллажах нет активных ячеек и других целей нет.
