@@ -801,3 +801,12 @@ RBAC: IsAuthenticated на всех трёх. Мобилка endpoint не ис�
 - [ocr: approve — скип существующих (3.x-migration, 2026-12-14)](#ocr-approve-скип-существующих-3x-migration-2026-12-14)
 - [Виды подготовки участка (SitePreparations)](#виды-подготовки-участка-sitepreparations)
 - [ocr: char-rules — выученные правила (learned-ui, 2026-12-21)](#ocr-char-rules-выученные-правила-learned-ui-2026-12-21)
+
+## OCR: напольное хранение (cell-manual-floor, 2026-12-30)
+
+- `POST /api/v1/ocr/recognize/`: новое опциональное поле `floor_place_id` (int) — напольная стопка вместо ячейки. Вместе с `cell_id` → 400; не число → 400; несуществующий id → 400.
+- Автоимя пакета: без `name` и с `floor_place_id` — адрес стопки «Комната / Z1 / ряд R1 / место 5» + дата.
+- `POST /api/v1/ocr/tasks/{id}/approve/`: новое опциональное поле `floor_place_id`. Приоритет места: payload.cell_id > payload.floor_place_id > task.floor_place_id > task.cell_id > batch.cell_id; оба в payload → 400.
+- Размещение в стопку: уровень = max(floor_level)+1, floor_room из стопки, статус ACTIVE, аудит PLACE; в аудите approve + placed_to_floor_place_id.
+- Ответ задачи: новые поля `floor_place` (int|null) и `floor_place_address` (str|null).
+- Мобилка: пикер «Стеллаж / Напольное» (Зона → Ряд → Стопка из scheme зоны); удаление записи из сессии с подтверждением.

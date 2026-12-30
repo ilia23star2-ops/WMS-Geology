@@ -111,7 +111,7 @@ def test_approve_with_batch_cell(
 
     mock_fill.side_effect = _fake_fill
 
-    def fake_place(container_ids, cell_id, floor_room_id, user):
+    def fake_place(container_ids, cell_id, floor_room_id, user, floor_place_id=None):  # cell-manual-floor: новый kwarg
         Container.objects.filter(pk__in=container_ids).update(
             status=Container.STATUS_ACTIVE,
         )
@@ -146,7 +146,7 @@ def test_approve_payload_cell_overrides_batch(
 
     mock_fill.side_effect = _fake_fill
 
-    def fake_place(container_ids, cell_id, floor_room_id, user):
+    def fake_place(container_ids, cell_id, floor_room_id, user, floor_place_id=None):  # cell-manual-floor: новый kwarg
         Container.objects.filter(pk__in=container_ids).update(
             status=Container.STATUS_ACTIVE,
         )

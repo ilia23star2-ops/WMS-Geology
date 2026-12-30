@@ -23,12 +23,15 @@ class OcrService {
   Future<OcrRecognizeResult> recognize({
     required String imagePath,
     int? cellId,
+    int? floorPlaceId,
     int? batchId,
     String? name,
     List<Map<String, dynamic>>? zones,
   }) async {
     final fields = <String, dynamic>{};
     if (cellId != null) fields['cell_id'] = cellId.toString();
+    // cell-manual-floor: напольная стопка вместо ячейки.
+    if (floorPlaceId != null) fields['floor_place_id'] = floorPlaceId.toString();
     if (batchId != null) fields['batch_id'] = batchId.toString();
     final trimmedName = name?.trim();
     if (batchId == null && trimmedName != null && trimmedName.isNotEmpty) {

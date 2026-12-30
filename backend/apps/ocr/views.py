@@ -162,6 +162,28 @@ class OcrRecognizeView(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
+        # cell-manual-floor: floor_place_id — напольная стопка вместо ячейки.
+        floor_place_id = request.data.get('floor_place_id')
+        if floor_place_id is not None:
+            try:
+                floor_place_id = int(floor_place_id)
+            except (ValueError, TypeError):
+                return Response(
+                    {'error': 'floor_place_id должен быть числом'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if cell_id is not None:
+                return Response(
+                    {'error': 'Передайте только одно: cell_id или floor_place_id.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            from apps.storage.models import FloorPlace
+            if not FloorPlace.objects.filter(id=floor_place_id).exists():
+                return Response(
+                    {'error': 'Место на полу не найдено: ' + str(floor_place_id)},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
         batch_id = request.data.get('batch_id')
         if batch_id:
             try:
@@ -184,9 +206,12 @@ class OcrRecognizeView(APIView):
                 from apps.storage.models import Cell
                 from .services.batch_name import make_batch_name
                 addr = Cell.objects.filter(id=cell_id).values_list('full_address', flat=True).first() if cell_id else None
+                if not addr and floor_place_id:
+                    from apps.storage.models import FloorPlace
+                    addr = str(FloorPlace.objects.filter(id=floor_place_id).first() or '')
                 batch.name = make_batch_name(addr)
             batch.save(update_fields=['name'])
-        task = OcrTask.objects.create(batch=batch, image=image_file, cell_id=cell_id)
+        task = OcrTask.objects.create(batch=batch, image=image_file, cell_id=cell_id, floor_place_id=floor_place_id)
         if zones is not None:
             task.zones = zones
             task.save(update_fields=['zones'])

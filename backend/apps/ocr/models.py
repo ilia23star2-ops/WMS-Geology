@@ -67,6 +67,11 @@ class OcrTask(models.Model):
         verbose_name='Ячейка (6e-1a)',
         help_text='Из мобилки: оператор выбрал ячейку перед фото. Approve → Pallet + ACTIVE.',
     )
+    floor_place = models.ForeignKey(
+        'storage.FloorPlace', on_delete=models.SET_NULL, null=True, blank=True,
+        verbose_name='Место на полу (cell-manual-floor)',
+        help_text='Напольное хранение: оператор выбрал стопку вместо ячейки.',
+    )
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='PENDING', verbose_name='Статус')
     raw_ocr_data = models.JSONField(null=True, blank=True, verbose_name='Сырые данные OCR')
     reviewed_data = models.JSONField(null=True, blank=True, verbose_name='Подтвержденные данные')

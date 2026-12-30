@@ -27,7 +27,7 @@ def approve_task(task, payload, user):
     fill_container_with_samples. Если есть cell_id — размещает через
     bulk_place_containers → Container.ACTIVE.
 
-    Приоритет cell_id: payload.cell_id > task.cell_id > task.batch.cell_id > None.
+    Приоритет: payload.cell_id > payload.floor_place_id > task.floor_place_id > task.cell_id > batch.cell_id.
 
     Возвращает dict {container_id, samples_created, batch_completed}.
     """
@@ -40,12 +40,20 @@ def approve_task(task, payload, user):
     except ContainerType.DoesNotExist:
         raise ValueError(f'Тип тары #{container_type_id} не найден.')
 
-    # c-6e-1a: priority payload > task > batch.
-    cell_id = payload.get('cell_id')
-    if not cell_id:
-        cell_id = task.cell_id
-    if not cell_id and task.batch:
-        cell_id = task.batch.cell_id
+    # cell-manual-floor: приоритет payload.cell > payload.floor > task.floor > task.cell > batch.cell.
+    payload_cell = payload.get('cell_id')
+    payload_floor = payload.get('floor_place_id')
+    if payload_cell and payload_floor:
+        raise ValueError('Укажите только одно: cell_id или floor_place_id.')
+    if payload_cell:
+        cell_id, floor_place_id = payload_cell, None
+    elif payload_floor:
+        cell_id, floor_place_id = None, payload_floor
+    elif task.floor_place_id:
+        cell_id, floor_place_id = None, task.floor_place_id
+    else:
+        cell_id = task.cell_id or (task.batch.cell_id if task.batch else None)
+        floor_place_id = None
 
     with transaction.atomic():
         container = Container.objects.create(
@@ -87,11 +95,12 @@ def approve_task(task, payload, user):
             'draft_work_order_coded', 'draft_work_order_incoming',
         ])
 
-        if cell_id:
+        if cell_id or floor_place_id:
             result, error = bulk_place_containers(
                 container_ids=[container.pk],
                 cell_id=cell_id,
                 floor_room_id=None,
+                floor_place_id=floor_place_id,
                 user=user,
             )
             if error:
@@ -126,6 +135,7 @@ def approve_task(task, payload, user):
                 'source': 'ocr_approve',
                 'ocr_task_id': task.pk,
                 'placed_to_cell_id': cell_id,
+                'placed_to_floor_place_id': floor_place_id,
             },
         )
 
