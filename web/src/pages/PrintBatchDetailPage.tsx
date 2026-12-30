@@ -1,5 +1,8 @@
 /**
  * Детали партии печати.
+ *
+ * print-batch-topology: цели топологии (ячейки/секции/зоны/ряды)
+ * наравне с тарой; удаление любого элемента через remove-target.
  */
 import { useState } from "react";
 import {
@@ -31,9 +34,11 @@ import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { useNavigate, useParams } from "react-router-dom";
 
 import AddContainersDialog from "../components/AddContainersDialog";
+import AddTargetsDialog from "../components/AddTargetsDialog";
 import {
     PRINT_BATCH_STATUS_LABELS,
     PRINT_TYPE_LABELS,
+    TARGET_TYPE_LABELS,
     downloadBatchPdf,
     useAddContainers,
     useCancelBatch,
@@ -41,7 +46,7 @@ import {
     useMarkPrinted,
     useMarkReady,
     usePrintBatch,
-    useRemoveContainer,
+    useRemoveTarget,
     useUpdatePrintBatch,
     type PrintBatchItem,
     type PrintBatchStatus,
@@ -64,7 +69,9 @@ export default function PrintBatchDetailPage() {
 
     const { data, isLoading, isError } = usePrintBatch(batchId);
     const [dialogOpen, setDialogOpen] = useState(false);
+    const [targetsOpen, setTargetsOpen] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
     // Для редактирования названия
     const [editNameOpen, setEditNameOpen] = useState(false);
@@ -72,7 +79,7 @@ export default function PrintBatchDetailPage() {
     const updateNameMutation = useUpdatePrintBatch(batchId ?? 0);
 
     const addMutation = useAddContainers(batchId ?? 0);
-    const removeMutation = useRemoveContainer(batchId ?? 0);
+    const removeTargetMutation = useRemoveTarget(batchId ?? 0);
     const markReadyMutation = useMarkReady(batchId ?? 0);
     const cancelMutation = useCancelBatch(batchId ?? 0);
     const markPrintedMutation = useMarkPrinted(batchId ?? 0);
@@ -129,11 +136,12 @@ export default function PrintBatchDetailPage() {
         }
     }
 
-    async function handleRemove(containerId: number) {
+    // print-batch-topology: удаление любого элемента по item_id.
+    async function handleRemove(itemId: number) {
         try {
-            await removeMutation.mutateAsync(containerId);
+            await removeTargetMutation.mutateAsync(itemId);
         } catch {
-            setError("Не удалось убрать тару.");
+            setError("Не удалось убрать элемент из партии.");
         }
     }
 
@@ -173,6 +181,7 @@ export default function PrintBatchDetailPage() {
     const isCancelled = data.status === "CANCELLED";
 
     const isDeleting = deleteMutation.isPending;
+    const isLabels = data.print_type === "LABELS";
 
     const itemColumns: GridColDef<PrintBatchItem>[] = [
         {
@@ -181,10 +190,22 @@ export default function PrintBatchDetailPage() {
             width: 70,
         },
         {
-            field: "container_number",
-            headerName: "Тара",
+            field: "target_type",
+            headerName: "Тип",
+            width: 110,
+            renderCell: (params) => (
+                <Chip
+                    size="small"
+                    label={TARGET_TYPE_LABELS[params.row.target_type] ?? params.row.target_type}
+                    color={params.row.target_type === "CONTAINER" ? "default" : "info"}
+                />
+            ),
+        },
+        {
+            field: "target_label",
+            headerName: "Элемент",
             flex: 1,
-            minWidth: 140,
+            minWidth: 200,
         },
         ...(isDraft
             ? [
@@ -199,8 +220,8 @@ export default function PrintBatchDetailPage() {
                         <Tooltip title="Убрать из партии">
                             <IconButton
                                 size="small"
-                                onClick={() => void handleRemove(params.row.container)}
-                                disabled={removeMutation.isPending}
+                                onClick={() => void handleRemove(params.row.id)}
+                                disabled={removeTargetMutation.isPending}
                             >
                                 <DeleteIcon fontSize="small" />
                             </IconButton>
@@ -250,7 +271,7 @@ export default function PrintBatchDetailPage() {
                             Тип печати: <b>{PRINT_TYPE_LABELS[data.print_type]}</b>
                         </Typography>
                         <Typography variant="body1">
-                            Тар в партии: <b>{data.total_items}</b>. Листов A4:{" "}
+                            Элементов в партии: <b>{data.total_items}</b>. Листов A4:{" "}
                             <b>{data.total_pages || "—"}</b>.
                         </Typography>
                         {data.created_by_username && (
@@ -277,6 +298,18 @@ export default function PrintBatchDetailPage() {
                     >
                         Добавить тары
                     </Button>
+                    <Tooltip title={isLabels ? "Топология печатается только в типе «Только QR»" : ""}>
+                        <span>
+                            <Button
+                                variant="outlined"
+                                startIcon={<AddIcon />}
+                                disabled={isLabels}
+                                onClick={() => setTargetsOpen(true)}
+                            >
+                                Добавить топологию
+                            </Button>
+                        </span>
+                    </Tooltip>
                     <Button
                         variant="contained"
                         color="success"
@@ -385,7 +418,7 @@ export default function PrintBatchDetailPage() {
             {batchId !== undefined && (
                 <AddContainersDialog
                     open={dialogOpen}
-                    excludedContainerIds={data.items.map((it) => it.container)}
+                    excludedContainerIds={data.items.flatMap((it) => (it.container === null ? [] : [it.container]))}
                     onClose={() => setDialogOpen(false)}
                     onConfirm={async (ids, force) => {
                         await addMutation.mutateAsync({
@@ -394,6 +427,20 @@ export default function PrintBatchDetailPage() {
                         });
                     }}
                     isSubmitting={addMutation.isPending}
+                />
+            )}
+
+            {batchId !== undefined && (
+                <AddTargetsDialog
+                    open={targetsOpen}
+                    batchId={batchId}
+                    onClose={() => setTargetsOpen(false)}
+                    onSuccess={(result) =>
+                        setSuccessMsg(
+                            `Добавлено: ${result.added}` +
+                            (result.skipped > 0 ? ` · уже в партии: ${result.skipped}` : ""),
+                        )
+                    }
                 />
             )}
 
@@ -426,6 +473,15 @@ export default function PrintBatchDetailPage() {
                     autoHideDuration={6000}
                     onClose={() => setError(null)}
                     message={error}
+                />
+            )}
+
+            {successMsg && (
+                <Snackbar
+                    open
+                    autoHideDuration={6000}
+                    onClose={() => setSuccessMsg(null)}
+                    message={successMsg}
                 />
             )}
         </Box>
