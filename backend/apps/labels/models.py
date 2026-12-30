@@ -97,9 +97,25 @@ class PrintBatch(models.Model):
         return self.batch_number
 
 
+def _exactly_one_target_q() -> models.Q:
+    """Q-условие: ровно одна из пяти целей не NULL (print-batch-topology)."""
+    targets = ("container", "cell", "section", "zone", "zone_row")
+    combos = []
+    for i, name in enumerate(targets):
+        kwargs = {f"{t}__isnull": (j != i) for j, t in enumerate(targets)}
+        combos.append(models.Q(**kwargs))
+    condition = combos[0]
+    for extra in combos[1:]:
+        condition = condition | extra
+    return condition
+
+
 class PrintBatchItem(models.Model):
     """
-    Элемент партии печати — одна тара в корзине.
+    Элемент партии печати — одна цель в корзине.
+
+    print-batch-topology: цель — тара ИЛИ ячейка/секция/зона/ряд.
+    Ровно одна из пяти ссылок не NULL (constraint на уровне БД).
     """
 
     batch = models.ForeignKey(
@@ -110,11 +126,46 @@ class PrintBatchItem(models.Model):
     container = models.ForeignKey(
         "storage.Container",
         on_delete=models.PROTECT,
+        null=True,
+        blank=True,
         related_name="print_batch_items",
+        help_text="Тара; NULL — цель топологии (print-batch-topology).",
+    )
+    cell = models.ForeignKey(
+        "storage.Cell",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="print_batch_items",
+        help_text="Ячейка топологии (QR).",
+    )
+    section = models.ForeignKey(
+        "storage.Section",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="print_batch_items",
+        help_text="Секция топологии (QR).",
+    )
+    zone = models.ForeignKey(
+        "storage.Zone",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="print_batch_items",
+        help_text="Зона напольного хранения (QR).",
+    )
+    zone_row = models.ForeignKey(
+        "storage.ZoneRow",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="print_batch_items",
+        help_text="Ряд зоны напольного хранения (QR).",
     )
     position = models.IntegerField(
         default=0,
-        help_text="Порядок тары в партии (для стабильной раскладки).",
+        help_text="Порядок элементов в партии (для стабильной раскладки).",
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -127,7 +178,58 @@ class PrintBatchItem(models.Model):
                 fields=["batch", "container"],
                 name="print_batch_item_unique_batch_container",
             ),
+            models.UniqueConstraint(
+                fields=["batch", "cell"],
+                name="print_batch_item_unique_batch_cell",
+            ),
+            models.UniqueConstraint(
+                fields=["batch", "section"],
+                name="print_batch_item_unique_batch_section",
+            ),
+            models.UniqueConstraint(
+                fields=["batch", "zone"],
+                name="print_batch_item_unique_batch_zone",
+            ),
+            models.UniqueConstraint(
+                fields=["batch", "zone_row"],
+                name="print_batch_item_unique_batch_zone_row",
+            ),
+            models.CheckConstraint(
+                condition=_exactly_one_target_q(),
+                name="print_batch_item_exactly_one_target",
+            ),
         ]
 
+    @property
+    def target_type(self) -> str:
+        """Тип цели: CONTAINER / CELL / SECTION / ZONE / ZONE_ROW."""
+        if self.container_id:
+            return "CONTAINER"
+        if self.cell_id:
+            return "CELL"
+        if self.section_id:
+            return "SECTION"
+        if self.zone_id:
+            return "ZONE"
+        if self.zone_row_id:
+            return "ZONE_ROW"
+        return ""
+
+    @property
+    def target_label(self) -> str:
+        """Человекочитаемая подпись цели (адрес топологии / номер тары)."""
+        if self.container_id:
+            return self.container.container_number or f"Тара #{self.container_id}"
+        if self.cell_id:
+            return self.cell.full_address
+        if self.section_id:
+            s = self.section
+            return f"{s.rack.room.name} / {s.rack.code} / {s.code}"
+        if self.zone_id:
+            return str(self.zone)
+        if self.zone_row_id:
+            return str(self.zone_row)
+        return ""
+
     def __str__(self) -> str:
-        return f"{self.batch.batch_number} / {self.container.container_number}"
+        return f"{self.batch.batch_number} / {self.target_label}"
