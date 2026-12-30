@@ -19,6 +19,14 @@
 <!-- b:ctxlog -->
 ## [хроника: состояния из CONTEXT]
 
+<a id="p-cell-manual"></a>
+### ✅ 2026-12-30 — cell-manual: пикер ячейки/стопки, удаление записи, floor_place в OCR
+
+- **Источник:** мерж e3d9cb2, device-check «норм» 2026-12-30.
+- **Что сделано:** пикер 5 каскадов + тумблер «Напольное» (Зона→Ряд→Стопка); удаление записи сессии с подтверждением; recognize/approve принимают floor_place_id (ocr 0008), уровень стопки max+1; API.md/DATABASE.md дополнены.
+- **Метрики:** ocr+storage 510 passed (+10), mobile 616 (+13), analyze 0/0.
+- **Хвост:** таблицы OCR не описаны в DATABASE.md → docs-debt.
+
 ## Текущее состояние (2026-12-02)
 - Серия feature/3.x-migration; зонные пачки закрыты (zones-stack-ui, zones-stack-interact, floor-sample-status).
 - Следующая: topology-ocr-create, затем mobile-cell-container-view, topology-locate, zones-mobile.
