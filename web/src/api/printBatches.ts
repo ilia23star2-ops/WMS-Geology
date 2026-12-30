@@ -26,10 +26,33 @@ export const PRINT_BATCH_STATUS_LABELS: Record<PrintBatchStatus, string> = {
     CANCELLED: "Отменён",
 };
 
+// print-batch-topology: тип цели элемента партии.
+export type PrintTargetType =
+    | "CONTAINER"
+    | "CELL"
+    | "SECTION"
+    | "ZONE"
+    | "ZONE_ROW";
+
+export const TARGET_TYPE_LABELS: Record<PrintTargetType, string> = {
+    CONTAINER: "Тара",
+    CELL: "Ячейка",
+    SECTION: "Секция",
+    ZONE: "Зона",
+    ZONE_ROW: "Ряд",
+};
+
 export interface PrintBatchItem {
     id: number;
-    container: number;
-    container_number: string;
+    // print-batch-topology: container = null у целей топологии.
+    container: number | null;
+    container_number: string | null;
+    cell: number | null;
+    section: number | null;
+    zone: number | null;
+    zone_row: number | null;
+    target_type: PrintTargetType;
+    target_label: string;
     position: number;
     created_at: string;
 }
@@ -186,6 +209,56 @@ export function useRemoveContainer(batchId: number) {
         },
         onSuccess: () => {
             void qc.invalidateQueries({ queryKey: ["print-batch", batchId] });
+            void qc.invalidateQueries({ queryKey: ["print-batches"] });
+        },
+    });
+}
+
+// ------------------------------------------------------------
+// print-batch-topology: цели топологии
+// ------------------------------------------------------------
+export interface AddTargetsPayload {
+    rack_ids?: number[];
+    cell_ids?: number[];
+    section_ids?: number[];
+    zone_ids?: number[];
+    zone_row_ids?: number[];
+}
+
+export interface AddTargetsResult extends PrintBatch {
+    added: number;
+    skipped: number;
+}
+
+export function useAddTargets(batchId: number) {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: async (payload: AddTargetsPayload) => {
+            const { data } = await apiClient.post<AddTargetsResult>(
+                `/labels/print-batches/${batchId}/add-targets/`,
+                payload,
+            );
+            return data;
+        },
+        onSuccess: (data) => {
+            qc.setQueryData(["print-batch", batchId], data);
+            void qc.invalidateQueries({ queryKey: ["print-batches"] });
+        },
+    });
+}
+
+export function useRemoveTarget(batchId: number) {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: async (itemId: number) => {
+            const { data } = await apiClient.post<PrintBatch>(
+                `/labels/print-batches/${batchId}/remove-target/`,
+                { item_id: itemId },
+            );
+            return data;
+        },
+        onSuccess: (data) => {
+            qc.setQueryData(["print-batch", batchId], data);
             void qc.invalidateQueries({ queryKey: ["print-batches"] });
         },
     });

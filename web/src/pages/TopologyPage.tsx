@@ -40,9 +40,6 @@ import PrintIcon from "@mui/icons-material/Print";
 import QrCode2Icon from "@mui/icons-material/QrCode2";
 
 import {
-    downloadCellQrPdf,
-    downloadCellsBatchQrPdf,
-    downloadSectionQrPdf,
     useCells,
     useDeleteCell,
     useDeleteRack,
@@ -59,7 +56,6 @@ import {
     useSection,
     useRack,
     type Cell,
-    type QrBatchItem,
     type Rack,
     type Room,
     type Section,
@@ -81,6 +77,7 @@ import { useZones, useZoneRows, useZoneScheme, useDeleteZone, useDeleteZoneRow, 
 import ZoneEntityDialog, { type ZoneDialogState } from "../components/ZoneEntityDialog";
 import CreateNodeDialog, { type CreateNodeRoom } from "../components/CreateNodeDialog";
 import PlaceCardDialog from "../components/PlaceCardDialog";
+import TopologyPrintDialog, { type TopologyPrintRequest } from "../components/TopologyPrintDialog";
 
 function extractError(err: unknown): string | null {
     const anyErr = err as {
@@ -145,6 +142,7 @@ export default function TopologyPage() {
     const [zoneDialog, setZoneDialog] = useState<ZoneDialogState | null>(null);
     const [createNode, setCreateNode] = useState<CreateNodeRoom | null>(null);
     const [placeCard, setPlaceCard] = useState<{ zoneId: number; placeId: number } | null>(null);
+    const [printRequest, setPrintRequest] = useState<TopologyPrintRequest | null>(null);
     const deleteZone = useDeleteZone();
     const deleteRow = useDeleteZoneRow();
     const deletePlace = useDeleteFloorPlace();
@@ -454,23 +452,17 @@ export default function TopologyPage() {
         }
     }
 
-    async function handleSectionQr(section: Section) {
-        try { await downloadSectionQrPdf(section.id); }
-        catch { setError(`Не удалось открыть QR секции «${section.code}».`); }
+    function handleSectionQr(section: Section) {
+        setPrintRequest({ kind: "section", sectionId: section.id, sectionCode: section.code });
     }
 
-    async function handleCellQr(cell: Cell) {
-        try { await downloadCellQrPdf(cell.id); }
-        catch { setError(`Не удалось открыть QR ячейки «${cell.code}».`); }
+    function handleCellQr(cell: Cell) {
+        setPrintRequest({ kind: "cells", cellIds: [cell.id], label: `Ячейка ${cell.code}` });
     }
 
-    async function handleBatchQr() {
+    function handleBatchQr() {
         if (selectedCellIds.length === 0) return;
-        const items: QrBatchItem[] = selectedCellIds.map((id) => ({ type: "CELL", id }));
-        try {
-            await downloadCellsBatchQrPdf(items);
-            setCellSelection(new Set());
-        } catch { setError("Не удалось сформировать PDF с QR."); }
+        setPrintRequest({ kind: "cells", cellIds: selectedCellIds, label: `Выбрано ячеек: ${selectedCellIds.length}` });
     }
 
     function TreeNode({
@@ -866,6 +858,11 @@ export default function TopologyPage() {
                 }}
             />
 
+            <TopologyPrintDialog
+                request={printRequest}
+                onClose={() => setPrintRequest(null)}
+                onSuccess={(msg) => { setPrintRequest(null); setCellSelection(new Set()); setMessage(msg); }}
+            />
             <Snackbar open={message !== null} autoHideDuration={6000} onClose={() => setMessage(null)} message={message ?? ""} />
         </Box>
     );

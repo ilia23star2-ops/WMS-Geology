@@ -118,8 +118,8 @@ export default function PrintBatchesPage() {
         },
         {
             field: "total_items",
-            headerName: "Тар",
-            width: 90,
+            headerName: "Элементов",
+            width: 110,
             type: "number",
         },
         {
