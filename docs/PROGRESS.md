@@ -19,6 +19,14 @@
 <!-- b:ctxlog -->
 ## [хроника: состояния из CONTEXT]
 
+<a id="p-print-topology-p1"></a>
+### ✅ 2026-12-30 — print-batch-topology П1 (backend): цели топологии в партиях печати
+
+- **Источник:** мерж b3e02df; решение 1.163; smoke ALL OK (стеллаж → 144 ячейки, PDF 24 стр.).
+- **Что сделано:** labels 0003 (container nullable + FK cell/section/zone/zone_row, constraint «ровно одна цель», уникальности); add-targets идемпотентный + раскрытие стеллажа в активные ячейки; remove-target; смешанный QR PDF (batch_pdf.py); LABELS+топология → 400.
+- **Метрики:** labels 117→140 (+23), storage 243 без регрессий; гейт 383 passed.
+- **Дальше:** П2 web (диалог выбора целей), П3 mobile.
+
 <a id="p-cell-manual"></a>
 ### ✅ 2026-12-30 — cell-manual: пикер ячейки/стопки, удаление записи, floor_place в OCR
 
