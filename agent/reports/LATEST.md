@@ -1,12 +1,12 @@
 # Отчёт CI
 
-- run: 52717718494
+- run: 52718903423
 - ветка: feature/3.x-migration
 
 | Job | Статус | Упавшие шаги |
 |---|---|---|
-| Docs lint | success | — |
+| Backend (Django) | success | — |
 | Web (React) | success | — |
 | Mobile (Flutter) | success | — |
-| Backend (Django) | success | — |
+| Docs lint | success | — |
 | Report (agent) | in_progress | — |
