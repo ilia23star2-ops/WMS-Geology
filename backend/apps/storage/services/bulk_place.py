@@ -8,14 +8,20 @@
 - 400 — валидация (пустой container_ids, нет cell_id/floor_room_id);
 - 404 — не найдено (тары / ячейка / комната);
 - успех — аудит PLACE на каждую тару, sync_sample_status.
+
+cell-manual-floor: floor_place_id — напольная стопка (зона/ряд/место).
+Уровень = max занятый + 1; комната берётся из стопки. Параметр
+опциональный: старые вызовы (view, offline_import) его не шлют —
+поведение не меняется.
 """
 
 from django.db import transaction
+from django.db.models import Max
 
 from apps.samples.services import sync_sample_status_for_container
 from apps.users.services import log_audit
 
-from ..models import Cell, Container, Pallet, Room
+from ..models import Cell, Container, FloorPlace, Pallet, Room
 from .floor_gravity import collapse_floor_stack
 from .snapshot import container_snapshot
 
@@ -25,10 +31,12 @@ def bulk_place_containers(
     container_ids: list[int],
     cell_id: int | None = None,
     floor_room_id: int | None = None,
+    floor_place_id: int | None = None,
     user=None,
 ) -> tuple[dict | None, dict | None]:
     """
-    Разместить тары в ячейку (через поддон) или на пол в комнате.
+    Разместить тары в ячейку (через поддон), на пол в комнате
+    или в напольную стопку.
 
     :returns: `(result, error)`.
       - при успехе: `({"message": "...", "moved": N}, None)`.
@@ -36,9 +44,14 @@ def bulk_place_containers(
     """
     if not container_ids:
         return None, {"error": "Укажите container_ids.", "status": 400}
-    if not cell_id and not floor_room_id:
+    if not cell_id and not floor_room_id and not floor_place_id:
         return None, {
             "error": "Укажите cell_id или floor_room_id.",
+            "status": 400,
+        }
+    if cell_id and floor_place_id:
+        return None, {
+            "error": "Укажите только одно: cell_id или floor_place_id.",
             "status": 400,
         }
 
@@ -49,6 +62,7 @@ def bulk_place_containers(
     target_pallet = None
     target_cell = None
     target_room = None
+    target_place = None
     msg = ""
 
     if cell_id:
@@ -66,6 +80,18 @@ def bulk_place_containers(
             f"Успешно размещено в ячейку {target_cell.full_address}: "
             f"{len(containers)} тар."
         )
+    elif floor_place_id:
+        target_place = (
+            FloorPlace.objects.select_related("row__zone__room")
+            .filter(pk=floor_place_id).first()
+        )
+        if not target_place:
+            return None, {"error": "Место на полу не найдено.", "status": 404}
+        target_room = target_place.row.zone.room
+        msg = (
+            f"Успешно размещено в стопку {target_place}: "
+            f"{len(containers)} тар."
+        )
     else:
         target_room = Room.objects.filter(pk=floor_room_id).first()
         if not target_room:
@@ -77,6 +103,12 @@ def bulk_place_containers(
 
     moved = 0
     audit_user = user if (user and user.is_authenticated) else None
+    next_level = 0
+    if target_place:
+        next_level = (
+            Container.objects.filter(floor_place=target_place)
+            .aggregate(m=Max("floor_level"))["m"] or 0
+        )
 
     with transaction.atomic():
         for c in containers:
@@ -90,8 +122,13 @@ def bulk_place_containers(
                 c.pallet = None
                 c.floor_room = target_room
 
-            c.floor_place = None
-            c.floor_level = None
+            if target_place:
+                next_level += 1
+                c.floor_place = target_place
+                c.floor_level = next_level
+            else:
+                c.floor_place = None
+                c.floor_level = None
             c.status = Container.STATUS_ACTIVE
             c.save(update_fields=["pallet", "floor_room", "status", "floor_place", "floor_level"])
             collapse_floor_stack(old_place, old_level)

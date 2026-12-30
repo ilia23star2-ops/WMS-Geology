@@ -14,6 +14,7 @@ import '../providers/auth_provider.dart';
 import '../services/ocr_service.dart';
 import 'ocr_cell_screen.dart';
 import '../widgets/qr_cell_scanner.dart';
+import '../widgets/cell_picker_dialog.dart';
 
 class OcrSessionScreen extends StatefulWidget {
   const OcrSessionScreen({super.key});
@@ -142,11 +143,31 @@ class _OcrSessionScreenState extends State<OcrSessionScreen> {
                                   Text('${cell.photos.length} фото'),
                                 ],
                               ),
-                              trailing: FilledButton(
-                                onPressed: _isUploading
-                                    ? null
-                                    : () => _openCellInspection(context, cell),
-                                child: const Text('Осмотреть'),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  FilledButton(
+                                    onPressed: _isUploading
+                                        ? null
+                                        : () => _openCellInspection(
+                                            context,
+                                            cell,
+                                          ),
+                                    child: const Text('Осмотреть'),
+                                  ),
+                                  // mobile-cell-manual: убрать ячейку из сессии.
+                                  IconButton(
+                                    tooltip: 'Убрать ячейку из сессии',
+                                    icon: const Icon(Icons.delete_outline),
+                                    onPressed: _isUploading
+                                        ? null
+                                        : () => _confirmRemoveCell(
+                                            context,
+                                            session,
+                                            cell,
+                                          ),
+                                  ),
+                                ],
                               ),
                             ),
                           );
@@ -200,10 +221,15 @@ class _OcrSessionScreenState extends State<OcrSessionScreen> {
   }
 
   Future<void> _selectCell(BuildContext context, OcrSession session) async {
-    // TODO: открыть диалог выбора ячейки из списка
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Выбор ячейки из списка — в разработке')),
-    );
+    // cell-manual-floor: ячейка или напольная стопка.
+    final picked = await showCellPickerDialog(context);
+    if (picked == null || !context.mounted) return;
+    if (picked.isFloor) {
+      session.addFloorPlace(picked.floorPlaceId!, picked.floorAddress!);
+    } else {
+      final cell = picked.cell!;
+      session.addCell(cell.id, cell.fullAddress ?? cell.label);
+    }
   }
 
   Future<void> _scanQr(BuildContext context, OcrSession session) async {
@@ -233,6 +259,41 @@ class _OcrSessionScreenState extends State<OcrSessionScreen> {
     );
   }
 
+  /// mobile-cell-manual: убрать ячейку из сессии (с подтверждением).
+  ///
+  /// Фото ячейки удаляются локально; на сервер они не отправлялись.
+  Future<void> _confirmRemoveCell(
+    BuildContext context,
+    OcrSession session,
+    CellPhotos cell,
+  ) async {
+    final photoCount = cell.photos.length;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Убрать ячейку?'),
+        content: Text(
+          photoCount > 0
+              ? 'Ячейка ${cell.fullAddress} и фото ($photoCount шт.) будут убраны из сессии. На сервер они не отправлялись.'
+              : 'Ячейка ${cell.fullAddress} будет убрана из сессии.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Убрать'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      session.removeEntry(cell);
+    }
+  }
+
   /// 6e-a3: все фото сессии → один батч → статус SENT → очистка.
   ///
   /// Успешно отправленные фото удаляются сразу — при ошибке повтор
@@ -259,7 +320,8 @@ class _OcrSessionScreenState extends State<OcrSessionScreen> {
           );
           final result = await ocrService.recognize(
             imagePath: photo.path,
-            cellId: cell.cellId,
+            cellId: cell.isFloor ? null : cell.cellId,
+            floorPlaceId: cell.floorPlaceId,
             batchId: batchId,
             name: batchId == null ? session.batchName : null,
             zones: cell.zonesFor(photo.path).map((z) => z.toPayload()).toList(),

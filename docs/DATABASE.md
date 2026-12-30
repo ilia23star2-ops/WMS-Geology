@@ -583,3 +583,10 @@ RETURNED / CANCELLED / LOST`.
   - [offline-uuid-4в: UUID топологии](#offline-uuid-4в-uuid-топологии)
   - [offline-uuid-4г: оп-ид операции заполнения проб](#offline-uuid-4г-оп-ид-операции-заполнения-проб)
   - [offline-uuid-4д: UUID зон/рядов/стопок](#offline-uuid-4д-uuid-зонрядовстопок)
+
+## OCR: напольное хранение (cell-manual-floor, 2026-12-30)
+
+**Миграция `ocr/0008_ocrtask_floor_place`**:
+- `OcrTask.floor_place` — FK на `storage.FloorPlace`, `on_delete=SET_NULL`, null/blank. Задача оцифровки может ссылаться на напольную стопку вместо ячейки.
+- Взаимоисключение cell / floor_place — на уровне API recognize (400 при обоих); constraint в модели не добавлен, legacy-строки без места допустимы.
+- Таблицы OCR отдельными таблицами в доке не описаны — хвост документарного долга (docs-debt).

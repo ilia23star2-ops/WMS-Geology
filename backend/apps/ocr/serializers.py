@@ -7,12 +7,15 @@ from .models import OcrTask, OcrBatch
 
 class OcrTaskSerializer(serializers.ModelSerializer):
     cell_full_address = serializers.SerializerMethodField()
+    # cell-manual-floor: адрес напольной стопки, если задача без ячейки.
+    floor_place_address = serializers.SerializerMethodField()
 
     class Meta:
         model = OcrTask
         fields = [
             'id', 'batch', 'image', 'status',
             'cell', 'cell_full_address',
+            'floor_place', 'floor_place_address',
             'raw_ocr_data', 'reviewed_data', 'zones',
             'error_message', 'created_at',
         ]
@@ -23,6 +26,9 @@ class OcrTaskSerializer(serializers.ModelSerializer):
 
     def get_cell_full_address(self, obj):
         return obj.cell.full_address if obj.cell_id else None
+
+    def get_floor_place_address(self, obj):
+        return str(obj.floor_place) if obj.floor_place_id else None
 
 
 class OcrBatchSerializer(serializers.ModelSerializer):
@@ -42,6 +48,10 @@ class OcrApproveSerializer(FillSamplesSerializer):
     """Payload для POST /api/v1/ocr/tasks/{id}/approve/."""
     container_type_id = serializers.IntegerField(min_value=1)
     cell_id = serializers.IntegerField(
+        min_value=1, required=False, allow_null=True, default=None,
+    )
+    # cell-manual-floor: напольная стопка; размещение в approve — заход П1б.
+    floor_place_id = serializers.IntegerField(
         min_value=1, required=False, allow_null=True, default=None,
     )
 
